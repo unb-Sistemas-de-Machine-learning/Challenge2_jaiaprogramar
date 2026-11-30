@@ -48,5 +48,30 @@ def model_cache() -> Path:
     return _REPO_ROOT / "data" / "models"
 
 
+def docs_raw_dir() -> Path:
+    return root() / "data" / "raw" / "docs"
+
+
+def docs_pages_path() -> Path:
+    return root() / "data" / "processed" / "docs_pages.jsonl"
+
+
+def docs_chunks_path() -> Path:
+    return root() / "data" / "processed" / "docs_chunks.jsonl"
+
+
+def docs_manifest_path() -> Path:
+    return root() / "data" / "processed" / "docs_manifest.json"
+
+
+def docs_index_dir() -> Path:
+    return root() / "data" / "index_docs"
+
+
+def docs_eval_path() -> Path:
+    # As perguntas de avaliação são escritas à mão e ficam no git (não são geradas).
+    return _REPO_ROOT / "eval" / "docs_questions.jsonl"
+
+
 def reports_dir() -> Path:
     return root() / "reports"

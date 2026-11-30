@@ -6,6 +6,8 @@ __pycache__/
 data/raw/
 data/processed/
 data/index/
+data/index_docs/
 data/user/
 data/models/
 .superpowers/
+src/*.egg-info/
