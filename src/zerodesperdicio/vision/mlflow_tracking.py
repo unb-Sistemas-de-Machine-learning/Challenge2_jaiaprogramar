@@ -29,6 +29,7 @@ def log_experiment_to_mlflow(
     experiment_name: str = "zerodesperdicio-vision-freshness",
     run_name: str = "clip-logistic-regression-v2",
     tracking_uri: Optional[str] = None,
+    artifact_location: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Registra o experimento no MLflow se disponível, ou em relatório local."""
     root_dir = Path(__file__).resolve().parent.parent.parent.parent
@@ -90,6 +91,8 @@ def log_experiment_to_mlflow(
         try:
             if tracking_uri is not None:
                 mlflow.set_tracking_uri(tracking_uri)
+            if artifact_location is not None and mlflow.get_experiment_by_name(experiment_name) is None:
+                mlflow.create_experiment(experiment_name, artifact_location=artifact_location)
             mlflow.set_experiment(experiment_name)
             with mlflow.start_run(run_name=run_name):
                 # Parâmetros

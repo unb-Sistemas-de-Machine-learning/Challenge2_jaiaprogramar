@@ -323,12 +323,14 @@ def test_mlflow_tracking_contract(tmp_path):
     eval_path.write_text(json.dumps(report), encoding="utf-8")
 
     tracking_uri = f"sqlite:///{tmp_path / 'mlflow_test.db'}"
+    artifact_location = (tmp_path / "mlartifacts").as_uri()
     tracking = log_experiment_to_mlflow(
         eval_report_path=eval_path,
         model_path=model_path,
         confusion_matrix_path=cm_path,
         summary_output_path=summary_out,
         tracking_uri=tracking_uri,
+        artifact_location=artifact_location,
     )
 
     assert MINIMUM_F1_THRESHOLD == 0.85
@@ -347,6 +349,7 @@ def test_mlflow_tracking_contract(tmp_path):
         confusion_matrix_path=cm_path,
         summary_output_path=summary_out,
         tracking_uri=tracking_uri,
+        artifact_location=artifact_location,
     )
     assert tracking_fail["tags"]["passed_promotion_gate"] is False
 
@@ -375,7 +378,7 @@ def test_zero_shot_good_apple(zero_shot_classifier):
 
     res = zero_shot_classifier.predict(IMG_GOOD)
     assert isinstance(res, ZeroShotResult)
-    assert res.status in ("fresco", "começando a estragar")
+    assert res.status == "fresco"
     assert 0.0 <= res.confianca <= 1.0
 
 
@@ -386,7 +389,7 @@ def test_zero_shot_rotten_apple(zero_shot_classifier):
 
     res = zero_shot_classifier.predict(IMG_ROTTEN)
     assert isinstance(res, ZeroShotResult)
-    assert res.status in ("fresco", "começando a estragar")
+    assert res.status == "começando a estragar"
     assert 0.0 <= res.confianca <= 1.0
 
 

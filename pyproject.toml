@@ -18,6 +18,8 @@ dependencies = [
   "scikit-learn==1.9.1",
   "joblib>=1.4",
   "matplotlib>=3.8",
+  "mlflow>=3.18,<4",
+  "pyyaml>=6",
 ]
 
 [project.optional-dependencies]
@@ -29,4 +31,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-filterwarnings = ["ignore::DeprecationWarning:chromadb.*"]
+filterwarnings = [
+    "ignore::DeprecationWarning:chromadb.*",
+    # Aviso interno do mlflow/sqlalchemy ao criar o banco; não é do nosso código.
+    "ignore:The ``noload`` loader strategy is deprecated:sqlalchemy.exc.SADeprecationWarning",
+]
