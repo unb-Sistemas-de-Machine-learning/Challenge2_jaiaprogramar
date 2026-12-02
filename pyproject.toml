@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "zerodesperdicio"
 version = "0.1.0"
 description = "Assistente de IA para aproveitar alimentos de casa (Challenge 2 - Qualidade de Vida)"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
   "streamlit>=1.65",
   "chromadb>=1.5",

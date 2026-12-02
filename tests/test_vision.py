@@ -164,7 +164,7 @@ def test_load_dataset_deterministic_and_dvc_manifest(tmp_path):
     _save_solid_png(dvc_dir / p_rejected, (200, 40, 20))
 
     (dvc_dir / "manifest.csv").write_text(
-        f"path,status\n{p_fresh},accepted\n{p_rotten},accepted\n{p_rejected},rejected\n",
+        f"image_path,status\n{p_fresh},accepted\n{p_rotten},accepted\n{p_rejected},rejected\n",
         encoding="utf-8",
     )
 

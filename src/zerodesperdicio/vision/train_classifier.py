@@ -145,7 +145,7 @@ def _load_from_manifest(
 ) -> Tuple[List[Image.Image], List[int], List[str]]:
     """Carrega imagens a partir de ``manifest.csv`` (base DVC do PR #2).
 
-    Espera colunas ``path`` (ou ``filepath``/``file``) e ``status``.
+    Espera colunas ``image_path`` (ou ``path``/``filepath``/``file``) e ``status``.
     Label é inferido pelo nome do diretório (``produto_estragado`` → 1, demais → 0).
     """
     import csv
@@ -155,7 +155,13 @@ def _load_from_manifest(
     filepaths: List[str] = []
 
     def _row_path(row: Dict[str, str]) -> str:
-        return row.get("path") or row.get("filepath") or row.get("file") or ""
+        return (
+            row.get("image_path")
+            or row.get("path")
+            or row.get("filepath")
+            or row.get("file")
+            or ""
+        )
 
     with open(manifest_path, newline="", encoding="utf-8") as f:
         rows = sorted(csv.DictReader(f), key=_row_path)
