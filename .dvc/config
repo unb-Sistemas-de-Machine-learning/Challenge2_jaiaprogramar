@@ -2,4 +2,4 @@
     remote = freshness
 ['remote "freshness"']
     url = gdrive://1kh3WK9OISnj0ixGBYJ5gqpkX_IhAci5A
-    gdrive_client_id = " 840379864111-nphvt1apg40qkqtqbef6b6lc9pu4i6u3.apps.googleusercontent.com "
+    gdrive_client_id = 840379864111-nphvt1apg40qkqtqbef6b6lc9pu4i6u3.apps.googleusercontent.com
