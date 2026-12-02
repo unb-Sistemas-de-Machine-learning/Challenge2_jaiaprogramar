@@ -51,7 +51,7 @@ datasets/
     │   └── manifest.csv
     ├── metadata/                    # recibos, descrição de split e checksums não sensíveis
     │   └── README.md
-    └── .gitignore                   # opcional, regras geradas pelo DVC
+    └── .gitignore                   # gerado pelo `dvc add` (ignora organized/)
 
 docs/datasets/
 └── freshness-sources.md             # inventário de fontes/licenças, não dados de imagem
@@ -59,7 +59,7 @@ docs/datasets/
 
 `raw/` pode permanecer fora do DVC se a licença não autorizar cópia/redistribuição ou se o arquivo for recuperável por URL e checksum; nesse caso, DVC rastreia apenas `organized/` se isso for permitido, ou a equipe mantém os dados fora do remote e documenta o procedimento. Não commitar imagens ou arquivos de licença restritivos no Git. O DVC não concede direitos de uso: a autorização precisa vir da fonte.
 
-O manifesto gerado inclui `image_path`, `label`, `source`, `product`, além de `status`, `sha256` e `notes` para auditoria. Os caminhos são relativos a `organized/`. Linhas com `status` diferente de `accepted` são registros de auditoria e não devem entrar no treinamento.
+O manifesto gerado inclui `image_path`, `source_path`, `label`, `source`, `product`, além de `status`, `sha256` e `notes` para auditoria. `image_path` é relativo a `organized/` e `source_path` é relativo ao `--input-dir` (preenchido também para `corrupt` e `duplicate`). Duplicatas com rótulo/produto diferente da primeira ocorrência trazem `CONFLITO` em `notes`. A pasta de saída deve estar vazia; use `--clean` para refazer a execução. Linhas com `status` diferente de `accepted` são registros de auditoria e não devem entrar no treinamento.
 
 ## Organizar e validar imagens
 
@@ -133,7 +133,7 @@ dvc pull
 # após alteração autorizada
 dvc add datasets/freshness/organized
 dvc push
-git add datasets/freshness/organized.dvc datasets/freshness/organized/.gitignore docs scripts
+git add datasets/freshness/organized.dvc datasets/freshness/.gitignore docs scripts
 git commit -m "Add freshness image dataset version"
 git push
 ```
