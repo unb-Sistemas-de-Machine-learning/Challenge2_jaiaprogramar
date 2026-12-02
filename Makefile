@@ -5,7 +5,7 @@ MLFLOW ?= .venv/bin/mlflow
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
 export MODEL VERSION MOTIVO
 
-.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui
+.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor
 
 setup:
 	uv sync --extra dev
@@ -38,6 +38,10 @@ rollback:
 
 status:
 	$(PY) -I -m zerodesperdicio.mlops status
+
+# Registra o último treino de visão (reports/vision_eval.json + models/freshness_classifier.joblib) como candidata.
+registrar-frescor:
+	$(PY) -I -m zerodesperdicio.mlops registrar-frescor
 
 # Abre o mesmo registro do CLI (segue ZD_HOME e MLFLOW_TRACKING_URI). Com servidor remoto, só mostra o endereço.
 mlflow-ui:

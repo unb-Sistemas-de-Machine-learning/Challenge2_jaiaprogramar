@@ -136,8 +136,10 @@ def log_candidate(
     artifacts: dict[str, dict],
     eval_set: str,
     tags: dict[str, str] | None = None,
+    files: list[Path] | None = None,
 ) -> Version:
-    """Registra uma candidata: um run com parâmetros, métricas e configuração, e uma nova versão."""
+    """Registra uma candidata: um run com parâmetros, métricas, configuração (e arquivos, como o
+    modelo treinado), e uma nova versão."""
     MlflowException = _mlflow_exception()
 
     client = _client()
@@ -151,6 +153,8 @@ def log_candidate(
             client.log_metric(run_id, k, float(v))
         for name, content in artifacts.items():
             client.log_dict(run_id, content, f"config/{name}")
+        for path in files or []:
+            client.log_artifact(run_id, str(path), "config")
         client.set_tag(run_id, "conjunto_avaliacao", eval_set)
         client.set_tag(run_id, "git_commit", _git_commit())
         client.set_tag(run_id, "git_dirty", _git_dirty())
@@ -215,6 +219,16 @@ def load_artifact(v: Version, name: str) -> dict:
     except MlflowException as e:
         raise RegistryError(f"Não foi possível ler o artefato {name} da versão {v.version}: {e}") from e
     return json.loads(Path(local).read_text(encoding="utf-8"))
+
+
+def artifact_file(v: Version, name: str) -> Path:
+    """Baixa (ou localiza) um arquivo guardado com a versão, como o modelo treinado."""
+    MlflowException = _mlflow_exception()
+
+    try:
+        return Path(_client().download_artifacts(v.run_id, f"config/{name}"))
+    except MlflowException as e:
+        raise RegistryError(f"Não foi possível ler o arquivo {name} da versão {v.version}: {e}") from e
 
 
 def _now() -> str:
