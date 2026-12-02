@@ -5,6 +5,12 @@ import pytest
 from zerodesperdicio.recipes import Recipe
 
 
+@pytest.fixture(autouse=True)
+def _telemetria_isolada(monkeypatch, tmp_path):
+    """Nenhum teste grava no log de explicações do repositório."""
+    monkeypatch.setenv("ZD_TELEMETRY_FILE", str(tmp_path / "telemetria" / "llm_calls.jsonl"))
+
+
 def make_recipe(rid, title, keys, categories=None, steps=None):
     return Recipe(
         id=rid,

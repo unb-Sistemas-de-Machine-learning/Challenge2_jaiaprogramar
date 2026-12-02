@@ -8,6 +8,7 @@ data/processed/
 data/index/
 data/user/
 data/models/
+data/telemetry/
 .superpowers/
 mlruns/
 *.egg-info/

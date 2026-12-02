@@ -95,6 +95,8 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="queda de qualidade"
 
 **No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas". Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
 
+**Monitoramento (LLMOps).** Cada explicação gera uma linha em `data/telemetry/llm_calls.jsonl` (local, fora do git, sem dados da despensa): se veio do LLM ou das regras, modelo, versão e hash do prompt (`explain.PROMPT_VERSION`), motivo de cair para regras e tempo. A aba "Monitoramento" mostra a versão em produção de cada modelo e, para as explicações, quantas respostas do LLM foram **barradas** (não citaram as receitas recuperadas ou citaram uma que não existe: sinal de alucinação), recusas, erros e o tempo p95, inclusive por versão do prompt. Ao mudar o prompt, suba a `PROMPT_VERSION` para poder comparar.
+
 ## Estrutura
 
 ```
