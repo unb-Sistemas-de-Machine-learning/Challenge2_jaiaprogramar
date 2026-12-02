@@ -1,0 +1,2 @@
+dvc[gdrive]>=3,<4
+Pillow>=10,<13
