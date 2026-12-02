@@ -20,6 +20,15 @@ make app      # abre a interface em http://localhost:8501
 make test     # roda os testes
 ```
 
+**Com Docker.** Gere os dados uma vez fora do container (`make setup fetch build index`, e `make eval` para ter uma versão no registro). Depois:
+
+```bash
+docker compose up --build    # app em http://localhost:8501 e MLflow em http://localhost:5000
+docker compose down
+```
+
+A imagem traz só o código e as dependências (instaladas do `uv.lock`); `data/`, `reports/` e `mlruns/` entram por volume, e a chave do LLM vem do `.env`, se existir. O `mlruns/` é montado no mesmo caminho do host, então o container enxerga as versões registradas fora dele (rode o `docker compose` a partir da raiz do projeto).
+
 **LLM (opcional).** Sem chave, a explicação é montada por regras e o resto funciona igual. Para ligar, copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`. O modelo padrão é `claude-opus-5-5`; troque com `ZD_LLM_MODEL`.
 
 ## O que já funciona
