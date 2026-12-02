@@ -91,6 +91,42 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="queda de qualidade"
 - `MLFLOW_TRACKING_URI`: aponta para outro servidor do MLflow em vez do SQLite local. Nesse caso, `make mlflow-ui` só mostra o endereço do servidor.
 
 **No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas". Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
+## Arquitetura do Sistema
+
+A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, processamento de visão computacional em dois fluxos especializados, atualização da despensa e roteamento RAG sobre duas bases de conhecimento, com rastreabilidade via MLflow, DVC e CI/CD.
+
+![Arquitetura Técnica: ZeroDesperdício](docs/images/arquitetura-zerodesperdicio.jpeg)
+
+### Componentes e Fluxos Principais
+
+1. **Frontend (`app/streamlit_app.py`, `src/zerodesperdicio/app_support.py`):**
+   - Captura de imagens via câmera (`st.camera_input`) ou envio de arquivo (`st.file_uploader`) com seleção explícita entre **Produto industrializado** e **Fruta ou hortaliça**.
+
+2. **Camada de Visão e Agente de Visão (`src/zerodesperdicio/agents.py`):**
+   - **Produto industrializado:** executa OCR para extrair a data de validade (separando-a de fabricação e lote) e exige **confirmação humana** antes de persistir o item.
+   - **Fruta ou hortaliça:** utiliza embeddings **CLIP (ONNX, em CPU)** associados a um classificador leve para distinguir `"fresco"` de `"começando a estragar"`. O sistema nunca atesta segurança alimentar, exibindo apenas alerta para conferência e uso prioritário.
+
+3. **Despensa e Priorização (`src/zerodesperdicio/pantry.py`, `ranking.py`, `pipeline.py`):**
+   - A data de validade confirmada preenche diretamente o cadastro do item na despensa.
+   - Quando um item é classificado como `"começando a estragar"`, sua prioridade na despensa é elevada automaticamente e o orquestrador dispara a busca por orientações de conservação e aproveitamento.
+
+4. **Orquestrador, Roteador e Fontes de Conhecimento (`src/zerodesperdicio/agents.py`, `index.py`, `rag_config.py`):**
+   - Um agente roteador decide em qual base consultar conforme a intenção ou o alerta da despensa:
+     - **Base de Receitas:** 2.088 receitas extraídas do Wikilivros.
+     - **Guia Alimentar e Cartilhas:** documentos técnicos de conservação e aproveitamento integral com **citação explícita de página**.
+
+5. **MLOps, LLMOps e Governança (`src/zerodesperdicio/mlops/`, `mlops/gates.yaml`):**
+   - **MLflow (`registry.py`):** registro de experimentos, métricas, versões de modelos/prompts e controle da tag `produção` com rollback rápido.
+   - **Portões de promoção (`gates.py`, `mlops/gates.yaml`):** promoção condicionada a métricas mínimas e não regressão.
+   - **DVC e CI/CD:** versionamento de datasets e artefatos fora do Git e execução automatizada de testes e métricas a cada Pull Request.
+
+### Decisões de Arquitetura (ADRs)
+
+O detalhamento e as justificativas de cada escolha estão documentados em [`docs/adr/`](docs/adr/README.md), incluindo:
+- [`0004-camera-com-dois-usos.md`](docs/adr/0004-camera-com-dois-usos.md)
+- [`0005-classificador-de-frescor.md`](docs/adr/0005-classificador-de-frescor.md)
+- [`0006-rag-com-duas-bases-e-roteamento.md`](docs/adr/0006-rag-com-duas-bases-e-roteamento.md)
+- [`0007-mlops-registro-portao-e-retorno.md`](docs/adr/0007-mlops-registro-portao-e-retorno.md)
 
 ## Estrutura
 
