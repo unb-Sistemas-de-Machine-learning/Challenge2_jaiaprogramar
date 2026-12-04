@@ -61,16 +61,19 @@ Decisão em [ADR 0007](docs/adr/0007-mlops-registro-portao-e-retorno.md); desenh
 | Modelo registrado | O que é | Métricas do portão | Estado |
 |---|---|---|---|
 | `zd-rag-receitas` | configuração da recuperação (pesos do ranking, modelo de embeddings) | `hybrid_recall_at_10` ≥ 0,80 e `hybrid_mrr` ≥ 0,45; tolerância 0,02 | ligado: `make eval` registra, o app lê |
-| `zd-frescor` | classificador de frescor (Vitor) | `f1_macro` ≥ 0,85 e `recall_estragado` ≥ 0,85; tolerância 0,01 | só os limites existem |
+| `zd-frescor` | classificador de frescor (Vitor): modelo `.joblib` + relatório do treino | `f1_macro` ≥ 0,85 e `recall_estragado` ≥ 0,85; tolerância 0,01 | ligado: `make registrar-frescor` registra o último treino |
 | `zd-explicacao` | prompt e explicação com LLM | `citacoes_validas` ≥ 0,95 e `afirmacoes_seguro` = 0; tolerância 0,02 | só os limites existem |
 
 ```bash
 make eval                                              # mede e registra uma candidata (vN)
+make registrar-frescor                                 # registra o último treino de visão como candidata de zd-frescor
 make status                                            # mostra a versão em produção de cada modelo
 make promote  MODEL=zd-rag-receitas VERSION=2 MOTIVO="pesos novos"   # passa pelo portão
 make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="v2 piorou"     # volta para uma versão que já esteve em produção; motivo obrigatório
 make mlflow-ui                                         # interface do MLflow (mesmo registro do CLI) em http://localhost:5000
 ```
+
+**Classificador de frescor.** Depois de `python -m zerodesperdicio.vision.train_classifier`, o `make registrar-frescor` guarda no MLflow o relatório (`reports/vision_eval.json`), o modelo (`models/freshness_classifier.joblib`, com o sha256 nos parâmetros) e as métricas do conjunto de teste. O conjunto de avaliação é identificado pelas fotos de teste (`fotos_teste:n=…:arquivos=<hash>`): um retreino só é comparado com a produção se usar as mesmas fotos de teste. O modelo da versão em produção pode ser baixado com `registry.artifact_file(registry.production("zd-frescor"), "freshness_classifier.joblib")`.
 
 O CLI sai com código 1 quando o portão recusa (e mostra as razões); o make mostra o erro e sai com status diferente de zero. `make rollback` só aceita versões que já estiveram em produção. Ela não reavalia o portão, porque essas versões já passaram por ele quando foram promovidas; uma versão recusada, ou que nunca foi promovida, só entra por `make promote`. Promover a versão que já está em produção, ou voltar para ela, não faz nada e não gera evento no log. Se `promote` ou `rollback` falharem por versão ou modelo inexistente, a marca não muda.
 

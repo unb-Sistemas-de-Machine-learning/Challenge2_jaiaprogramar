@@ -1,4 +1,4 @@
-"""Comandos de terminal do registro: `python -m zerodesperdicio.mlops promote|rollback|status`.
+"""Comandos de terminal do registro: `python -m zerodesperdicio.mlops promote|rollback|status|uri|registrar-frescor`.
 
 Códigos de saída: 0 sucesso, 1 promoção recusada pelo portão, 2 erro (mensagem em stderr).
 """
@@ -9,7 +9,7 @@ import getpass
 import subprocess
 import sys
 
-from zerodesperdicio.mlops import registry
+from zerodesperdicio.mlops import frescor, registry
 from zerodesperdicio.mlops.gates import load_gates
 from zerodesperdicio.mlops.registry import RegistryError
 
@@ -69,6 +69,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("status", help="mostra a versão em produção de cada modelo")
     sub.add_parser("uri", help="mostra o endereço do registro (o mesmo usado por promote, rollback e status)")
+
+    f = sub.add_parser("registrar-frescor", help="registra o último treino de visão como candidata de zd-frescor")
+    f.add_argument("--relatorio", default="reports/vision_eval.json")
+    f.add_argument("--modelo", default="models/freshness_classifier.joblib")
     return parser
 
 
@@ -109,7 +113,17 @@ def _uri(_args: argparse.Namespace) -> int:
     return 0
 
 
-_COMMANDS = {"promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri}
+def _registrar_frescor(args: argparse.Namespace) -> int:
+    v = frescor.register_candidate(args.relatorio, args.modelo)
+    m = v.metrics
+    print(f"{v.model}: candidata v{v.version} registrada "
+          f"(f1_macro={m['f1_macro']:.3f}, recall_estragado={m['recall_estragado']:.3f})")
+    print(f"Para colocar em produção: make promote MODEL={v.model} VERSION={v.version}")
+    return 0
+
+
+_COMMANDS = {"promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri,
+             "registrar-frescor": _registrar_frescor}
 
 
 def main(argv: list[str] | None = None) -> int:
