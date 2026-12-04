@@ -95,6 +95,47 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="queda de qualidade"
 
 **No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas". Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
 
+## Arquitetura do Sistema
+
+A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, processamento de visão computacional em dois fluxos especializados, atualização da despensa e roteamento RAG sobre duas bases de conhecimento, com rastreabilidade via MLflow, DVC e CI/CD.
+
+> O diagrama mostra o **desenho-alvo**. Cada item abaixo diz se já está no código (✅) ou se ainda vai ser feito (🔜).
+
+![Arquitetura Técnica: ZeroDesperdício](docs/images/arquitetura-zerodesperdicio.jpeg)
+
+### Componentes e Fluxos Principais
+
+1. **Frontend (`app/streamlit_app.py`, `src/zerodesperdicio/app_support.py`):**
+   - ✅ Despensa, sugestões, rastro dos agentes e painel de dados e métricas.
+   - 🔜 Captura de imagens via câmera (`st.camera_input`) ou envio de arquivo (`st.file_uploader`) com seleção explícita entre **Produto industrializado** e **Fruta ou hortaliça**. A tela da câmera ainda não existe.
+
+2. **Camada de Visão e Agente de Visão (`src/zerodesperdicio/vision/`):**
+   - ✅ **Fruta ou hortaliça:** embeddings **CLIP (ONNX, em CPU)** associados a um classificador leve (`vision/agent.py`, `vision/train_classifier.py`). Hoje o classificador devolve três estados: `fresco`, `consumir_urgente` e `improprio_para_consumo`. O sistema nunca atesta segurança alimentar: só mostra alerta para conferência e uso prioritário.
+   - 🔜 **Produto industrializado:** OCR para extrair a data de validade (separando-a de fabricação e lote), com **confirmação humana** antes de gravar o item. Ainda não há código de OCR.
+
+3. **Despensa e Priorização (`src/zerodesperdicio/pantry.py`, `ranking.py`, `pipeline.py`):**
+   - ✅ A validade e a urgência de cada item vêm de regras fixas, e itens vencidos nunca entram nas sugestões.
+   - 🔜 A data confirmada pelo OCR preencher o cadastro do item e o estado de frescor elevar a prioridade na despensa e disparar a busca por orientações de conservação. O Agente de Visão já ajusta os dias de consumo, mas a ligação com a tela ainda falta.
+
+4. **Orquestrador, Roteador e Fontes de Conhecimento (`src/zerodesperdicio/agents.py`, `index.py`, `rag_config.py`):**
+   - ✅ **Base de Receitas:** 2.088 receitas extraídas do Wikilivros, com recuperação híbrida, ranking e explicação com citações.
+   - 🔜 **Roteador:** um agente que decide em qual base consultar conforme a intenção ou o alerta da despensa. Ainda não existe.
+   - 🔜 **Guia Alimentar e Cartilhas:** documentos técnicos de conservação e aproveitamento integral, com **citação explícita de página** (ADR 0006). A base ainda não foi ingerida.
+
+5. **MLOps, LLMOps e Governança (`src/zerodesperdicio/mlops/`, `mlops/gates.yaml`, `.github/workflows/ci.yml`):**
+   - ✅ **MLflow (`registry.py`):** registro de versões, métricas e configuração, com a marca `producao` e volta atrás (rollback) com motivo. Hoje `zd-rag-receitas` e `zd-frescor` entram no registro.
+   - ✅ **Portões de promoção (`gates.py`, `mlops/gates.yaml`):** promoção condicionada a métricas mínimas e não regressão.
+   - ✅ **DVC:** o dataset de frescor fica fora do Git, em um remote no Google Drive (`dvc pull`).
+   - ✅ **CI (GitHub Actions):** a cada Pull Request e a cada push na `main`, confere o `gates.yaml` e roda os testes. A CI **não** reavalia as métricas dos modelos.
+
+### Decisões de Arquitetura (ADRs)
+
+O detalhamento e as justificativas de cada escolha estão documentados em [`docs/adr/`](docs/adr/README.md), incluindo:
+- [`0004-camera-com-dois-usos.md`](docs/adr/0004-camera-com-dois-usos.md)
+- [`0005-classificador-de-frescor.md`](docs/adr/0005-classificador-de-frescor.md)
+- [`0006-rag-com-duas-bases-e-roteamento.md`](docs/adr/0006-rag-com-duas-bases-e-roteamento.md)
+- [`0007-mlops-registro-portao-e-retorno.md`](docs/adr/0007-mlops-registro-portao-e-retorno.md)
+
 ## Estrutura
 
 ```
