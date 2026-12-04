@@ -1,0 +1,28 @@
+# CI do ZeroDesperdício (ADR 0007): a cada PR e a cada push na main, instala o projeto,
+# confere o portão (mlops/gates.yaml) e roda a suíte. Os testes não usam rede nem chave de API.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências
+        run: uv sync --extra dev --python 3.12
+
+      - name: Conferir o portão (gates.yaml)
+        run: uv run python -c "from zerodesperdicio.mlops.gates import load_gates; g = load_gates(); print(sorted(g))"
+
+      - name: Testes
+        run: uv run python -m pytest -q
