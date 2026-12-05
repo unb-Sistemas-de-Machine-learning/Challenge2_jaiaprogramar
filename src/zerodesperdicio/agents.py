@@ -10,8 +10,8 @@ import time
 from dataclasses import dataclass, field
 from datetime import date
 
-from . import config
-from .explain import Explanation, explain
+from . import config, telemetry
+from .explain import PROMPT_VERSION, Explanation, explain, prompt_hash
 from .index import FastEmbedder, VectorIndex, read_manifest
 from .ingredient_rules import STAPLES
 from .llm import LLMClient, get_llm
@@ -142,6 +142,12 @@ class ExplanationAgent:
     def run(self, suggestions, entries, trace) -> Explanation:
         with _Timer() as t:
             exp = explain(suggestions, entries, self.llm)
+        if suggestions:  # LLMOps: um evento por explicação, sem dados da despensa
+            telemetry.log_event({
+                "origem": exp.source, "modelo": self.llm.name if self.llm else None,
+                "prompt_versao": PROMPT_VERSION, "prompt_hash": prompt_hash(),
+                "motivo": exp.reason, "erro": exp.error, "ms": round(t.ms, 1), "n_sugestoes": len(suggestions),
+            })
         detail = f"redigida por {'LLM (' + self.llm.name + ')' if exp.source == 'llm' else 'regras'}"
         if exp.error:
             detail += f" — LLM falhou: {exp.error}"

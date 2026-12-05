@@ -103,6 +103,12 @@ Rastreio e painel *(revisão de 26/11)*: cada candidata guarda `git_commit` e `g
 - Aba "Monitoramento" no app: chamadas, tempo p95, % de citações inválidas, recusas, custo estimado, taxa de correção.
 - **Gatilho de retreino** *(minha decisão)*: 50 correções novas rotuladas, ou mais de 20% de correção nas últimas 30 previsões. O app mostra o aviso; o retreino roda com `make retrain` e passa pelo portão.
 
+**O que foi implementado (02/12)** — o restante fica como trabalho futuro, por prazo:
+- Versão do prompt no código (`explain.PROMPT_VERSION`, mudada a cada alteração do `SYSTEM`) e hash do texto (`prompt_hash`) em cada evento.
+- Um evento por explicação em `data/telemetry/llm_calls.jsonl` (local, fora do git): origem (llm/regras), modelo, versão e hash do prompt, motivo do fallback (`sem_llm`, `erro_llm`, `recusa`, `sem_citacao`, `citacao_inexistente`), erro, tempo e nº de sugestões. Nada da despensa é gravado.
+- Aba "Monitoramento": versão em produção de cada modelo (com as métricas do portão), explicações, chamadas ao LLM, **respostas barradas por citação** (o sinal de alucinação), recusas, erros, tempo p95 e uma tabela por versão do prompt, para comparar uma versão nova com a anterior.
+- Fora por enquanto: custo estimado, correções das pessoas (`data/feedback/`), gatilho e `make retrain`.
+
 ### Docker
 
 `Dockerfile` do app e `docker-compose.yml` com o app e a interface do MLflow.
