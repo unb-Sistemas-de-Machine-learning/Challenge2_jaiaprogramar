@@ -13,6 +13,7 @@ import streamlit as st
 
 from zerodesperdicio import config
 from zerodesperdicio.agents import DataNotReady, Request
+from zerodesperdicio.camera_ui import render_camera_tab
 from zerodesperdicio.app_support import RESTART_NOTE, build_orchestrator, panel_eval, production_message
 from zerodesperdicio.index import read_manifest
 from zerodesperdicio.ingredient_rules import STAPLES
@@ -100,7 +101,7 @@ with st.sidebar:
                "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
                "orientação de nutricionista.")
 
-tab_main, tab_cmp, tab_data = st.tabs(["Despensa e sugestões", "LLM × RAG", "Dados e métricas"])
+tab_main, tab_cam, tab_cmp, tab_data = st.tabs(["Despensa e sugestões", "📷 Câmera", "LLM × RAG", "Dados e métricas"])
 
 # ------------------------------------------------------------------ aba 1
 with tab_main:
@@ -137,8 +138,9 @@ with tab_main:
             row = st.columns([6, 2, 2])
             when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dias"
             qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
+            alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
             row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
-                            f"<small>{when}</small>", unsafe_allow_html=True)
+                            f"<small>{when}{alerta_txt}</small>", unsafe_allow_html=True)
             idx = pantry.items.index(e.item)
             if row[1].button("Usei", key=f"used_{i}", use_container_width=True):
                 pantry.items.pop(idx)
@@ -207,6 +209,10 @@ with tab_main:
                     st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
                                                 "ms": round(t.ms, 1)} for t in res.trace]),
                                  hide_index=True, use_container_width=True)
+
+# ------------------------------------------------------------------ câmera
+with tab_cam:
+    render_camera_tab(orch, pantry, save)
 
 # ------------------------------------------------------------------ aba 2
 with tab_cmp:
