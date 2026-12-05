@@ -1,0 +1,81 @@
+from datetime import date
+
+from zerodesperdicio.validade import FABRICACAO, VALIDADE, escolher_validade, extrair_datas
+
+
+def test_separa_validade_de_fabricacao_e_lote():
+    texto = "FAB: 10/01/2026\nVAL: 10/07/2026\nLOTE: L150126"
+    r = escolher_validade(texto)
+    assert r.sugerida == date(2026, 7, 10)
+    assert r.confianca == "alta"
+    tipos = {c.tipo: c.valor for c in r.candidatas}
+    assert tipos[FABRICACAO] == date(2026, 1, 10)
+
+
+def test_na_mesma_linha():
+    r = escolher_validade("FAB 05/03/26 VAL 05/09/26 L 123")
+    assert r.sugerida == date(2026, 9, 5)
+    assert {c.tipo for c in r.candidatas} == {FABRICACAO, VALIDADE}
+
+
+def test_palavra_chave_na_linha_anterior():
+    r = escolher_validade("VALIDADE\n12/12/2026")
+    assert r.sugerida == date(2026, 12, 12)
+    assert r.confianca == "alta"
+
+
+def test_so_mes_e_ano_vale_ate_o_fim_do_mes():
+    r = escolher_validade("Consumir preferencialmente até 02/2028")
+    assert r.sugerida == date(2028, 2, 29)
+    assert r.candidatas[0].so_mes_ano
+
+
+def test_mes_por_extenso_abreviado():
+    r = escolher_validade("VAL 15 MAR 2027\nFAB 15 SET 2026")
+    assert r.sugerida == date(2027, 3, 15)
+    r2 = escolher_validade("VENC: 20/ABR/27")
+    assert r2.sugerida == date(2027, 4, 20)
+
+
+def test_duas_validades_sugere_a_mais_proxima_com_confianca_media():
+    r = escolher_validade("VAL 10/10/2027\nVAL 10/04/2027")
+    assert r.sugerida == date(2027, 4, 10)
+    assert r.confianca == "media"
+
+
+def test_sem_rotulo_usa_a_data_posterior_com_confianca_baixa():
+    r = escolher_validade("FAB 01/02/2026\n01/08/2026")
+    assert r.sugerida == date(2026, 8, 1)
+    assert r.confianca == "baixa"
+
+
+def test_data_sem_rotulo_nao_vira_validade_se_for_anterior_a_fabricacao():
+    r = escolher_validade("FAB 01/08/2026\n01/02/2026")
+    assert r.sugerida is None
+    assert r.confianca == "nenhuma"
+
+
+def test_lote_numerico_nao_vira_data():
+    r = escolher_validade("LOTE 150126\nVAL 01/01/2027")
+    assert [c.tipo for c in r.candidatas] == [VALIDADE]
+
+
+def test_data_impossivel_e_ignorada():
+    assert extrair_datas("VAL 31/02/2027") == []
+    assert extrair_datas("VAL 13/13/2027") == []
+
+
+def test_texto_vazio_ou_sem_data():
+    for t in ("", "Biscoito recheado 140 g\nIndústria brasileira"):
+        r = escolher_validade(t)
+        assert r.sugerida is None and r.confianca == "nenhuma"
+
+
+def test_acento_e_minusculas():
+    r = escolher_validade("Válido até: 03/05/2027")
+    assert r.sugerida == date(2027, 5, 3)
+
+
+def test_data_completa_nao_e_lida_tambem_como_mes_ano():
+    cands = extrair_datas("VAL 10/07/2026")
+    assert len(cands) == 1 and cands[0].valor == date(2026, 7, 10)
