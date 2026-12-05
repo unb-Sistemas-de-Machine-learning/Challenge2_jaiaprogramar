@@ -11,5 +11,6 @@ Cada decisão de arquitetura, dados ou modelo vira um arquivo curto aqui: contex
 | [0005](0005-classificador-de-frescor.md) | Classificador de frescor: embeddings do CLIP + modelo leve | Proposto | 19/11/2026 |
 | [0006](0006-rag-com-duas-bases-e-roteamento.md) | RAG com duas bases e agente roteador | Aceito | 19/11/2026 |
 | [0007](0007-mlops-registro-portao-e-retorno.md) | MLOps: registro de versões, portão de promoção e volta atrás | Proposto | 19/11/2026 |
+| [0008](0008-alerta-de-frescor-sobe-a-prioridade-na-despensa.md) | Alerta de frescor sobe a prioridade na despensa; data lida é sempre confirmada | Proposto | 05/12/2026 |
 
 **Como escrever um ADR:** copie um existente, numere em sequência, preencha em até uma página e abra um PR. Mudou de ideia? Não apague: crie um novo ADR e marque o antigo como "Substituído por".
