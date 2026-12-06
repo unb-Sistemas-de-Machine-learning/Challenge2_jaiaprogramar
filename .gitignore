@@ -8,7 +8,7 @@ data/processed/
 data/index/
 data/user/
 data/models/
-*.egg-info/
+data/telemetry/
 .superpowers/
 
 # Dataset original: manter fora do Git

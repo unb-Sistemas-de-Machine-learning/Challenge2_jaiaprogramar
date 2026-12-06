@@ -5,6 +5,7 @@ import json
 
 from zerodesperdicio import config
 from zerodesperdicio.agents import Orchestrator, check_data_ready, load_orchestrator
+from zerodesperdicio.mlops import registry
 from zerodesperdicio.mlops.rag import MODEL, ProductionInfo, production_config, production_eval
 
 
@@ -62,3 +63,21 @@ def panel_eval(info: ProductionInfo, *, model: str = MODEL) -> tuple[dict | None
     else:
         note = "Nenhuma versão em produção: mostrando a última avaliação local (make eval)."
     return _local_eval(), note
+
+
+def registry_overview(models: dict[str, list[str]]) -> list[dict]:
+    """Uma linha por modelo: versão em produção, métricas do portão e data. Nunca lança."""
+    rows = []
+    for model, metric_names in models.items():
+        try:
+            v = registry.production(model)
+        except Exception as e:  # noqa: BLE001 - o monitoramento nunca derruba o app
+            rows.append({"modelo": model, "producao": "indisponível", "metricas": str(e), "desde": ""})
+            continue
+        if v is None:
+            rows.append({"modelo": model, "producao": "nenhuma", "metricas": "", "desde": ""})
+            continue
+        metrics = ", ".join(f"{n}={v.metrics[n]:.3f}" for n in metric_names if n in v.metrics)
+        since = (v.tags.get("retorno_em") or v.tags.get("promovida_em") or "")[:16].replace("T", " ")
+        rows.append({"modelo": model, "producao": f"v{v.version}", "metricas": metrics, "desde": since})
+    return rows

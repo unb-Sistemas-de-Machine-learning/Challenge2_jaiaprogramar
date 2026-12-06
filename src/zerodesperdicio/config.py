@@ -52,6 +52,12 @@ def reports_dir() -> Path:
     return root() / "reports"
 
 
+def telemetry_file() -> Path:
+    """Log das explicações (LLMOps): uma linha JSON por explicação, sem dados da despensa."""
+    override = os.environ.get("ZD_TELEMETRY_FILE")
+    return Path(override) if override else root() / "data" / "telemetry" / "llm_calls.jsonl"
+
+
 def gates_file() -> Path:
     # O portão é código versionado: não segue ZD_HOME.
     return _REPO_ROOT / "mlops" / "gates.yaml"

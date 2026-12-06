@@ -1,0 +1,32 @@
+# docker compose up --build   → app em http://localhost:8501 e MLflow em http://localhost:5000
+# Antes, gere os dados fora do container (make setup build index; make eval). Veja o README.
+#
+# O registro (mlruns/) é montado no MESMO caminho do host (${PWD}): o MLflow guarda caminhos absolutos
+# dos artefatos, então versões registradas fora do container continuam legíveis dentro dele.
+services:
+  app:
+    build: .
+    image: zerodesperdicio:latest
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ${PWD}/mlruns:${PWD}/mlruns
+    environment:
+      MLFLOW_TRACKING_URI: sqlite:///${PWD}/mlruns/mlflow.db
+    env_file:
+      - path: .env
+        required: false
+
+  mlflow:
+    image: zerodesperdicio:latest
+    depends_on: [app]
+    ports:
+      - "5000:5000"
+    volumes:
+      - ${PWD}/mlruns:${PWD}/mlruns
+    environment:
+      MLFLOW_TRACKING_URI: sqlite:///${PWD}/mlruns/mlflow.db
+    command: [".venv/bin/mlflow", "ui", "--backend-store-uri", "sqlite:///${PWD}/mlruns/mlflow.db",
+              "--host", "0.0.0.0", "--port", "5000"]

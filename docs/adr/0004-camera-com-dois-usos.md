@@ -8,7 +8,7 @@ Cadastrar a despensa digitando datas é trabalhoso, e quem tem baixa visão tem 
 ## Decisão
 A câmera do app (foto única, sem vídeo ao vivo) terá dois modos:
 1. **Produto industrializado:** foto da embalagem → OCR → regras determinísticas acham a data de validade e a separam de fabricação e lote → a pessoa confirma ou corrige antes de salvar.
-2. **Fruta ou hortaliça:** foto → classificador "fresco × começando a estragar" → o resultado vira alerta e aumenta a prioridade do item na despensa.
+2. **Fruta ou hortaliça:** foto → classificador com três classificações (`fresco` / `consumir imediatamente` / `impróprio para consumo`) → quando `consumir imediatamente`, o resultado vira alerta e aumenta a prioridade do item na despensa; quando `impróprio para consumo`, o app alerta para não consumir e não adiciona o item à despensa.
 
 Captura com `st.camera_input` (webcam ou celular) e envio de arquivo como alternativa.
 

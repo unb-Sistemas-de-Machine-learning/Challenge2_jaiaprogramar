@@ -20,6 +20,15 @@ make app      # abre a interface em http://localhost:8501
 make test     # roda os testes
 ```
 
+**Com Docker.** Gere os dados uma vez fora do container (`make setup fetch build index`, e `make eval` para ter uma versão no registro). Depois:
+
+```bash
+docker compose up --build    # app em http://localhost:8501 e MLflow em http://localhost:5000
+docker compose down
+```
+
+A imagem traz só o código e as dependências (instaladas do `uv.lock`); `data/`, `reports/` e `mlruns/` entram por volume, e a chave do LLM vem do `.env`, se existir. O `mlruns/` é montado no mesmo caminho do host, então o container enxerga as versões registradas fora dele (rode o `docker compose` a partir da raiz do projeto).
+
 **LLM (opcional).** Sem chave, a explicação é montada por regras e o resto funciona igual. Para ligar, copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`. O modelo padrão é `claude-opus-5-5`; troque com `ZD_LLM_MODEL`.
 
 ## O que já funciona
@@ -94,6 +103,8 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="queda de qualidade"
 - `MLFLOW_TRACKING_URI`: aponta para outro servidor do MLflow em vez do SQLite local. Nesse caso, `make mlflow-ui` só mostra o endereço do servidor.
 
 **No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas". Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
+
+**Monitoramento (LLMOps).** Cada explicação gera uma linha em `data/telemetry/llm_calls.jsonl` (local, fora do git, sem dados da despensa): se veio do LLM ou das regras, modelo, versão e hash do prompt (`explain.PROMPT_VERSION`), motivo de cair para regras e tempo. A aba "Monitoramento" mostra a versão em produção de cada modelo e, para as explicações, quantas respostas do LLM foram **barradas** (não citaram as receitas recuperadas ou citaram uma que não existe: sinal de alucinação), recusas, erros e o tempo p95, inclusive por versão do prompt. Ao mudar o prompt, suba a `PROMPT_VERSION` para poder comparar.
 
 ## Arquitetura do Sistema
 

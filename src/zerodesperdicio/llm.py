@@ -21,6 +21,10 @@ class LLMError(Exception):
     """Falha do LLM com mensagem em português pronta para a tela."""
 
 
+class LLMRefusal(LLMError):
+    """O modelo recusou o pedido (stop_reason == "refusal")."""
+
+
 class LLMClient(Protocol):
     name: str
 
@@ -56,7 +60,7 @@ class ClaudeLLM:
         except anthropic.APIConnectionError as e:
             raise LLMError("Sem conexão com a API do LLM (verifique a rede).") from e
         if resp.stop_reason == "refusal":
-            raise LLMError("O modelo recusou o pedido.")
+            raise LLMRefusal("O modelo recusou o pedido.")
         text = "".join(b.text for b in resp.content if b.type == "text").strip()
         if not text:
             raise LLMError("O modelo não devolveu texto.")
