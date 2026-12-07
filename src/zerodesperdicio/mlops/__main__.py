@@ -1,4 +1,5 @@
-"""Comandos de terminal do registro: `python -m zerodesperdicio.mlops promote|rollback|status|uri|registrar-frescor`.
+"""Comandos de terminal do registro: `python -m zerodesperdicio.mlops promote|rollback|status|uri|registrar-frescor|retreinar|
+    avaliar-explicacao|conferir-relatorios`.
 
 Códigos de saída: 0 sucesso, 1 promoção recusada pelo portão, 2 erro (mensagem em stderr).
 """
@@ -73,6 +74,13 @@ def _build_parser() -> argparse.ArgumentParser:
     f = sub.add_parser("registrar-frescor", help="registra o último treino de visão como candidata de zd-frescor")
     f.add_argument("--relatorio", default="reports/vision_eval.json")
     f.add_argument("--modelo", default="models/freshness_classifier.joblib")
+
+    t = sub.add_parser("retreinar", help="treina o frescor com a base do DVC, registra e tenta promover")
+    t.add_argument("--so-registrar", action="store_true", help="registra a candidata sem tentar promover")
+    t.add_argument("--por", default=None)
+
+    sub.add_parser("avaliar-explicacao", help="avalia o LLM nas despensas fixas e registra a candidata")
+    sub.add_parser("conferir-relatorios", help="portão de métricas sobre os relatórios versionados (CI)")
     return parser
 
 
@@ -122,8 +130,47 @@ def _registrar_frescor(args: argparse.Namespace) -> int:
     return 0
 
 
+def _retreinar(args: argparse.Namespace) -> int:
+    from zerodesperdicio.mlops import retreino  # sklearn só quando for treinar
+
+    caminhos = retreino.caminhos_padrao()
+    retreino.treinar(**caminhos)
+    v = frescor.register_candidate(caminhos["saida_relatorio"], caminhos["saida_modelo"])
+    print(f"{v.model}: candidata v{v.version} registrada (f1_macro={v.metrics['f1_macro']:.3f}, "
+          f"recall_estragado={v.metrics['recall_estragado']:.3f})")
+    if args.so_registrar:
+        return 0
+    result = registry.promote(v.model, v.version, by=_author(args), reason="retreino")
+    print("APROVADO" if result.aprovado else "RECUSADO")
+    for reason in result.razoes:
+        print(reason)
+    return 0 if result.aprovado else 1
+
+
+def _avaliar_explicacao(_args: argparse.Namespace) -> int:
+    from zerodesperdicio.mlops import explicacao
+
+    v = explicacao.registrar_candidata()
+    print(f"{v.model}: candidata v{v.version} registrada (citacoes_validas={v.metrics['citacoes_validas']:.3f}, "
+          f"afirmacoes_seguro={v.metrics['afirmacoes_seguro']:.0f})")
+    print(f"Para colocar em produção: make promote MODEL={v.model} VERSION={v.version}")
+    return 0
+
+
+def _conferir_relatorios(_args: argparse.Namespace) -> int:
+    from zerodesperdicio.mlops import relatorios
+
+    resultados = relatorios.conferir()
+    for modelo, result in resultados.items():
+        print(f"{modelo}: {'APROVADO' if result.aprovado else 'RECUSADO'}")
+        for reason in result.razoes:
+            print(f"  {reason}")
+    return 0 if all(r.aprovado for r in resultados.values()) else 1
+
+
 _COMMANDS = {"promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri,
-             "registrar-frescor": _registrar_frescor}
+             "registrar-frescor": _registrar_frescor, "retreinar": _retreinar,
+             "avaliar-explicacao": _avaliar_explicacao, "conferir-relatorios": _conferir_relatorios}
 
 
 def main(argv: list[str] | None = None) -> int:

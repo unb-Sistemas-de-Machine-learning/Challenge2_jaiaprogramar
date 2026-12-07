@@ -1,5 +1,6 @@
 # CI do ZeroDesperdício (ADR 0007): a cada PR e a cada push na main, instala o projeto,
-# confere o portão (mlops/gates.yaml) e roda a suíte. Os testes não usam rede nem chave de API.
+# confere o portão (mlops/gates.yaml e métricas
+# dos relatórios versionados) e roda a suíte. Os testes não usam rede nem chave de API.
 name: CI
 
 on:
@@ -23,6 +24,9 @@ jobs:
 
       - name: Conferir o portão (gates.yaml)
         run: uv run python -c "from zerodesperdicio.mlops.gates import load_gates; g = load_gates(); print(sorted(g))"
+
+      - name: Portão de métricas (relatórios versionados)
+        run: uv run python -m zerodesperdicio.mlops conferir-relatorios
 
       - name: Testes
         run: uv run python -m pytest -q

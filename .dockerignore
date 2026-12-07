@@ -10,3 +10,6 @@ __pycache__
 .pytest_cache
 *.egg-info
 *.pdf
+# .dvc guarda o config.local (client secret do Google) e o cache; datasets é a base de imagens.
+.dvc
+datasets

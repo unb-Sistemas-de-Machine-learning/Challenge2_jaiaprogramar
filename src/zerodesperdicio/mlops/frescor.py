@@ -89,6 +89,8 @@ def register_candidate(report_path: Path, model_path: Path, *, model: str | None
         "n_teste": str(ds.get("total_teste", "")),
         "files_hash": str(ds.get("files_hash", "")),
         "modelo_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        "arquivo_modelo": model_path.name,
+        "treinado_em": str(ds.get("treinado_em", "")),
     }
     return registry.log_candidate(
         model or MODEL, params=params, metrics=metrics, artifacts={_REPORT: report},
