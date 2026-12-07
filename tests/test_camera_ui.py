@@ -73,3 +73,18 @@ def test_a_camera_so_liga_quando_a_pessoa_escolhe():
     at = AppTest.from_function(_app_camera, default_timeout=30).run()
     assert at.radio(key="cam_origem").value == "📁 Enviar arquivo"
     assert not at.get("camera_input")
+
+
+def test_a_pessoa_corrige_a_analise_uma_vez_e_ela_fica_registrada(monkeypatch):
+    from zerodesperdicio import feedback
+
+    foto = _png()
+    monkeypatch.setattr(camera_ui, "_foto", lambda: foto)
+    at = AppTest.from_function(_app_com_resultado_improprio, default_timeout=30).run()
+    at.text_input(key="cam_nome").set_value("tomate").run()
+    at.button(key="cam_analisar").click().run()
+    at.button(key="cam_fb_fresco").click().run()
+    assert not at.exception
+    assert not [b for b in at.button if b.key == "cam_fb_fresco"]
+    s = feedback.situacao()
+    assert (s["analises"], s["erradas"]) == (1, 1)

@@ -72,6 +72,7 @@ def summarize(events: list[dict]) -> dict:
         "taxa_barradas": _rate(len(blocked), len(calls)),
         "taxa_fallback": _rate(len(calls) - len(accepted), len(calls)),
         "p95_ms_llm": _p95([float(e["ms"]) for e in calls if isinstance(e.get("ms"), (int, float))]),
+        **{k: sum(e[k] for e in calls if isinstance(e.get(k), int)) for k in ("tokens_entrada", "tokens_saida")},
     }
 
 

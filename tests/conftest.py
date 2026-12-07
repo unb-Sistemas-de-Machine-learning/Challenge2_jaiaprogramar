@@ -61,3 +61,10 @@ def registry_env(_mlflow_db, monkeypatch, tmp_path):
     monkeypatch.setenv("MLFLOW_TRACKING_URI", _mlflow_db)
     monkeypatch.setenv("ZD_HOME", str(tmp_path))
     return f"zd-teste-{uuid.uuid4().hex[:8]}"  # nome de modelo exclusivo do teste
+
+
+@pytest.fixture(autouse=True)
+def _isolar_feedback(monkeypatch, tmp_path):
+    """Os testes da câmera não gravam fotos nem análises dentro do repositório."""
+    monkeypatch.setenv("ZD_FEEDBACK_DIR", str(tmp_path / "feedback"))
+    monkeypatch.setenv("ZD_VISION_LOG", str(tmp_path / "vision.jsonl"))

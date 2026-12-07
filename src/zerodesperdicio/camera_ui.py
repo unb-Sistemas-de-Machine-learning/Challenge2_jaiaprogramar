@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
+from . import feedback
 from .camera_support import (AVISO_SEGURANCA, MODO_HORTIFRUTI, MODO_INDUSTRIALIZADO,
                              aplicar_foto_na_despensa, ocr_texto)
 from .ingredients import ingredient_key
@@ -55,6 +56,9 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
             try:
                 res, trace = orch.analisar_foto(foto, nome.strip(), hoje)
                 st.session_state.cam_resultado = {"hash": h, "nome": nome.strip(), "res": res, "trace": trace}
+                feedback.registrar_analise(feedback.foto_id(foto), res.status, res.confianca,
+                                           getattr(orch, "vision_version", None),
+                                           sum(t.ms for t in trace))
             except FileNotFoundError as exc:
                 st.session_state.pop("cam_resultado", None)
                 st.error(f"Modelo de frescor não encontrado. {exc}")
@@ -106,9 +110,33 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
             save()
             r["descartado"] = True
             st.rerun()
+    _correcao(foto, r, res.status)
     with st.expander("Rastro do Agente de Visão"):
         st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail, "ms": round(t.ms, 1)}
                                    for t in r["trace"]]), hide_index=True, use_container_width=True)
+
+
+def _correcao(foto: bytes, r: dict, status: str) -> None:
+    """A pessoa diz como o alimento estava; vira dado rotulado para o próximo retreino."""
+    if r.get("avaliado"):
+        st.caption("Obrigado: sua resposta foi registrada para o próximo treino.")
+        return
+    st.markdown("**Como o alimento estava de verdade?** (opcional)")
+    st.caption("Ao responder, a foto fica guardada neste computador, em data/feedback/, para retreinar o modelo.")
+    c1, c2 = st.columns(2)
+    rotulo = None
+    if c1.button("Estava fresco", key="cam_fb_fresco", use_container_width=True):
+        rotulo = "fresco"
+    if c2.button("Estava estragando", key="cam_fb_estragado", use_container_width=True):
+        rotulo = "estragado"
+    if rotulo:
+        try:
+            feedback.registrar_correcao(foto, status, rotulo)
+        except OSError:
+            st.warning("Não consegui guardar sua resposta.")
+            return
+        r["avaliado"] = True
+        st.rerun()
 
 
 def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
@@ -161,6 +189,10 @@ def render_camera_tab(orch, pantry, save) -> None:
     hoje = date.today()
     st.subheader("Câmera")
     st.caption(AVISO_SEGURANCA)
+    if getattr(orch, "vision_version", None):
+        st.caption(f"Classificador: zd-frescor v{orch.vision_version} (produção).")
+    elif getattr(orch, "vision_notice", None):
+        st.caption(f"⚠️ {orch.vision_notice}")
     modo = st.radio("O que você vai fotografar?", [MODO_HORTIFRUTI, MODO_INDUSTRIALIZADO],
                     horizontal=True, key="cam_modo")
     foto = _foto()

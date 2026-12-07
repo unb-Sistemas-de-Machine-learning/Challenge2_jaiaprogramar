@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 from zerodesperdicio.mlops import registry
@@ -18,6 +19,29 @@ _REPORT = "vision_eval.json"
 _TRAINED = "v2_classificador_treinado"
 _BASELINE = "v1_clip_zero_shot"
 _METRICS = ("acuracia", "f1_macro", "f1_fresco", "f1_estragado", "recall_estragado")
+
+
+@dataclass(frozen=True)
+class ModeloFrescor:
+    caminho: Path | None   # None: o app usa o modelo do repositório
+    versao: int | None
+    treinado_em: str | None
+    aviso: str | None
+
+
+def modelo_de_producao(*, model: str | None = None) -> ModeloFrescor:
+    """Classificador da versão marcada como produção. Nunca levanta: sem registro, o app segue."""
+    padrao = "usando o modelo do repositório (treino inicial, poucas fotos)."
+    try:
+        v = registry.production(model or MODEL)
+        if v is None:
+            return ModeloFrescor(None, None, None, f"Sem versão de frescor em produção: {padrao}")
+        caminho = registry.artifact_file(v, v.params.get("arquivo_modelo") or "freshness_classifier.joblib")
+        if not caminho.is_file():
+            raise FileNotFoundError(caminho)
+    except Exception:  # registro fora do ar, artefato apagado etc.
+        return ModeloFrescor(None, None, None, f"Não consegui ler a versão em produção: {padrao}")
+    return ModeloFrescor(caminho, v.version, v.params.get("treinado_em") or None, None)
 
 
 def metrics_from_report(report: dict) -> dict[str, float]:
