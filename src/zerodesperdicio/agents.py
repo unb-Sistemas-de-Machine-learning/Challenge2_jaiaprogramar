@@ -226,10 +226,11 @@ class AnswerAgent:
 
 class Orchestrator:
     def __init__(self, recipes: list[Recipe], vector: VectorIndex, llm: LLMClient | None,
-                 rag: RagConfig = RagConfig(), docs=None):
+                 rag: RagConfig = RagConfig(), docs=None, vision=None):
         self.rag = rag
         self._docs = docs  # índice de documentos; aberto só no primeiro uso
         self._docs_error: str | None = None
+        self._vision = vision  # Agente de Visão; criado só no primeiro uso (carrega o CLIP)
         self.recipes = recipes
         self.lexical = LexicalIndex(recipes)
         self.llm = llm
@@ -253,6 +254,14 @@ class Orchestrator:
         exp = self.explanation_agent.run(suggestions, usable, trace)
         msg = None if suggestions else exp.text
         return Result(entries, expired, unknown, suggestions, removed, exp, trace, msg)
+
+    def analisar_foto(self, imagem, nome: str, hoje=None):
+        """Foto de fruta ou hortaliça -> (VisionResult, rastro). Só avalia aparência; não atesta segurança."""
+        if self._vision is None:
+            from .vision.agent import VisionAgent  # import tardio: evita carregar o CLIP sem necessidade
+            self._vision = VisionAgent()
+        trace: list = []
+        return self._vision.run_trace(imagem, trace, nome, hoje), trace
 
     def docs_index(self):
         """Índice de documentos ou None (com o motivo em `docs_error`). Nunca lança."""
