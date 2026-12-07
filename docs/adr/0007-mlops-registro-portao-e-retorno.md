@@ -19,4 +19,10 @@ O sistema tem um modelo treinado (classificador de frescor) e componentes com LL
 - O registro é local: `mlruns/` (SQLite e artefatos), ignorado no git, na raiz do projeto. Pode ser trocado por outro servidor com `MLFLOW_TRACKING_URI`, sem mudar código.
 - Onde ficam o servidor do MLflow e o armazenamento do DVC (compartilhado ou local) continua em aberto: hoje cada máquina tem o seu registro, então versões e a marca `producao` não são compartilhadas entre o grupo.
 - Se o registro estiver vazio ou fora do ar, o app usa a configuração padrão do código e avisa; nunca para por causa do MLflow.
-- Hoje só `zd-rag-receitas` está ligado; `zd-frescor` e `zd-explicacao` têm limites em `gates.yaml`, mas ainda não registram versões.
+- `zd-rag-receitas` e `zd-frescor` têm versões em produção e o app carrega as duas; `zd-explicacao` tem a avaliação pronta, mas ainda sem versão (precisa de chave de API).
+
+## Atualização de 07/12
+- Pipeline em `dvc.yaml`; `make retrain` treina o frescor com a base do DVC e as correções do app, registra e passa pelo portão.
+- Frescor: divisão treino/teste **por foto original** (a base tem cópias aumentadas) e `C` escolhido numa validação do treino. Os limites do portão não mudaram.
+- CI confere as métricas dos relatórios versionados.
+- Gatilho de retreino: 50 erros novos apontados pelas pessoas, ou mais de 20% nas últimas 30 análises. Avisa; não retreina sozinho.
