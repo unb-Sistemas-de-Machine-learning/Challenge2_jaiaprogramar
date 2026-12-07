@@ -31,6 +31,7 @@ class PantryItem:
     name: str
     quantity: str = ""
     expires_on: date | None = None
+    alerta: str = ""  # origem do alerta de frescor (ex.: "foto: consumir urgente"); vazio se não houve
 
 
 @dataclass(frozen=True)
@@ -98,6 +99,7 @@ class PantryStore:
                     name=str(i["name"]),
                     quantity=str(i.get("quantity", "")),
                     expires_on=date.fromisoformat(i["expires_on"]) if i.get("expires_on") else None,
+                    alerta=str(i.get("alerta", "")),
                 )
                 for i in data.get("items", [])
             ]
@@ -110,7 +112,8 @@ class PantryStore:
         data = {
             "items": [
                 {"name": i.name, "quantity": i.quantity,
-                 "expires_on": i.expires_on.isoformat() if i.expires_on else None}
+                 "expires_on": i.expires_on.isoformat() if i.expires_on else None,
+                 "alerta": i.alerta}
                 for i in state.items
             ],
             "used": state.used,

@@ -20,8 +20,8 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 
 ## Semana 4 — até 22/11: câmera e visão
 
-- [ ] Diagrama da arquitetura atualizado (Ricardo)
-- [ ] Tela da câmera com dois modos e agente de Visão (Ricardo) — ADR 0004
+- [x] Diagrama da arquitetura atualizado (Ricardo) — `docs/images/arquitetura-zerodesperdicio.jpeg`
+- [x] Tela da câmera com dois modos e agente de Visão no orquestrador (Ricardo) — ADR 0004
 - [ ] Base de frescor baixada, licença confirmada, versionada no DVC (Eduardo)
 - [ ] Linha de base zero-shot e primeiro classificador treinado (Vitor) — ADR 0005
 - [ ] PDFs divididos em trechos com página e 30 perguntas de avaliação (Gabriel) — ADR 0006
@@ -29,7 +29,10 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 
 ## Semana 5 — 23 a 29/11: integração completa
 
-- [ ] Alerta de frescor aumenta a prioridade; data lida pela câmera preenche o item (Ricardo)
+- [x] Alerta de frescor aumenta a prioridade na despensa (Ricardo) — ADR 0008
+- [~] Data lida pela câmera preenche o item: tela de confirmação e regras de leitura prontas; falta ligar o motor de OCR escolhido pelo Vitor (Ricardo + Vitor)
+- [ ] Busca de conservação (base 2) a partir do alerta: depende do roteador (Ricardo + Gabriel)
+- [ ] Protótipo no Figma das telas principais (Ricardo)
 - [ ] Ingestão dos PDFs com manifesto; mutirão de fotos rotuladas (Eduardo + todos)
 - [ ] Classificador melhorado e testado nas fotos do grupo; comparação de motores de OCR (Vitor)
 - [ ] Roteador entre as duas bases e prompt com citação de página (Gabriel)

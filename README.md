@@ -118,15 +118,17 @@ A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, p
 
 1. **Frontend (`app/streamlit_app.py`, `src/zerodesperdicio/app_support.py`):**
    - ✅ Despensa, sugestões, rastro dos agentes e painel de dados e métricas.
-   - 🔜 Captura de imagens via câmera (`st.camera_input`) ou envio de arquivo (`st.file_uploader`) com seleção explícita entre **Produto industrializado** e **Fruta ou hortaliça**. A tela da câmera ainda não existe.
+   - ✅ Aba **Câmera** (`camera_ui.py`, `camera_support.py`): captura via `st.camera_input` ou envio de arquivo, com seleção explícita entre **Produto industrializado** e **Fruta ou hortaliça** (ADR 0004). Nada é salvo sem a pessoa confirmar.
 
 2. **Camada de Visão e Agente de Visão (`src/zerodesperdicio/vision/`):**
    - ✅ **Fruta ou hortaliça:** embeddings **CLIP (ONNX, em CPU)** associados a um classificador leve (`vision/agent.py`, `vision/train_classifier.py`). Hoje o classificador devolve três estados: `fresco`, `consumir_urgente` e `improprio_para_consumo`. O sistema nunca atesta segurança alimentar: só mostra alerta para conferência e uso prioritário.
-   - 🔜 **Produto industrializado:** OCR para extrair a data de validade (separando-a de fabricação e lote), com **confirmação humana** antes de gravar o item. Ainda não há código de OCR.
+   - ✅ **Produto industrializado, regras e confirmação:** `validade.py` acha a validade no texto lido (separando fabricação e lote) e a tela pede **confirmação humana** antes de gravar. Sem motor de OCR instalado, a mesma tela aceita a data digitada.
+   - 🔜 **Motor de OCR:** a escolha entre RapidOCR, Tesseract e Claude (visão) depende da comparação do Vitor. Enquanto isso, `camera_support.ocr_texto` usa RapidOCR ou Tesseract se estiverem instalados (`pip install rapidocr-onnxruntime`; `ZD_OCR=rapidocr|tesseract` força um).
 
 3. **Despensa e Priorização (`src/zerodesperdicio/pantry.py`, `ranking.py`, `pipeline.py`):**
    - ✅ A validade e a urgência de cada item vêm de regras fixas, e itens vencidos nunca entram nas sugestões.
-   - 🔜 A data confirmada pelo OCR preencher o cadastro do item e o estado de frescor elevar a prioridade na despensa e disparar a busca por orientações de conservação. O Agente de Visão já ajusta os dias de consumo, mas a ligação com a tela ainda falta.
+   - ✅ O alerta de frescor antecipa a data do item na despensa (nunca a estende) e guarda a origem do alerta; a data confirmada na câmera preenche o item (ADR 0008). O Agente de Visão entra no orquestrador por `Orchestrator.analisar_foto`.
+   - 🔜 Disparar a busca por orientações de conservação a partir do alerta: depende do roteador e da base 2.
 
 4. **Orquestrador, Roteador e Fontes de Conhecimento (`src/zerodesperdicio/agents.py`, `index.py`, `rag_config.py`):**
    - ✅ **Base de Receitas:** 2.088 receitas extraídas do Wikilivros, com recuperação híbrida, ranking e explicação com citações.
@@ -152,7 +154,7 @@ O detalhamento e as justificativas de cada escolha estão documentados em [`docs
 ```
 src/zerodesperdicio/   pipeline.py · wikibooks.py · ingredients.py · ingredient_rules.py · pantry.py
                        ranking.py · index.py · llm.py · explain.py · agents.py · evaluation.py
-                       rag_config.py · app_support.py
+                       rag_config.py · app_support.py · validade.py · camera_support.py · camera_ui.py
                        mlops/ (gates.py · registry.py · rag.py · __main__.py)
 app/streamlit_app.py   interface
 mlops/gates.yaml       limites do portão de promoção

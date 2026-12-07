@@ -16,6 +16,7 @@ from zerodesperdicio.agents import DataNotReady, Request
 from zerodesperdicio import telemetry
 from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
                                          registry_overview)
+from zerodesperdicio.camera_ui import render_camera_tab
 from zerodesperdicio.index import read_manifest
 from zerodesperdicio.ingredient_rules import STAPLES
 from zerodesperdicio.pantry import ExpiryStatus, PantryItem, PantryState, PantryStore, assess
@@ -102,8 +103,13 @@ with st.sidebar:
                "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
                "orientação de nutricionista.")
 
-tab_main, tab_cmp, tab_data, tab_mon = st.tabs(
-    ["Despensa e sugestões", "LLM × RAG", "Dados e métricas", "Monitoramento"])
+tab_main, tab_cam, tab_cmp, tab_data, tab_mon = st.tabs(
+    ["Despensa e sugestões", "📷 Câmera", "LLM × RAG", "Dados e métricas", "Monitoramento"])
+
+# ------------------------------------------------------------------ câmera
+# Desenhada antes da aba 1: o que a foto salvar já aparece na lista da despensa nesta execução.
+with tab_cam:
+    render_camera_tab(orch, pantry, save)
 
 # ------------------------------------------------------------------ aba 1
 with tab_main:
@@ -140,8 +146,9 @@ with tab_main:
             row = st.columns([6, 2, 2])
             when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dias"
             qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
+            alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
             row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
-                            f"<small>{when}</small>", unsafe_allow_html=True)
+                            f"<small>{when}{alerta_txt}</small>", unsafe_allow_html=True)
             idx = pantry.items.index(e.item)
             if row[1].button("Usei", key=f"used_{i}", use_container_width=True):
                 pantry.items.pop(idx)
