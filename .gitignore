@@ -13,6 +13,9 @@ data/telemetry/
 
 # Dataset original: manter fora do Git
 datasets/freshness/raw/
+data/validade_eval/imagens/
+data/validade_eval/gabarito.json
+reports/ocr_validade_eval.json
 
 # Metadados locais de instalação Python
 *.egg-info/

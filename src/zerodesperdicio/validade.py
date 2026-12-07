@@ -30,11 +30,13 @@ _MES_RE = (r"(?<![A-Z])(JAN|FEV|FEB|MAR|ABR|APR|MAI|MAY|JUN|JUL|AGO|AUG|SET|SEP|
 
 # Datas, da mais específica para a menos (a ordem importa: trechos já usados não são reaproveitados).
 _COMPLETA = re.compile(r"(?<!\d)(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4}|\d{2})(?!\d)")
+# OCR às vezes perde o segundo separador em impressão matricial (ex.: "VAL01/0428" ou "V20.1225").
+_COMPLETA_SEM_SEGUNDO_SEP = re.compile(r"(?<!\d)(\d{1,2})\s*[/.\-]\s*(\d{2})(\d{2})(?!\d)")
 _NOMEADA = re.compile(rf"(?<!\d)(?:(\d{{1,2}})\s*[/.\-\s]?\s*)?{_MES_RE}\s*[/.\-\s]?\s*(\d{{4}}|\d{{2}})(?!\d)")
-_MES_ANO = re.compile(r"(?<![\d/.\-])(\d{1,2})\s*[/.\-]\s*(\d{4}|\d{2})(?![\d/.\-]?\d)")
+_MES_ANO = re.compile(r"(?<![\d/.\-])(\d{1,2})\s*(?:[/.\-]\s*(\d{4})|/\s*(\d{2}))(?![\d/.\-]?\d)")
 
 _KEYWORDS = [
-    (VALIDADE, re.compile(r"\bVAL\b|VALIDADE|VALID|VENC|VCTO|\bVTO\b|CONSUMIR|BEST\s*BEFORE|USE\s*BY|\bEXP\b|EXPIR|\bBB\b")),
+    (VALIDADE, re.compile(r"\bVAL(?=\b|\d)|VALIDADE|VALID|VENC|VCTO|\bVTO\b|CONSUMIR|BEST\s*BEFORE|USE\s*BY|\bEXP\b|EXPIR|\bBB\b|(?<![A-Z0-9])V$")),
     (FABRICACAO, re.compile(r"FABRIC|\bFAB\b|\bMFG\b|\bMFD\b|MANUFACT|PRODUZIDO|\bPROD\b|ENVASE")),
     (LOTE, re.compile(r"\bLOTE\b|\bLOT\b|\bL\s*[:.]")),
 ]
@@ -96,13 +98,18 @@ def _achados_na_linha(linha: str) -> list[tuple[int, int, date, bool]]:
         d = _data(int(m.group(1)), int(m.group(2)), _ano(m.group(3)))
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], False))
+    for m in _COMPLETA_SEM_SEGUNDO_SEP.finditer(linha):
+        d = _data(int(m.group(1)), int(m.group(2)), _ano(m.group(3)))
+        if d and livre(m.start(), m.end()):
+            achados.append((m.start(), m.end(), d[0], False))
     for m in _NOMEADA.finditer(linha):
         dia = int(m.group(1)) if m.group(1) else None
         d = _data(dia, _MESES[m.group(2)], _ano(m.group(3)))
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], d[1]))
     for m in _MES_ANO.finditer(linha):
-        d = _data(None, int(m.group(1)), _ano(m.group(2)))
+        ano_str = m.group(2) or m.group(3)
+        d = _data(None, int(m.group(1)), _ano(ano_str))
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], True))
     return sorted(achados)

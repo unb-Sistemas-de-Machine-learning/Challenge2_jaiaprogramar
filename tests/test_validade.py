@@ -60,6 +60,22 @@ def test_lote_numerico_nao_vira_data():
     assert [c.tipo for c in r.candidatas] == [VALIDADE]
 
 
+def test_ocr_sem_segundo_separador_e_val_colado():
+    r1 = escolher_validade("VALIDADE/LOTE:\nVAL01/0428")
+    assert r1.sugerida == date(2028, 4, 1)
+    assert r1.confianca == "alta"
+
+    r2 = escolher_validade("Validade / Lote\nV20.1225\nLA240620")
+    assert r2.sugerida == date(2025, 12, 20)
+    assert r2.confianca == "alta"
+
+
+def test_horario_lido_com_hifen_nao_vira_mes_ano():
+    r = escolher_validade("06-22\nL2\n60/50")
+    assert r.sugerida is None
+    assert r.confianca == "nenhuma"
+
+
 def test_data_impossivel_e_ignorada():
     assert extrair_datas("VAL 31/02/2027") == []
     assert extrair_datas("VAL 13/13/2027") == []
