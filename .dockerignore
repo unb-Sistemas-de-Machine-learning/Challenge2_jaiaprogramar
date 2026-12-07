@@ -1,0 +1,12 @@
+.env
+.venv
+data
+mlruns
+reports/promocoes.jsonl
+.git
+.superpowers
+__pycache__
+*.pyc
+.pytest_cache
+*.egg-info
+*.pdf

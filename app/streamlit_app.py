@@ -12,7 +12,10 @@ import pandas as pd
 import streamlit as st
 
 from zerodesperdicio import config
-from zerodesperdicio.agents import DataNotReady, Request, load_orchestrator
+from zerodesperdicio.agents import DataNotReady, Request
+from zerodesperdicio import telemetry
+from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
+                                         registry_overview)
 from zerodesperdicio.index import read_manifest
 from zerodesperdicio.ingredient_rules import STAPLES
 from zerodesperdicio.pantry import ExpiryStatus, PantryItem, PantryState, PantryStore, assess
@@ -33,7 +36,7 @@ st.set_page_config(page_title="ZeroDesperdício", page_icon="🥕", layout="wide
 
 @st.cache_resource(show_spinner="Carregando base de receitas e modelo de embeddings…")
 def get_orchestrator(root: str):
-    return load_orchestrator()
+    return build_orchestrator()
 
 
 def example_items(today: date) -> list[PantryItem]:
@@ -65,7 +68,7 @@ st.title("🥕 ZeroDesperdício")
 st.caption("Assistente de IA para aproveitar os alimentos que já estão em casa — Challenge 2 · Qualidade de Vida")
 
 try:
-    orch = get_orchestrator(str(config.root()))
+    orch, prod_info = get_orchestrator(str(config.root()))
 except DataNotReady as exc:
     st.error(f"**Dados ainda não preparados.** {exc}")
     st.markdown("Rode estes comandos na pasta do projeto e recarregue a página:")
@@ -99,7 +102,8 @@ with st.sidebar:
                "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
                "orientação de nutricionista.")
 
-tab_main, tab_cmp, tab_data = st.tabs(["Despensa e sugestões", "LLM × RAG", "Dados e métricas"])
+tab_main, tab_cmp, tab_data, tab_mon = st.tabs(
+    ["Despensa e sugestões", "LLM × RAG", "Dados e métricas", "Monitoramento"])
 
 # ------------------------------------------------------------------ aba 1
 with tab_main:
@@ -289,16 +293,62 @@ with tab_data:
         tooltip=["ingrediente", "receitas"])
     st.altair_chart(chart.mark_bar(color=CHART_COLOR, cornerRadiusEnd=4, height=14), use_container_width=True)
 
+    st.subheader("Versão em produção")
+    kind, text = production_message(prod_info)
+    getattr(st, kind)(text)
+    st.caption(RESTART_NOTE)
+
     st.subheader("Qualidade da recuperação")
-    rep = config.reports_dir() / "retrieval_eval.json"
-    if rep.exists():
-        ev = json.loads(rep.read_text(encoding="utf-8"))
+    ev, origem = panel_eval(prod_info)
+    if ev is not None:
         names = {"semantic": "só semântica (embeddings)", "lexical": "só ingredientes (índice invertido)",
                  "hybrid": "híbrida + ranking (usada no app)"}
         st.dataframe(pd.DataFrame([{"modo": names[k], **ev[k]} for k in ("semantic", "lexical", "hybrid")]),
                      hide_index=True, use_container_width=True)
-        st.caption(f"Teste 'known item': {ev['n']} receitas sorteadas (semente {ev['seed']}); a despensa recebe "
-                   f"{ev['keep']:.0%} dos ingredientes de cada uma e medimos se a própria receita volta entre "
-                   "as k primeiras. MRR = média de 1/posição.")
+        st.caption(f"{origem} Teste 'known item': {ev['n']} receitas sorteadas (semente {ev['seed']}); a despensa "
+                   f"recebe {ev['keep']:.0%} dos ingredientes de cada uma e medimos se a própria receita volta "
+                   "entre as k primeiras. MRR = média de 1/posição.")
     else:
-        st.info("Rode `make eval` para medir a recuperação.")
+        st.info(f"{origem} Rode `make eval` para medir a recuperação.")
+
+# ------------------------------------------------------------------ aba 4
+with tab_mon:
+    st.subheader("Modelos em produção")
+    st.dataframe(pd.DataFrame(registry_overview({
+        "zd-rag-receitas": ["hybrid_recall_at_10", "hybrid_mrr"],
+        "zd-frescor": ["f1_macro", "recall_estragado"],
+        "zd-explicacao": ["citacoes_validas", "afirmacoes_seguro"],
+    })), hide_index=True, use_container_width=True,
+        column_config={"modelo": "Modelo", "producao": "Produção", "metricas": "Métricas do portão",
+                       "desde": "Desde (UTC)"})
+    st.caption("Versões e métricas do registro do MLflow (make status). Mudanças valem após reiniciar o app.")
+
+    st.subheader("Explicações com LLM (LLMOps)")
+    events = telemetry.read_events()
+    if not events:
+        st.info("Nenhuma explicação registrada ainda. Use **Sugerir receitas** na primeira aba.")
+    else:
+        s = telemetry.summarize(events)
+
+        def pct(v):
+            return "—" if v is None else f"{v:.0%}"
+
+        c = st.columns(4)
+        c[0].metric("Explicações", s["explicacoes"])
+        c[1].metric("Chamadas ao LLM", s["chamadas_llm"])
+        c[2].metric("Barradas por citação", f"{s['barradas_por_citacao']} ({pct(s['taxa_barradas'])})")
+        c[3].metric("Tempo p95 do LLM", "—" if s["p95_ms_llm"] is None else f"{s['p95_ms_llm'] / 1000:.1f} s")
+        st.caption(f"Respostas do LLM aceitas: {s['respostas_aceitas']} · recusas: {s['recusas']} · "
+                   f"erros: {s['erros']} · caíram para regras: {pct(s['taxa_fallback'])} das chamadas. "
+                   "Uma resposta é barrada quando não cita as receitas recuperadas ou cita uma que não existe "
+                   "(sinal de alucinação); a pessoa vê a explicação por regras.")
+        st.markdown("**Por versão do prompt**")
+        st.dataframe(pd.DataFrame(telemetry.by_prompt_version(events)), hide_index=True, use_container_width=True,
+                     column_config={"taxa_barradas": st.column_config.NumberColumn(format="percent"),
+                                    "taxa_fallback": st.column_config.NumberColumn(format="percent")})
+        st.markdown("**Últimas explicações**")
+        cols = ["quando", "origem", "modelo", "prompt_versao", "motivo", "ms", "n_sugestoes"]
+        st.dataframe(pd.DataFrame(list(reversed(events[-20:])), columns=cols), hide_index=True,
+                     use_container_width=True)
+        st.caption("Log local em data/telemetry/llm_calls.jsonl. Não guarda nada da despensa (nomes, "
+                   "quantidades ou datas), só origem, modelo, versão do prompt, motivo e tempo.")

@@ -9,5 +9,13 @@ data/index/
 data/index_docs/
 data/user/
 data/models/
+data/telemetry/
 .superpowers/
-src/*.egg-info/
+
+# Dataset original: manter fora do Git
+datasets/freshness/raw/
+
+# Metadados locais de instalação Python
+*.egg-info/
+mlruns/
+reports/promocoes.jsonl
