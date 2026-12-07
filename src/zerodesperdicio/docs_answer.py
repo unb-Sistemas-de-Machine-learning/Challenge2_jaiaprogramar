@@ -79,20 +79,54 @@ def build_context(question: str, hits: list[Hit], suggestions: list[Suggestion])
     return "\n".join(lines)
 
 
-def _first_sentences(text: str, n: int = 2, limit: int = 320) -> str:
-    text = " ".join(text.split())
-    parts = re.split(r"(?<=[.!?])\s+", text)
-    return _excerpt(" ".join(parts[:n]), limit)
+# Rótulos das fichas das cartilhas ("COMO ARMAZENAR", "PERÍODO DE SAFRA"...): cada um abre um segmento.
+_LABEL = re.compile(r"(?=\b(?:CARACTER[ÍI]STICAS NUTRICIONAIS|COMO COMPRAR|COMO ARMA[ZzS]ENAR|COMO CONSERVAR|"
+                    r"COMO PREPARAR|PER[ÍI]ODO DE SAFRA|RECEITAS|VOC[ÊE] SABIA)\b)")
+_LOW_VALUE = re.compile(r"^(?:CARACTER[ÍI]STICAS NUTRICIONAIS|PER[ÍI]ODO DE SAFRA|RECEITAS|Tabela \d)")
+# A pergunta típica é sobre conservar e aproveitar: segmentos com esses radicais sobem.
+_USEFUL = ("armaz", "conse", "gelad", "guard", "conge", "refri", "higie", "lavar", "aprov", "estra", "descar")
 
 
-def rule_based(hits: list[Hit], suggestions: list[Suggestion]) -> str:
-    """Sem LLM: os dois trechos mais relevantes, com fonte e página, e as receitas."""
+def _segments(text: str) -> list[str]:
+    out = []
+    for block in _LABEL.split(" ".join(text.split())):
+        out += [p for p in re.split(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", block) if p.strip()] \
+            if len(block) > 400 else [block]
+    return [p.strip() for p in out if p.strip()]
+
+
+def best_passage(question: str, text: str, limit: int = 320) -> str:
+    """O pedaço do trecho que responde à pergunta (ex.: "COMO ARMAZENAR", não as vitaminas)."""
+    from .docs_index import expand, tokenize
+
+    q = {t[:5] for t in expand(tokenize(question))}
+
+    def score(seg: str) -> float:
+        toks = {t[:5] for t in tokenize(seg)}
+        useful = sum(1 for u in _USEFUL if u in toks)
+        return len(q & toks) + 0.5 * useful - (2 if _LOW_VALUE.match(seg) else 0)
+
+    segs = _segments(text)
+    if not segs:
+        return ""
+    best = max(range(len(segs)), key=lambda i: (score(segs[i]), -i))
+    return _excerpt(segs[best], limit)
+
+
+def rule_based(hits: list[Hit], suggestions: list[Suggestion], question: str = "") -> str:
+    """Sem LLM: o pedaço mais relevante dos dois melhores trechos, com fonte e página, e as receitas."""
     if not hits:
         parts = ["Não achei esse assunto no Guia Alimentar nem nas cartilhas."]
     else:
-        parts = ["O que dizem os documentos:"]
-        for i, h in enumerate(hits[:2], start=1):
-            parts.append(f"- {_first_sentences(h.chunk.text)} [D{i}] ({h.citation})")
+        parts, seen = ["O que dizem os documentos:"], []
+        for i, h in enumerate(hits, start=1):  # dois pedaços distintos; o marcador segue a ordem dos trechos
+            passage = best_passage(question, h.chunk.text)
+            if not passage or any(passage.rstrip("…") in p or p.rstrip("…") in passage for p in seen):
+                continue
+            seen.append(passage)
+            parts.append(f"- {passage} [D{i}] ({h.citation})")
+            if len(seen) == 2:
+                break
     if suggestions:
         parts.append("Receitas para usar logo: " + "; ".join(
             f"{s.recipe.title} [R{i}]" for i, s in enumerate(suggestions[:2], start=1)))
@@ -105,8 +139,8 @@ def _cited(hits: list[Hit], refs: set[int]) -> tuple[Hit, ...]:
 
 
 def answer(question: str, hits: list[Hit], suggestions: list[Suggestion], llm: LLMClient | None) -> Answer:
-    fallback = rule_based(hits, suggestions)
-    rule_cited = tuple(hits[:2])
+    fallback = rule_based(hits, suggestions, question)
+    rule_cited = _cited(hits, citations(fallback)[0])
     if not hits and not suggestions:
         return Answer(fallback, "regras", (), reason="sem_trechos")
     if llm is None:

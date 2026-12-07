@@ -58,6 +58,11 @@ class Result:
     message: str | None = None
 
 
+def _fold(text: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+
+
 class _Timer:
     def __enter__(self):
         self.t0 = time.perf_counter()
@@ -298,17 +303,20 @@ class Orchestrator:
             return []
         entries = assess(pool, today)
         usable, _ = split_expired(entries)
+        pref = f"receita de {' e '.join(r.foods)}" if r.foods else question
         req = Request(items=pool, today=today, restrictions=restrictions, assume_staples=assume_staples,
-                      top_n=top_n, preference="" if r.foods else question)
+                      top_n=top_n * 4 if r.foods else top_n, preference=pref)
         suggestions, _ = self.recipe_agent.run(req, usable, restrictions, trace)
-        if r.foods:
+        if r.foods:  # receitas em que o alimento é o principal (está no título) vêm primeiro
             suggestions = [s for s in suggestions if any(e.key in r.foods for e in s.used)] or suggestions
+            in_title = lambda s: any(f in _fold(s.recipe.title) for f in r.foods)  # noqa: E731
+            suggestions = sorted(suggestions, key=lambda s: not in_title(s))[:top_n]
         return suggestions
 
 
 def alert_question(item_name: str) -> str:
     """Pergunta montada para um item com alerta de frescor (câmera) ou perto de vencer."""
-    return f"O {item_name} está começando a estragar, como conservar e o que faço com ele?"
+    return f"Alerta de frescor: {item_name} começando a estragar. Como conservar e o que fazer com {item_name}?"
 
 
 def check_data_ready() -> dict:
