@@ -1,0 +1,668 @@
+[
+ {
+  "id": "d01",
+  "itens": [
+   {
+    "nome": "tomate",
+    "dias": 2
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 2
+   },
+   {
+    "nome": "batata",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "id": "d02",
+  "itens": [
+   {
+    "nome": "berinjela",
+    "dias": 1
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 10
+   },
+   {
+    "nome": "milho",
+    "dias": 0
+   }
+  ]
+ },
+ {
+  "id": "d03",
+  "itens": [
+   {
+    "nome": "ovo",
+    "dias": 0
+   },
+   {
+    "nome": "frango",
+    "dias": 2
+   },
+   {
+    "nome": "cenoura",
+    "dias": 10
+   }
+  ]
+ },
+ {
+  "id": "d04",
+  "itens": [
+   {
+    "nome": "abobrinha",
+    "dias": 0
+   },
+   {
+    "nome": "presunto",
+    "dias": 1
+   },
+   {
+    "nome": "batata",
+    "dias": 10
+   },
+   {
+    "nome": "mamão",
+    "dias": 5
+   }
+  ]
+ },
+ {
+  "id": "d05",
+  "itens": [
+   {
+    "nome": "pão",
+    "dias": 1
+   },
+   {
+    "nome": "frango",
+    "dias": 10
+   },
+   {
+    "nome": "aveia",
+    "dias": 1
+   },
+   {
+    "nome": "queijo",
+    "dias": 5
+   },
+   {
+    "nome": "leite",
+    "dias": 5
+   }
+  ]
+ },
+ {
+  "id": "d06",
+  "itens": [
+   {
+    "nome": "mamão",
+    "dias": 1
+   },
+   {
+    "nome": "banana",
+    "dias": 10
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 1
+   },
+   {
+    "nome": "abobrinha",
+    "dias": 3
+   },
+   {
+    "nome": "carne moída",
+    "dias": 5
+   }
+  ]
+ },
+ {
+  "id": "d07",
+  "itens": [
+   {
+    "nome": "manteiga",
+    "dias": 2
+   },
+   {
+    "nome": "ovo",
+    "dias": 3
+   },
+   {
+    "nome": "banana",
+    "dias": 1
+   },
+   {
+    "nome": "berinjela",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "id": "d08",
+  "itens": [
+   {
+    "nome": "maçã",
+    "dias": 5
+   },
+   {
+    "nome": "batata",
+    "dias": 1
+   },
+   {
+    "nome": "abobrinha",
+    "dias": 5
+   }
+  ]
+ },
+ {
+  "id": "d09",
+  "itens": [
+   {
+    "nome": "frango",
+    "dias": 1
+   },
+   {
+    "nome": "berinjela",
+    "dias": 1
+   },
+   {
+    "nome": "batata",
+    "dias": 2
+   },
+   {
+    "nome": "manteiga",
+    "dias": 1
+   },
+   {
+    "nome": "atum",
+    "dias": 30
+   }
+  ]
+ },
+ {
+  "id": "d10",
+  "itens": [
+   {
+    "nome": "batata",
+    "dias": 5
+   },
+   {
+    "nome": "pepino",
+    "dias": 0
+   },
+   {
+    "nome": "manteiga",
+    "dias": 2
+   },
+   {
+    "nome": "carne moída",
+    "dias": 0
+   },
+   {
+    "nome": "cenoura",
+    "dias": 5
+   },
+   {
+    "nome": "berinjela",
+    "dias": 10
+   }
+  ]
+ },
+ {
+  "id": "d11",
+  "itens": [
+   {
+    "nome": "ovo",
+    "dias": 5
+   },
+   {
+    "nome": "frango",
+    "dias": 2
+   },
+   {
+    "nome": "atum",
+    "dias": 30
+   },
+   {
+    "nome": "presunto",
+    "dias": 10
+   },
+   {
+    "nome": "milho",
+    "dias": 30
+   }
+  ]
+ },
+ {
+  "id": "d12",
+  "itens": [
+   {
+    "nome": "batata",
+    "dias": 3
+   },
+   {
+    "nome": "pão",
+    "dias": 10
+   },
+   {
+    "nome": "cenoura",
+    "dias": 10
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 5
+   }
+  ]
+ },
+ {
+  "id": "d13",
+  "itens": [
+   {
+    "nome": "pão",
+    "dias": 0
+   },
+   {
+    "nome": "macarrão",
+    "dias": 1
+   },
+   {
+    "nome": "feijão",
+    "dias": 1
+   },
+   {
+    "nome": "ovo",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "id": "d14",
+  "itens": [
+   {
+    "nome": "couve",
+    "dias": 3
+   },
+   {
+    "nome": "ovo",
+    "dias": 0
+   },
+   {
+    "nome": "maçã",
+    "dias": 1
+   },
+   {
+    "nome": "pimentão",
+    "dias": 3
+   },
+   {
+    "nome": "atum",
+    "dias": 5
+   },
+   {
+    "nome": "abobrinha",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "id": "d15",
+  "itens": [
+   {
+    "nome": "laranja",
+    "dias": 3
+   },
+   {
+    "nome": "arroz",
+    "dias": 1
+   },
+   {
+    "nome": "abobrinha",
+    "dias": 1
+   },
+   {
+    "nome": "tomate",
+    "dias": 3
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "id": "d16",
+  "itens": [
+   {
+    "nome": "iogurte",
+    "dias": 0
+   },
+   {
+    "nome": "aveia",
+    "dias": 5
+   },
+   {
+    "nome": "arroz",
+    "dias": 30
+   },
+   {
+    "nome": "carne moída",
+    "dias": 0
+   }
+  ]
+ },
+ {
+  "id": "d17",
+  "itens": [
+   {
+    "nome": "atum",
+    "dias": 3
+   },
+   {
+    "nome": "iogurte",
+    "dias": 2
+   },
+   {
+    "nome": "milho",
+    "dias": 0
+   }
+  ]
+ },
+ {
+  "id": "d18",
+  "itens": [
+   {
+    "nome": "milho",
+    "dias": 30
+   },
+   {
+    "nome": "presunto",
+    "dias": 1
+   },
+   {
+    "nome": "ovo",
+    "dias": 1
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "id": "d19",
+  "itens": [
+   {
+    "nome": "carne moída",
+    "dias": 2
+   },
+   {
+    "nome": "arroz",
+    "dias": 2
+   },
+   {
+    "nome": "batata",
+    "dias": 3
+   },
+   {
+    "nome": "macarrão",
+    "dias": 10
+   },
+   {
+    "nome": "couve",
+    "dias": 5
+   },
+   {
+    "nome": "laranja",
+    "dias": 30
+   }
+  ]
+ },
+ {
+  "id": "d20",
+  "itens": [
+   {
+    "nome": "leite",
+    "dias": 2
+   },
+   {
+    "nome": "cenoura",
+    "dias": 2
+   },
+   {
+    "nome": "milho",
+    "dias": 0
+   },
+   {
+    "nome": "ovo",
+    "dias": 1
+   },
+   {
+    "nome": "queijo",
+    "dias": 0
+   },
+   {
+    "nome": "tomate",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "id": "d21",
+  "itens": [
+   {
+    "nome": "milho",
+    "dias": 5
+   },
+   {
+    "nome": "banana",
+    "dias": 1
+   },
+   {
+    "nome": "pimentão",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "id": "d22",
+  "itens": [
+   {
+    "nome": "berinjela",
+    "dias": 30
+   },
+   {
+    "nome": "feijão",
+    "dias": 2
+   },
+   {
+    "nome": "frango",
+    "dias": 30
+   },
+   {
+    "nome": "carne moída",
+    "dias": 10
+   },
+   {
+    "nome": "pão",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "id": "d23",
+  "itens": [
+   {
+    "nome": "leite",
+    "dias": 5
+   },
+   {
+    "nome": "berinjela",
+    "dias": 10
+   },
+   {
+    "nome": "laranja",
+    "dias": 10
+   }
+  ]
+ },
+ {
+  "id": "d24",
+  "itens": [
+   {
+    "nome": "pimentão",
+    "dias": 1
+   },
+   {
+    "nome": "farinha de trigo",
+    "dias": 0
+   },
+   {
+    "nome": "banana",
+    "dias": 10
+   },
+   {
+    "nome": "berinjela",
+    "dias": 5
+   },
+   {
+    "nome": "pepino",
+    "dias": 1
+   },
+   {
+    "nome": "mamão",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "id": "d25",
+  "itens": [
+   {
+    "nome": "frango",
+    "dias": 10
+   },
+   {
+    "nome": "carne moída",
+    "dias": 1
+   },
+   {
+    "nome": "abobrinha",
+    "dias": 3
+   },
+   {
+    "nome": "pão",
+    "dias": 30
+   }
+  ]
+ },
+ {
+  "id": "d26",
+  "itens": [
+   {
+    "nome": "pimentão",
+    "dias": 1
+   },
+   {
+    "nome": "atum",
+    "dias": 0
+   },
+   {
+    "nome": "ovo",
+    "dias": 0
+   },
+   {
+    "nome": "abobrinha",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "id": "d27",
+  "itens": [
+   {
+    "nome": "arroz",
+    "dias": 10
+   },
+   {
+    "nome": "laranja",
+    "dias": 0
+   },
+   {
+    "nome": "feijão",
+    "dias": 1
+   },
+   {
+    "nome": "frango",
+    "dias": 10
+   }
+  ]
+ },
+ {
+  "id": "d28",
+  "itens": [
+   {
+    "nome": "maçã",
+    "dias": 30
+   },
+   {
+    "nome": "batata",
+    "dias": 3
+   },
+   {
+    "nome": "atum",
+    "dias": 10
+   }
+  ]
+ },
+ {
+  "id": "d29",
+  "itens": [
+   {
+    "nome": "pão",
+    "dias": 0
+   },
+   {
+    "nome": "frango",
+    "dias": 5
+   },
+   {
+    "nome": "cebola",
+    "dias": 0
+   },
+   {
+    "nome": "milho",
+    "dias": 0
+   },
+   {
+    "nome": "banana",
+    "dias": 30
+   },
+   {
+    "nome": "presunto",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "id": "d30",
+  "itens": [
+   {
+    "nome": "macarrão",
+    "dias": 1
+   },
+   {
+    "nome": "ovo",
+    "dias": 1
+   },
+   {
+    "nome": "pimentão",
+    "dias": 1
+   }
+  ]
+ }
+]

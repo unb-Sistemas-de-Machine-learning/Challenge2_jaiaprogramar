@@ -1,0 +1,108 @@
+schema: '2.0'
+stages:
+  treinar_frescor:
+    cmd: python -c "from zerodesperdicio.mlops import retreino as r; 
+      r.treinar(**r.caminhos_padrao())"
+    deps:
+    - path: datasets/freshness/organized
+      hash: md5
+      md5: 772fff0b6635f4d6a220bce8da234652.dir
+      size: 351341191
+      nfiles: 14121
+    - path: src/zerodesperdicio/mlops/retreino.py
+      hash: md5
+      md5: 2a94c6403570c2ec5af4519f76a62d96
+      size: 12954
+    outs:
+    - path: models/frescor/classificador.joblib
+      hash: md5
+      md5: d51d9ad858d4fddeb0e69301bb4668e8
+      size: 2923
+    - path: reports/frescor_eval.json
+      hash: md5
+      md5: 9264ef2567b85a13c6e06c331b627daf
+      size: 62255
+  baixar_receitas:
+    cmd: python -m zerodesperdicio.pipeline fetch
+    deps:
+    - path: src/zerodesperdicio/pipeline.py
+      hash: md5
+      md5: 957b36e1fc804da4425c1aa2fcbddf75
+      size: 5259
+    - path: src/zerodesperdicio/wikibooks.py
+      hash: md5
+      md5: ccdeacdc53c0c357b7cb5e484c20761b
+      size: 9029
+    outs:
+    - path: data/raw/wikibooks/pages.jsonl
+      hash: md5
+      md5: e1d94c3b13be607ba2a950b66d338b8b
+      size: 3431714
+  preparar_receitas:
+    cmd: python -m zerodesperdicio.pipeline build
+    deps:
+    - path: data/raw/wikibooks/pages.jsonl
+      hash: md5
+      md5: e1d94c3b13be607ba2a950b66d338b8b
+      size: 3431714
+    - path: src/zerodesperdicio/ingredient_rules.py
+      hash: md5
+      md5: a63c94e64d07d901057768756c979c00
+      size: 5861
+    - path: src/zerodesperdicio/ingredients.py
+      hash: md5
+      md5: bb33caae8e8200107cb3ea6e87f6b13c
+      size: 6127
+    - path: src/zerodesperdicio/recipes.py
+      hash: md5
+      md5: 968bfff59e05757060e7344a651743a2
+      size: 1326
+    outs:
+    - path: data/processed/manifest.json
+      hash: md5
+      md5: c54d7ff573fe704e3bde7f07934a3d87
+      size: 2927
+    - path: data/processed/recipes.jsonl
+      hash: md5
+      md5: 3d9531ec77f33ec4249c0b5d9240f29d
+      size: 2612103
+  indexar:
+    cmd: python -m zerodesperdicio.index build
+    deps:
+    - path: data/processed/recipes.jsonl
+      hash: md5
+      md5: 3d9531ec77f33ec4249c0b5d9240f29d
+      size: 2612103
+    - path: src/zerodesperdicio/index.py
+      hash: md5
+      md5: 8bd91304f5f4254d208bd6e7372b635a
+      size: 4842
+    outs:
+    - path: data/index/index_manifest.json
+      hash: md5
+      md5: 74d4cc0bcff46581c80231ad44207712
+      size: 238
+  avaliar_receitas:
+    cmd: python -m zerodesperdicio.evaluation retrieval
+    deps:
+    - path: data/index/index_manifest.json
+      hash: md5
+      md5: 74d4cc0bcff46581c80231ad44207712
+      size: 238
+    - path: data/processed/recipes.jsonl
+      hash: md5
+      md5: 3d9531ec77f33ec4249c0b5d9240f29d
+      size: 2612103
+    - path: src/zerodesperdicio/evaluation.py
+      hash: md5
+      md5: c277996f3a2bdab4590ed39f90c57884
+      size: 6525
+    - path: src/zerodesperdicio/ranking.py
+      hash: md5
+      md5: 383187982a6a55c8aac4c1fdf03d6863
+      size: 5829
+    outs:
+    - path: reports/retrieval_eval.json
+      hash: md5
+      md5: b5ce2b3b9a75bdb2df1087799e8e0c25
+      size: 435
