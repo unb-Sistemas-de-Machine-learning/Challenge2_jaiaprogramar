@@ -34,7 +34,7 @@ docs-index:
 	$(PY) -I -m zerodesperdicio.docs_index build
 
 docs-eval:
-	$(PY) -I -m zerodesperdicio.docs_eval
+	$(PY) -I -m zerodesperdicio.docs_eval --registrar
 
 docs: docs-fetch docs-build docs-index docs-eval
 
