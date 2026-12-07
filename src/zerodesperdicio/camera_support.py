@@ -40,6 +40,9 @@ def ocr_texto(imagem: bytes) -> tuple[str | None, str]:
         except ImportError:
             if escolha == "rapidocr":
                 return None, "RapidOCR (não instalado)"
+        except Exception:  # falha do motor nunca derruba a tela; sem escolha forçada, tenta o próximo
+            if escolha == "rapidocr":
+                return None, "RapidOCR (falhou nesta imagem)"
     if escolha in ("", "tesseract"):
         try:
             import pytesseract  # type: ignore

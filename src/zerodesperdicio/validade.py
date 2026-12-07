@@ -23,17 +23,29 @@ _MESES = {
     "JUL": 7, "AGO": 8, "AUG": 8, "SET": 9, "SEP": 9, "OUT": 10, "OCT": 10, "NOV": 11,
     "DEZ": 12, "DEC": 12,
 }
-_MES_RE = "|".join(_MESES)
+# Só a abreviação ou o nome inteiro do mês: "MAIS", "NOVO", "SETOR" e "MARCA" não são datas.
+_MES_RE = (r"(?<![A-Z])(JAN|FEV|FEB|MAR|ABR|APR|MAI|MAY|JUN|JUL|AGO|AUG|SET|SEP|OUT|OCT|NOV|DEZ|DEC)"
+           r"(?:(?<=JAN)EIRO|(?<=FEV)EREIRO|(?<=MAR)CO|(?<=ABR)IL|(?<=MAI)O|(?<=JUN)HO|(?<=JUL)HO"
+           r"|(?<=AGO)STO|(?<=SET)EMBRO|(?<=OUT)UBRO|(?<=NOV)EMBRO|(?<=DEZ)EMBRO)?(?![A-Z])")
 
 # Datas, da mais específica para a menos (a ordem importa: trechos já usados não são reaproveitados).
 _COMPLETA = re.compile(r"(?<!\d)(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4}|\d{2})(?!\d)")
-_NOMEADA = re.compile(rf"(?<!\d)(?:(\d{{1,2}})\s*[/.\-\s]?\s*)?({_MES_RE})[A-Z]*\s*[/.\-\s]?\s*(\d{{4}}|\d{{2}})(?!\d)")
+_NOMEADA = re.compile(rf"(?<!\d)(?:(\d{{1,2}})\s*[/.\-\s]?\s*)?{_MES_RE}\s*[/.\-\s]?\s*(\d{{4}}|\d{{2}})(?!\d)")
 _MES_ANO = re.compile(r"(?<![\d/.\-])(\d{1,2})\s*[/.\-]\s*(\d{4}|\d{2})(?![\d/.\-]?\d)")
 
 _KEYWORDS = [
     (VALIDADE, re.compile(r"\bVAL\b|VALIDADE|VALID|VENC|VCTO|\bVTO\b|CONSUMIR|BEST\s*BEFORE|USE\s*BY|\bEXP\b|EXPIR|\bBB\b")),
     (FABRICACAO, re.compile(r"FABRIC|\bFAB\b|\bMFG\b|\bMFD\b|MANUFACT|PRODUZIDO|\bPROD\b|ENVASE")),
     (LOTE, re.compile(r"\bLOTE\b|\bLOT\b|\bL\s*[:.]")),
+]
+
+# Cabeçalho com os dois rótulos juntos ("FAB/VAL:", "VAL: FAB:"): as datas vêm na mesma ordem.
+_FAB = r"\bFAB[A-Z]*"
+_VAL = r"\bVAL[A-Z]*"
+_SEP = r"[\s.:]*(?:/|\\|\||-|\bE\b)?[\s.:]*"
+_CABECALHOS = [
+    (re.compile(_FAB + _SEP + _VAL), (FABRICACAO, VALIDADE)),
+    (re.compile(_VAL + _SEP + _FAB), (VALIDADE, FABRICACAO)),
 ]
 
 
@@ -105,21 +117,35 @@ def _ultima_palavra_chave(trecho: str) -> str | None:
     return melhor[1] if melhor else None
 
 
+def _cabecalho_duplo(trecho: str) -> tuple[str, str] | None:
+    for rx, ordem in _CABECALHOS:
+        if rx.search(trecho):
+            return ordem
+    return None
+
+
 def extrair_datas(texto: str) -> list[DataLida]:
     """Todas as datas do texto, cada uma classificada pela palavra-chave que vem antes dela."""
     resultado: list[DataLida] = []
     tipo_linha_anterior: str | None = None
+    cabecalho_anterior: tuple[str, str] | None = None
     for linha_original in texto.splitlines():
         linha = _normalizar(linha_original)
         achados = _achados_na_linha(linha)
         ini = 0
-        for inicio, fim, valor, so_mes_ano in achados:
-            tipo = _ultima_palavra_chave(linha[ini:inicio])
-            if tipo is None and ini == 0:
-                tipo = tipo_linha_anterior  # "VALIDADE" numa linha e a data na seguinte
+        antes = linha[:achados[0][0]] if achados else linha
+        cabecalho = _cabecalho_duplo(antes) or (cabecalho_anterior if _ultima_palavra_chave(antes) is None else None)
+        for n, (inicio, fim, valor, so_mes_ano) in enumerate(achados):
+            if cabecalho:  # com uma data só não dá para saber qual é: fica sem rótulo
+                tipo = cabecalho[n] if len(achados) == 2 else None
+            else:
+                tipo = _ultima_palavra_chave(linha[ini:inicio])
+                if tipo is None and ini == 0:
+                    tipo = tipo_linha_anterior  # "VALIDADE" numa linha e a data na seguinte
             resultado.append(DataLida(tipo or INDEFINIDA, valor, linha[inicio:fim].strip(), so_mes_ano))
             ini = fim
         tipo_linha_anterior = None if achados else _ultima_palavra_chave(linha)
+        cabecalho_anterior = None if achados else _cabecalho_duplo(linha)
     return resultado
 
 

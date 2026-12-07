@@ -6,10 +6,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 from datetime import date
 
 import pandas as pd
 import streamlit as st
+from PIL import Image
 
 from .camera_support import (AVISO_SEGURANCA, MODO_HORTIFRUTI, MODO_INDUSTRIALIZADO,
                              aplicar_foto_na_despensa, ocr_texto)
@@ -22,15 +24,26 @@ _TIPOS = {"validade": "validade", "fabricacao": "fabricação", "lote": "lote", 
 _CONFIANCA = {"alta": "🟢 alta", "media": "🟠 média", "baixa": "🔴 baixa", "nenhuma": "⚪ nenhuma"}
 
 
+_ARQUIVO, _CAMERA = "📁 Enviar arquivo", "📷 Tirar foto"
+
+
 def _foto() -> bytes | None:
-    t_cam, t_arq = st.tabs(["📷 Tirar foto", "📁 Enviar arquivo"])
-    with t_cam:
-        cam = st.camera_input("Aponte para o alimento ou para a data na embalagem", key="cam_photo")
-    with t_arq:
-        arq = st.file_uploader("Foto do alimento ou da embalagem", type=["jpg", "jpeg", "png", "webp"],
-                               key="cam_upload")
-    escolhida = cam or arq
+    # Um widget por vez: `st.camera_input` liga a webcam assim que é desenhado, mesmo numa aba escondida.
+    origem = st.radio("Origem da foto", [_ARQUIVO, _CAMERA], horizontal=True, key="cam_origem")
+    if origem == _CAMERA:
+        escolhida = st.camera_input("Aponte para o alimento ou para a data na embalagem", key="cam_photo")
+    else:
+        escolhida = st.file_uploader("Foto do alimento ou da embalagem", type=["jpg", "jpeg", "png", "webp"],
+                                     key="cam_upload")
     return escolhida.getvalue() if escolhida is not None else None
+
+
+def _imagem_valida(foto: bytes) -> bool:
+    try:
+        Image.open(io.BytesIO(foto)).load()
+    except Exception:  # arquivo corrompido levanta OSError, SyntaxError, ValueError...
+        return False
+    return True
 
 
 def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
@@ -78,13 +91,21 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
                            "e clique em *Sugerir receitas*.")
             elif acao == "prioridade_aumentada":
                 st.success(f"{md_escape(item.name)} agora vence antes na despensa e entra primeiro nas sugestões.")
-            else:
+            elif res.sobe_prioridade:
                 st.info("A despensa já tem este item com data igual ou mais próxima; nada mudou.")
+            else:
+                st.info("A despensa já tem este item e a foto não indicou urgência, então nada mudou. "
+                        "Para registrar outra compra, adicione pela aba **Despensa e sugestões**.")
     else:
-        if st.button("Registrei o descarte", key="cam_descartar", use_container_width=True):
+        st.caption("A análise por foto pode errar: confira o alimento antes de jogar fora. Se ele já está na "
+                   "despensa, use **Descartei** na lista, para o descarte não ser contado duas vezes.")
+        if r.get("descartado"):
+            st.success("Descarte registrado. Se for possível, use na compostagem.")
+        elif st.button("Registrei o descarte", key="cam_descartar", use_container_width=True):
             pantry.discarded += 1
             save()
-            st.success("Descarte registrado. Se for possível, use na compostagem.")
+            r["descartado"] = True
+            st.rerun()
     with st.expander("Rastro do Agente de Visão"):
         st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail, "ms": round(t.ms, 1)}
                                    for t in r["trace"]]), hide_index=True, use_container_width=True)
@@ -145,6 +166,9 @@ def render_camera_tab(orch, pantry, save) -> None:
     foto = _foto()
     if foto is None:
         st.info("Tire uma foto ou envie um arquivo para começar.")
+        return
+    if not _imagem_valida(foto):
+        st.error("Não consegui abrir este arquivo como imagem. Envie outra foto (JPG, PNG ou WebP).")
         return
     h = hashlib.sha256(foto).hexdigest()
     st.image(foto, width=280)

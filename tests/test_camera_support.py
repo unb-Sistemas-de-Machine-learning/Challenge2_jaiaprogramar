@@ -70,3 +70,19 @@ def test_ocr_sem_motor_instalado_devolve_none(monkeypatch):
     monkeypatch.setitem(sys.modules, "pytesseract", None)
     texto, motor = ocr_texto(b"qualquer")
     assert texto is None and "nenhum" in motor
+
+
+def test_motor_de_ocr_que_quebra_nao_derruba_a_tela(monkeypatch):
+    import sys
+    import types
+
+    class Quebrado:
+        def __call__(self, imagem):
+            raise RuntimeError("falha interna do motor")
+
+    monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", types.SimpleNamespace(RapidOCR=Quebrado))
+    monkeypatch.setenv("ZD_OCR", "rapidocr")
+    from zerodesperdicio.camera_support import ocr_texto
+
+    texto, motor = ocr_texto(b"x")
+    assert texto is None and "RapidOCR" in motor

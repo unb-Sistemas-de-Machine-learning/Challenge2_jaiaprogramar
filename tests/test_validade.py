@@ -79,3 +79,26 @@ def test_acento_e_minusculas():
 def test_data_completa_nao_e_lida_tambem_como_mes_ano():
     cands = extrair_datas("VAL 10/07/2026")
     assert len(cands) == 1 and cands[0].valor == date(2026, 7, 10)
+
+
+def test_cabecalho_fab_val_junto_segue_a_ordem_das_datas():
+    for texto in ("FAB/VAL: 01/01/26 01/01/27", "FAB: VAL:\n01/01/2026 01/01/2027", "VAL/FAB 01/01/27 01/01/26"):
+        r = escolher_validade(texto)
+        assert r.sugerida == date(2027, 1, 1), texto
+        assert {c.tipo for c in r.candidatas} == {FABRICACAO, VALIDADE}, texto
+
+
+def test_cabecalho_fab_val_com_uma_data_so_nao_tem_confianca_alta():
+    r = escolher_validade("FAB/VAL 01/01/26")
+    assert r.confianca != "alta"
+
+
+def test_palavras_parecidas_com_mes_nao_viram_data():
+    for texto in ("CONTEM MAIS 30% DE FIBRAS", "NOVO 25% MAIOR", "SETOR 12", "MARCA 20", "BISCOITO OUTROS 27"):
+        assert extrair_datas(texto) == [], texto
+
+
+def test_mes_escrito_por_inteiro_continua_valendo():
+    assert escolher_validade("VAL 15 MARCO 2027").sugerida == date(2027, 3, 15)
+    assert escolher_validade("VAL MAIO/2027").sugerida == date(2027, 5, 31)
+    assert escolher_validade("VAL 10DEZ26").sugerida == date(2026, 12, 10)

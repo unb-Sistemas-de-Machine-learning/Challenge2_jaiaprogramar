@@ -106,6 +106,11 @@ with st.sidebar:
 tab_main, tab_cam, tab_cmp, tab_data, tab_mon = st.tabs(
     ["Despensa e sugestões", "📷 Câmera", "LLM × RAG", "Dados e métricas", "Monitoramento"])
 
+# ------------------------------------------------------------------ câmera
+# Desenhada antes da aba 1: o que a foto salvar já aparece na lista da despensa nesta execução.
+with tab_cam:
+    render_camera_tab(orch, pantry, save)
+
 # ------------------------------------------------------------------ aba 1
 with tab_main:
     if st.session_state.get("pantry_warning"):
@@ -212,10 +217,6 @@ with tab_main:
                     st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
                                                 "ms": round(t.ms, 1)} for t in res.trace]),
                                  hide_index=True, use_container_width=True)
-
-# ------------------------------------------------------------------ câmera
-with tab_cam:
-    render_camera_tab(orch, pantry, save)
 
 # ------------------------------------------------------------------ aba 2
 with tab_cmp:
