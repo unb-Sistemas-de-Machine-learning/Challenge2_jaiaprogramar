@@ -72,6 +72,7 @@ Decisão em [ADR 0007](docs/adr/0007-mlops-registro-portao-e-retorno.md); desenh
 | `zd-rag-receitas` | configuração da recuperação (pesos do ranking, modelo de embeddings) | `hybrid_recall_at_10` ≥ 0,80 e `hybrid_mrr` ≥ 0,45; tolerância 0,02 | ligado: `make eval` registra, o app lê |
 | `zd-frescor` | classificador de frescor (Vitor): modelo `.joblib` + relatório do treino | `f1_macro` ≥ 0,85 e `recall_estragado` ≥ 0,85; tolerância 0,01 | ligado: `make registrar-frescor` registra o último treino |
 | `zd-explicacao` | prompt e explicação com LLM | `citacoes_validas` ≥ 0,95 e `afirmacoes_seguro` = 0; tolerância 0,02 | só os limites existem |
+| `zd-rag-documentos` | busca nos documentos, roteador e resposta com citação de página (Gabriel, ADR 0010) | `hybrid_page_recall_at_5` ≥ 0,80, `hybrid_mrr` ≥ 0,65, `roteador_acuracia` ≥ 0,90, `citacoes_validas` ≥ 0,95, `pagina_citada_correta` ≥ 0,70 e `afirmacoes_seguro` = 0; tolerância 0,02 | ligado: `make docs-eval` registra (fidelidade só com chave da API) |
 
 ```bash
 make eval                                              # mede e registra uma candidata (vN)
@@ -104,7 +105,7 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="queda de qualidade"
 
 **No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas". Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
 
-**Monitoramento (LLMOps).** Cada explicação gera uma linha em `data/telemetry/llm_calls.jsonl` (local, fora do git, sem dados da despensa): se veio do LLM ou das regras, modelo, versão e hash do prompt (`explain.PROMPT_VERSION`), motivo de cair para regras e tempo. A aba "Monitoramento" mostra a versão em produção de cada modelo e, para as explicações, quantas respostas do LLM foram **barradas** (não citaram as receitas recuperadas ou citaram uma que não existe: sinal de alucinação), recusas, erros e o tempo p95, inclusive por versão do prompt. Ao mudar o prompt, suba a `PROMPT_VERSION` para poder comparar.
+**Monitoramento (LLMOps).** Cada explicação e cada pergunta da aba Perguntas gera uma linha em `data/telemetry/llm_calls.jsonl` (local, fora do git, sem dados da despensa): se veio do LLM ou das regras, modelo, versão e hash do prompt (`explain.PROMPT_VERSION`), motivo de cair para regras e tempo. A aba "Monitoramento" mostra a versão em produção de cada modelo e, para as explicações, quantas respostas do LLM foram **barradas** (não citaram as receitas recuperadas ou citaram uma que não existe: sinal de alucinação), recusas, erros e o tempo p95, inclusive por versão do prompt. Ao mudar o prompt, suba a `PROMPT_VERSION` para poder comparar. As perguntas aparecem em um bloco separado (`tipo: pergunta`, prompt `docs_answer.PROMPT_VERSION`), sem o texto da pergunta.
 
 ## Arquitetura do Sistema
 
@@ -130,11 +131,12 @@ A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, p
 
 4. **Orquestrador, Roteador e Fontes de Conhecimento (`src/zerodesperdicio/agents.py`, `index.py`, `rag_config.py`):**
    - ✅ **Base de Receitas:** 2.088 receitas extraídas do Wikilivros, com recuperação híbrida, ranking e explicação com citações.
-   - 🔜 **Roteador:** um agente que decide em qual base consultar conforme a intenção ou o alerta da despensa. Ainda não existe.
-   - 🔜 **Guia Alimentar e Cartilhas:** documentos técnicos de conservação e aproveitamento integral, com **citação explícita de página** (ADR 0006). A base ainda não foi ingerida.
+   - ✅ **Guia Alimentar e Cartilhas (`docs_pipeline.py`, `docs_index.py`):** trechos com a página de origem e busca híbrida (embeddings + BM25 + título), ADR 0009. `make docs` baixa os PDFs, gera os trechos, o índice e roda a avaliação.
+   - ✅ **Roteador (`router.py`):** regras fixas decidem entre receitas, documentos ou as duas (alimento "ficando mole", "começando a estragar" ou com alerta de frescor vai para as duas), ADR 0010.
+   - ✅ **Resposta com citação de página (`docs_answer.py`):** o LLM cita os trechos como `[D1]` (fonte e página); sem citação, com citação inexistente ou afirmando que um alimento está seguro, a resposta é barrada e a pessoa vê a resposta por regras, que também cita a página. Aba **Perguntas** no app, com atalho para itens vencendo ou com alerta.
 
 5. **MLOps, LLMOps e Governança (`src/zerodesperdicio/mlops/`, `mlops/gates.yaml`, `.github/workflows/ci.yml`):**
-   - ✅ **MLflow (`registry.py`):** registro de versões, métricas e configuração, com a marca `producao` e volta atrás (rollback) com motivo. Hoje `zd-rag-receitas` e `zd-frescor` entram no registro.
+   - ✅ **MLflow (`registry.py`):** registro de versões, métricas e configuração, com a marca `producao` e volta atrás (rollback) com motivo. Hoje `zd-rag-receitas`, `zd-frescor` e `zd-rag-documentos` (busca, roteador e citações dos documentos) entram no registro.
    - ✅ **Portões de promoção (`gates.py`, `mlops/gates.yaml`):** promoção condicionada a métricas mínimas e não regressão.
    - ✅ **DVC:** o dataset de frescor fica fora do Git, em um remote no Google Drive (`dvc pull`).
    - ✅ **CI (GitHub Actions):** a cada Pull Request e a cada push na `main`, confere o `gates.yaml` e roda os testes. A CI **não** reavalia as métricas dos modelos.

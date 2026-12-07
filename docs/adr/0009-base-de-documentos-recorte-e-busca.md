@@ -1,4 +1,4 @@
-# ADR 0008 — Base de documentos: fontes, recorte por página e busca
+# ADR 0009 — Base de documentos: fontes, recorte por página e busca
 
 **Status:** Proposto · 30/11/2026 · Gabriel
 
