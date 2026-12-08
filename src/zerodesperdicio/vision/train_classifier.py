@@ -38,6 +38,27 @@ class FreshnessPrediction:
     alerta: str
     prob_estragar: float
     prob_fresco: float
+    incerto: Optional[bool] = None  # None: o agente decide pela faixa de probabilidade (modelo de 2 classes)
+
+
+def decidir_estado(probs, classes, limiar: float = 0.50) -> str:
+    """Estado mostrado na tela a partir das probabilidades do classificador.
+
+    2 classes (fresco, estragado): urgente a partir de `limiar`, impróprio a partir de THRESHOLD_IMPROPRIO.
+    3 classes (fresco, passando, estragado): só é "fresco" se a chance de não estar fresco for menor que
+    `limiar`; senão é impróprio quando "estragado" pesa pelo menos tanto quanto "passando".
+    """
+    classes = [int(c) if str(c).isdigit() else c for c in classes]
+    if classes == [0, 1]:
+        p = float(probs[1])
+        if p >= THRESHOLD_IMPROPRIO:
+            return "improprio_para_consumo"
+        return "consumir_urgente" if p >= limiar else "fresco"
+    if classes == [0, 1, 2]:
+        if 1.0 - float(probs[0]) < limiar:
+            return "fresco"
+        return "improprio_para_consumo" if probs[2] >= probs[1] else "consumir_urgente"
+    raise ValueError(f"Classificador com classes inesperadas: {classes}")
 
 
 def augment_image(img: Image.Image, num_variants: int = 5) -> List[Image.Image]:
@@ -434,33 +455,36 @@ class FreshnessClassifierService:
         emb = self.clip.extract_image_embedding(image)
         emb_2d = emb.reshape(1, -1)
 
-        # Probabilidades: [prob_fresco (0), prob_estragar (1)]
+        # Probabilidades por classe: 2 (fresco, estragado) ou 3 (fresco, passando, estragado)
         probs = model.predict_proba(emb_2d)[0]
+        classes = getattr(model, "classes_", [0, 1])
+        tres = len(probs) == 3
         prob_fresco = float(probs[0])
-        prob_estragar = float(probs[1])
+        prob_estragar = 1.0 - prob_fresco if tres else float(probs[1])  # chance de não estar fresco
+        estado = decidir_estado(probs, classes, self.spoilage_threshold)
+        incerto = None
+        if tres:
+            certeza = {"fresco": probs[0], "consumir_urgente": probs[1], "improprio_para_consumo": probs[2]}
+            incerto = bool(certeza[estado] < 0.60)
 
-        # Classificação em 3 níveis de segurança alimentar, usando THRESHOLD_IMPROPRIO:
-        # - fresco:              prob_estragar  <  50%  → consumo normal
-        # - consumir_urgente:    50% <= prob_estragar < THRESHOLD_IMPROPRIO → aproveitamento imediato
-        # - improprio:           prob_estragar >= THRESHOLD_IMPROPRIO       → descarte recomendado
-        if prob_estragar >= THRESHOLD_IMPROPRIO:
+        if estado == "improprio_para_consumo":
             status = "improprio_para_consumo"
-            confianca = prob_estragar
+            confianca = float(probs[2]) if tres else prob_estragar
             sobe_prioridade = True
             apto_para_consumo = False
             alerta = (
-                "ATENCAO: deterioracao severa ou mofo detectado. "
-                "Nao consumir este alimento! Risco a saude. "
+                "ATENÇÃO: deterioração severa ou mofo detectado. "
+                "Não consumir este alimento! Risco à saúde. "
                 "Descarte adequadamente ou utilize para compostagem."
             )
-        elif prob_estragar >= self.spoilage_threshold:
+        elif estado == "consumir_urgente":
             status = "consumir_urgente"
-            confianca = prob_estragar
+            confianca = float(probs[1]) if tres else prob_estragar
             sobe_prioridade = True
             apto_para_consumo = True
             alerta = (
-                "Atencao preventiva: o alimento apresenta perda de frescor ou maturacao avancada. "
-                "Confira aspecto visual, textura e odor e priorize o consumo hoje ou amanha!"
+                "Atenção preventiva: o alimento apresenta perda de frescor ou maturação avançada. "
+                "Confira aspecto visual, textura e odor e priorize o consumo hoje ou amanhã!"
             )
         else:
             status = "fresco"
@@ -480,6 +504,7 @@ class FreshnessClassifierService:
             alerta=alerta,
             prob_estragar=prob_estragar,
             prob_fresco=prob_fresco,
+            incerto=incerto,
         )
 
 

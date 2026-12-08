@@ -31,7 +31,10 @@ stages:
           cache: false
   treinar_frescor:
     cmd: python -c "from zerodesperdicio.mlops import retreino as r; r.treinar(**r.caminhos_padrao())"
-    deps: [datasets/freshness/organized, src/zerodesperdicio/mlops/retreino.py]
+    deps:
+      - datasets/freshness/organized
+      - src/zerodesperdicio/mlops/retreino.py
+      - src/zerodesperdicio/vision/train_classifier.py
     outs:
       - models/frescor/classificador.joblib
     metrics:

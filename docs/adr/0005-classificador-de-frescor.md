@@ -15,3 +15,17 @@ Reconhecer qualquer alimento numa foto é um problema amplo e caro. A pergunta �
 - Treino em segundos na CPU: dá para registrar muitas versões e comparar (ADR 0007).
 - Fotos de banco de imagens diferem de fotos de cozinha; por isso as fotos do grupo entram no conjunto de teste fixo.
 - Métricas: F1 por classe e matriz de confusão. Errar "estragado" como "fresco" pesa mais e é acompanhado à parte.
+
+## Atualização de 08/12 — 3 classes como opção, não adotada
+O treino de 2 classes juntava "semi fresco" e "podre", e a tela derivava três estados de uma probabilidade: 84% dos
+semi frescos apareciam como impróprios. A opção (`make retrain CLASSES=3`) usa 3 classes (fresco, passando, estragado), uma por estado; só é
+"fresco" se a chance de não estar fresco for menor que 50%. Peso e regularização escolhidos numa validação do treino,
+exigindo recall de não fresco no máximo 1 ponto abaixo do modelo de 2 classes. O portão continua medindo fresco × não
+fresco. Números e perdas em `docs/relatorio/4-visao.md`. O código anterior não carrega esse formato (usa o modelo do
+repositório), para não ler estragado como fresco.
+
+As fotos do grupo previstas acima não foram feitas. O teste externo usa as 79 amostras de `data/freshness_samples/`,
+de origem e licença ainda não registradas.
+
+**Decisão:** manter 2 classes na entrega. A opção de 3 mostra mais alimentos podres como "consumir urgente"
+(0,3% para 5,1%), o erro mais sério, e vai pior nas amostras externas. O padrão do pipeline continua em 2 classes.

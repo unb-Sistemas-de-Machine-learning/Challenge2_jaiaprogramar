@@ -34,3 +34,9 @@ def test_compose_app_and_mlflow_share_the_registry():
         assert s[name]["environment"]["MLFLOW_TRACKING_URI"] == "sqlite:///${PWD}/mlruns/mlflow.db"
     assert "./data:/app/data" in s["app"]["volumes"]
     assert "--backend-store-uri" in " ".join(s["mlflow"]["command"])
+
+
+def test_imagem_tem_as_bibliotecas_que_o_ocr_precisa():
+    # o RapidOCR usa opencv-python, que na imagem slim falha com "libxcb.so.1: cannot open shared object file"
+    df = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "libgl1" in df and "libglib2.0-0" in df

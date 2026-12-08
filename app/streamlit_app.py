@@ -209,8 +209,9 @@ with tab_main:
         if not entries:
             st.info("A despensa está vazia. Adicione alimentos ou clique em **Carregar exemplo**.")
         for i, e in enumerate(entries):
-            row = st.columns([6, 2, 2])
-            when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dias"
+            row = st.columns([4, 3, 4], gap="small")  # os dois botões precisam caber sem cortar o texto
+            plural = "" if e.days_left == 1 else "s"
+            when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dia{plural}"
             qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
             alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
             row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
