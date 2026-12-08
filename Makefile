@@ -5,7 +5,7 @@ MLFLOW ?= .venv/bin/mlflow
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
 export MODEL VERSION MOTIVO
 
-.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor
+.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor docs docs-fetch docs-build docs-index docs-eval
 
 setup:
 	uv sync --extra dev
@@ -23,6 +23,20 @@ index:
 
 eval:
 	$(PY) -I -m zerodesperdicio.evaluation retrieval --registrar
+
+docs-fetch:
+	$(PY) -I -m zerodesperdicio.docs_pipeline fetch
+
+docs-build:
+	$(PY) -I -m zerodesperdicio.docs_pipeline build
+
+docs-index:
+	$(PY) -I -m zerodesperdicio.docs_index build
+
+docs-eval:
+	$(PY) -I -m zerodesperdicio.docs_eval --registrar
+
+docs: docs-fetch docs-build docs-index docs-eval
 
 app:
 	.venv/bin/streamlit run app/streamlit_app.py

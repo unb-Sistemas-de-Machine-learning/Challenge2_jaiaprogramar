@@ -6,6 +6,7 @@ __pycache__/
 data/raw/
 data/processed/
 data/index/
+data/index_docs/
 data/user/
 data/models/
 data/telemetry/
@@ -17,5 +18,4 @@ datasets/freshness/raw/
 # Metadados locais de instalação Python
 *.egg-info/
 mlruns/
-*.egg-info/
 reports/promocoes.jsonl

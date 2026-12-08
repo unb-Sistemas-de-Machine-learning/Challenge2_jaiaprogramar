@@ -16,8 +16,8 @@ from datetime import datetime, timezone
 from . import config
 
 # motivos em que o LLM foi chamado e a resposta não foi usada
-_BLOCKED = ("sem_citacao", "citacao_inexistente")
-_NO_CALL = ("sem_llm", "sem_sugestoes")
+_BLOCKED = ("sem_citacao", "citacao_inexistente", "afirmou_seguro")
+_NO_CALL = ("sem_llm", "sem_sugestoes", "sem_trechos")
 
 
 def log_event(event: dict) -> None:
