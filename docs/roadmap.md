@@ -41,7 +41,7 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 ## Semana 6 — 30/11 a 06/12: testes e relatório
 
 - [ ] Teste com usuários (2 pessoas por integrante)
-- [~] Avaliação final e versões congeladas em `docs/versoes-producao.md`; falta avaliar o `zd-explicacao` com chave de API (Pedro)
+- [~] Avaliação final e versões congeladas em `docs/versoes-producao.md`, roteiro em `docs/apresentacao-mlops.md`; falta avaliar o `zd-explicacao` com chave de API (Pedro)
 - [ ] Relatório (cada pessoa escreve a seção da sua parte) e ensaio da apresentação
 
 ## Combinados

@@ -26,3 +26,6 @@ O sistema tem um modelo treinado (classificador de frescor) e componentes com LL
 - Frescor: divisão treino/teste **por foto original** (a base tem cópias aumentadas) e `C` escolhido numa validação do treino. Os limites do portão não mudaram.
 - CI confere as métricas dos relatórios versionados.
 - Gatilho de retreino: 50 erros novos apontados pelas pessoas, ou mais de 20% nas últimas 30 análises. Avisa; não retreina sozinho.
+- Revisão do portão: métricas só de comparação (`comparar`), mesmos dados no identificador do conjunto, `CONJUNTO_NOVO` para mudança intencional, e promoção ou volta atrás tudo ou nada.
+- `zd-rag-documentos`: o app passa a usar pesos e número de trechos da versão em produção; a CI confere o relatório.
+- `make restaurar` recria as versões numa máquina nova; o registro continua local.

@@ -22,3 +22,4 @@ datasets/freshness/raw/
 *.egg-info/
 mlruns/
 reports/promocoes.jsonl
+reports/retrieval_eval_config.json
