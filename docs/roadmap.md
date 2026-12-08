@@ -34,7 +34,7 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [x] Busca de conservação (base 2) a partir do alerta: atalho na aba Perguntas (Ricardo + Gabriel) — ADR 0010
 - [ ] Protótipo no Figma das telas principais (Ricardo)
 - [x] Ingestão dos PDFs com manifesto: fonte, licença, data de download e hash (Eduardo + Gabriel) — `docs/datasets/docs-sources.md`
-- [~] Mutirão de fotos: **não realizado**; o treino usa a base do DVC (AgriFreshNET, `datasets/freshness/organized.dvc`). Sem fotos de embalagens do grupo, a comparação de OCR e o teste fora do domínio ficam como limitação no relatório (Eduardo + todos)
+- [~] Mutirão de fotos de embalagens: **situação a confirmar com Vitor**. A avaliação do classificador menciona 79 imagens em `data/freshness_samples/`, cuja origem/licença ainda precisa ser auditada (`docs/datasets/freshness-sources.md`); elas não comprovam, por si, a existência de fotos de embalagens nem uma avaliação de OCR. Confirmar também o registro das 12 fotos citado no ADR #12 antes de fechar a limitação no relatório (Eduardo + todos)
 - [ ] Classificador melhorado e testado nas fotos do grupo; comparação de motores de OCR (Vitor)
 - [x] Roteador entre as duas bases, resposta com citação de página, avaliação (roteador, citações, fidelidade) e registro `zd-rag-documentos` no MLflow (Gabriel) — ADR 0010
 - [x] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas, tokens); monitoramento e gatilho de retreino; Docker (Pedro)

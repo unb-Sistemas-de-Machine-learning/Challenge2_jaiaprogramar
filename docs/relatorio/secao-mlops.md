@@ -48,7 +48,7 @@ No retreino, a base tem cópias aumentadas (8.929 de 14.120 imagens), então div
 | CLIP sem treino (linha de base) | 0,684 | 0,892 | — |
 | **v2 em produção** | **0,888** | **0,953** | **13%** |
 
-Fora do domínio do treino (79 fotos do grupo), a v2 teve F1 0,808 e recall 0,947, mas ainda mostrou "impróprio" para 27% das frescas.
+Na avaliação fora do domínio (79 imagens em `data/freshness_samples/`; a procedência ainda está em auditoria), a v2 teve F1 0,808 e recall 0,947, mas ainda classificou 27% das imagens frescas como “impróprio”.
 
 **Reprodutibilidade.** `dvc repro` refez o treino com métricas e conjunto de teste idênticos.
 
