@@ -3,9 +3,9 @@ MLFLOW ?= .venv/bin/mlflow
 
 # MODEL, VERSION, MOTIVO e CONJUNTO_NOVO vão pelo ambiente: o shell não interpreta aspas nem crase do valor.
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
-export MODEL VERSION MOTIVO CONJUNTO_NOVO
+export MODEL VERSION MOTIVO CONJUNTO_NOVO TELAS
 
-.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro restaurar docs docs-fetch docs-build docs-index docs-eval
+.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro restaurar testar-navegador docs docs-fetch docs-build docs-index docs-eval
 
 setup:
 	uv sync --extra dev
@@ -71,6 +71,11 @@ portao:
 # Máquina nova: depois de `dvc pull` e dos índices, recria as versões em produção sem retreinar.
 restaurar:
 	$(PY) -I -m zerodesperdicio.mlops restaurar
+
+# Abre o app num navegador sem interface, com webcam simulada. TELAS=pasta salva as capturas.
+testar-navegador:
+	uv run --with playwright playwright install chromium-headless-shell
+	uv run --with playwright python scripts/testar_navegador.py $${TELAS:+--telas "$$TELAS"}
 
 repro:
 	PATH="$(CURDIR)/.venv/bin:$$PATH" .venv/bin/dvc repro
