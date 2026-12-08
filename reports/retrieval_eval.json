@@ -2,8 +2,8 @@
   "semantic": {
     "recall@1": 0.0633,
     "recall@5": 0.1333,
-    "recall@10": 0.19,
-    "mrr": 0.0934
+    "recall@10": 0.1933,
+    "mrr": 0.0939
   },
   "lexical": {
     "recall@1": 0.71,
@@ -17,9 +17,15 @@
     "recall@10": 0.81,
     "mrr": 0.489
   },
+  "pref_hybrid": {
+    "recall@1": 0.31,
+    "recall@5": 0.6367,
+    "recall@10": 0.76,
+    "mrr": 0.4465
+  },
   "n": 300,
   "seed": 42,
   "keep": 0.7,
   "corpus_size": 2088,
-  "evaluated_at": "2026-11-11T13:18:12+00:00"
+  "evaluated_at": "2026-12-08T02:00:42+00:00"
 }
