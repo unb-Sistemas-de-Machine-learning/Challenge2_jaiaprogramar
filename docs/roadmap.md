@@ -24,18 +24,18 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [x] Tela da câmera com dois modos e agente de Visão no orquestrador (Ricardo) — ADR 0004
 - [ ] Base de frescor baixada, licença confirmada, versionada no DVC (Eduardo)
 - [ ] Linha de base zero-shot e primeiro classificador treinado (Vitor) — ADR 0005
-- [ ] PDFs divididos em trechos com página e 30 perguntas de avaliação (Gabriel) — ADR 0006
+- [x] PDFs divididos em trechos com página, busca híbrida e 30 perguntas de avaliação (Gabriel) — ADRs 0006 e 0009
 - [x] Registro, marca `producao`, portão, volta atrás e pipeline DVC (Pedro) — ADR 0007
 
 ## Semana 5 — 23 a 29/11: integração completa
 
 - [x] Alerta de frescor aumenta a prioridade na despensa (Ricardo) — ADR 0008
 - [~] Data lida pela câmera preenche o item: tela de confirmação e regras de leitura prontas; falta ligar o motor de OCR escolhido pelo Vitor (Ricardo + Vitor)
-- [ ] Busca de conservação (base 2) a partir do alerta: depende do roteador (Ricardo + Gabriel)
+- [x] Busca de conservação (base 2) a partir do alerta: atalho na aba Perguntas (Ricardo + Gabriel) — ADR 0010
 - [ ] Protótipo no Figma das telas principais (Ricardo)
 - [ ] Ingestão dos PDFs com manifesto; mutirão de fotos rotuladas (Eduardo + todos)
 - [ ] Classificador melhorado e testado nas fotos do grupo; comparação de motores de OCR (Vitor)
-- [ ] Roteador entre as duas bases e prompt com citação de página (Gabriel)
+- [x] Roteador entre as duas bases, resposta com citação de página, avaliação (roteador, citações, fidelidade) e registro `zd-rag-documentos` no MLflow (Gabriel) — ADR 0010
 - [x] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas, tokens); monitoramento e gatilho de retreino; Docker (Pedro)
 
 ## Semana 6 — 30/11 a 06/12: testes e relatório

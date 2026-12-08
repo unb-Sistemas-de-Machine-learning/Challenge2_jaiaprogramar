@@ -1,0 +1,1462 @@
+{
+  "n": 30,
+  "ks": [
+    1,
+    3,
+    5
+  ],
+  "per_question": [
+    {
+      "id": "q01",
+      "question": "O tomate está ficando mole, o que eu faço?",
+      "semantic": {
+        "pos": 2,
+        "top": [
+          "alimentos_regionais:p413",
+          "cozinha_flv:p25",
+          "alimentos_regionais:p478",
+          "cozinha_flv:p39",
+          "alimentos_regionais:p22"
+        ]
+      },
+      "lexical": {
+        "pos": 3,
+        "top": [
+          "alimentos_regionais:p61",
+          "guia_alimentar:p60",
+          "cozinha_flv:p25",
+          "alimentos_regionais:p416",
+          "guia_alimentar:p73"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p25",
+          "alimentos_regionais:p413",
+          "alimentos_regionais:p9",
+          "alimentos_regionais:p148",
+          "alimentos_regionais:p229"
+        ]
+      }
+    },
+    {
+      "id": "q02",
+      "question": "Comprei tomate verde, guardo na geladeira?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p320",
+          "alimentos_regionais:p261",
+          "alimentos_regionais:p61",
+          "alimentos_regionais:p136",
+          "alimentos_regionais:p396"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p25",
+          "cozinha_flv:p20",
+          "cozinha_flv:p19",
+          "cozinha_flv:p12",
+          "cozinha_flv:p23"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p25",
+          "alimentos_regionais:p261",
+          "cozinha_flv:p14",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p320"
+        ]
+      }
+    },
+    {
+      "id": "q03",
+      "question": "Como guardar alface para ela não murchar?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p306",
+          "cozinha_flv:p22",
+          "guia_alimentar:p92",
+          "alimentos_regionais:p252",
+          "cozinha_flv:p38"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p20",
+          "cozinha_flv:p14",
+          "cozinha_flv:p12",
+          "cozinha_flv:p24",
+          "cozinha_flv:p20"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p20",
+          "cozinha_flv:p20",
+          "cozinha_flv:p14",
+          "cozinha_flv:p12",
+          "cozinha_flv:p27"
+        ]
+      }
+    },
+    {
+      "id": "q04",
+      "question": "Posso colocar banana na geladeira?",
+      "semantic": {
+        "pos": 5,
+        "top": [
+          "alimentos_regionais:p366",
+          "alimentos_regionais:p367",
+          "alimentos_regionais:p34",
+          "cozinha_flv:p10",
+          "cozinha_flv:p11"
+        ]
+      },
+      "lexical": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p22",
+          "cozinha_flv:p19",
+          "cozinha_flv:p38",
+          "alimentos_regionais:p367",
+          "alimentos_regionais:p366"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p11",
+          "alimentos_regionais:p367",
+          "alimentos_regionais:p366",
+          "alimentos_regionais:p34",
+          "alimentos_regionais:p366"
+        ]
+      }
+    },
+    {
+      "id": "q05",
+      "question": "Dá para congelar acerola? Quanto tempo dura?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "cozinha_flv:p38",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p164",
+          "alimentos_regionais:p306"
+        ]
+      },
+      "lexical": {
+        "pos": 3,
+        "top": [
+          "cozinha_flv:p10",
+          "cozinha_flv:p13",
+          "cozinha_flv:p11",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p11",
+          "cozinha_flv:p10",
+          "guia_alimentar:p116",
+          "guia_alimentar:p115",
+          "cozinha_flv:p20"
+        ]
+      }
+    },
+    {
+      "id": "q06",
+      "question": "Quantos dias dura um abacate maduro na geladeira?",
+      "semantic": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p320",
+          "alimentos_regionais:p117",
+          "alimentos_regionais:p75"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p11",
+          "cozinha_flv:p10",
+          "cozinha_flv:p10",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p11",
+          "cozinha_flv:p10",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p261",
+          "alimentos_regionais:p117"
+        ]
+      }
+    },
+    {
+      "id": "q07",
+      "question": "Cortei um abacaxi e sobrou metade, como guardo?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p201",
+          "cozinha_flv:p29",
+          "alimentos_regionais:p365",
+          "cozinha_flv:p28",
+          "alimentos_regionais:p22"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p10",
+          "cozinha_flv:p10",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20",
+          "guia_alimentar:p89"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p10",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p201",
+          "alimentos_regionais:p22",
+          "cozinha_flv:p12"
+        ]
+      }
+    },
+    {
+      "id": "q08",
+      "question": "Minhas uvas machucam fácil, qual o jeito certo de armazenar?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p22",
+          "alimentos_regionais:p201",
+          "alimentos_regionais:p365",
+          "alimentos_regionais:p249",
+          "cozinha_flv:p9"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p17",
+          "alimentos_regionais:p417",
+          "guia_alimentar:p16",
+          "guia_alimentar:p17",
+          "alimentos_regionais:p464"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p17",
+          "alimentos_regionais:p393",
+          "alimentos_regionais:p417",
+          "cozinha_flv:p22",
+          "guia_alimentar:p16"
+        ]
+      }
+    },
+    {
+      "id": "q09",
+      "question": "As mangas amadureceram todas de uma vez, posso congelar?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "cozinha_flv:p34",
+          "alimentos_regionais:p252",
+          "alimentos_regionais:p344",
+          "alimentos_regionais:p341"
+        ]
+      },
+      "lexical": {
+        "pos": null,
+        "top": [
+          "guia_alimentar:p29",
+          "alimentos_regionais:p202",
+          "guia_alimentar:p28",
+          "cozinha_flv:p13",
+          "alimentos_regionais:p297"
+        ]
+      },
+      "hybrid": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p202",
+          "guia_alimentar:p28",
+          "alimentos_regionais:p218",
+          "guia_alimentar:p115"
+        ]
+      }
+    },
+    {
+      "id": "q10",
+      "question": "Melancia cortada dura quanto tempo?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p249",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p66",
+          "alimentos_regionais:p201",
+          "alimentos_regionais:p309"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p15",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20",
+          "cozinha_flv:p10",
+          "cozinha_flv:p23"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p15",
+          "cozinha_flv:p10",
+          "guia_alimentar:p116",
+          "cozinha_flv:p20",
+          "alimentos_regionais:p249"
+        ]
+      }
+    },
+    {
+      "id": "q11",
+      "question": "Quiabo vai para a geladeira? Quanto tempo aguenta?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p75",
+          "alimentos_regionais:p117",
+          "cozinha_flv:p38"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p23",
+          "cozinha_flv:p23",
+          "cozinha_flv:p10",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p23",
+          "cozinha_flv:p10",
+          "guia_alimentar:p89",
+          "guia_alimentar:p116",
+          "alimentos_regionais:p75"
+        ]
+      }
+    },
+    {
+      "id": "q12",
+      "question": "Por que a couve ficou amarela perto das maçãs na geladeira?",
+      "semantic": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p22",
+          "alimentos_regionais:p22",
+          "alimentos_regionais:p249",
+          "alimentos_regionais:p75",
+          "alimentos_regionais:p202"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p22",
+          "cozinha_flv:p13",
+          "alimentos_regionais:p470",
+          "cozinha_flv:p15",
+          "alimentos_regionais:p320"
+        ]
+      },
+      "hybrid": {
+        "pos": 2,
+        "top": [
+          "cozinha_flv:p13",
+          "cozinha_flv:p22",
+          "alimentos_regionais:p22",
+          "alimentos_regionais:p320",
+          "alimentos_regionais:p374"
+        ]
+      }
+    },
+    {
+      "id": "q13",
+      "question": "Quanto tempo a cenoura dura e preciso tirar as folhas antes de guardar?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p29",
+          "alimentos_regionais:p201",
+          "alimentos_regionais:p420",
+          "alimentos_regionais:p320",
+          "alimentos_regionais:p396"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p21",
+          "cozinha_flv:p21",
+          "alimentos_regionais:p75",
+          "cozinha_flv:p10",
+          "cozinha_flv:p10"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p21",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p420",
+          "cozinha_flv:p20",
+          "cozinha_flv:p27"
+        ]
+      }
+    },
+    {
+      "id": "q14",
+      "question": "Abri uma abóbora e não usei toda, quanto tempo ela dura?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p249",
+          "cozinha_flv:p20",
+          "alimentos_regionais:p341",
+          "cozinha_flv:p38"
+        ]
+      },
+      "lexical": {
+        "pos": 2,
+        "top": [
+          "guia_alimentar:p116",
+          "cozinha_flv:p19",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20",
+          "cozinha_flv:p10"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p19",
+          "cozinha_flv:p10",
+          "guia_alimentar:p116",
+          "cozinha_flv:p20",
+          "alimentos_regionais:p249"
+        ]
+      }
+    },
+    {
+      "id": "q15",
+      "question": "Como escolher um chuchu bom na feira?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "guia_alimentar:p107",
+          "cozinha_flv:p34",
+          "guia_alimentar:p107",
+          "guia_alimentar:p128",
+          "alimentos_regionais:p30"
+        ]
+      },
+      "lexical": {
+        "pos": 2,
+        "top": [
+          "guia_alimentar:p88",
+          "cozinha_flv:p22",
+          "cozinha_flv:p9",
+          "cozinha_flv:p9",
+          "alimentos_regionais:p317"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p22",
+          "cozinha_flv:p22",
+          "guia_alimentar:p88",
+          "guia_alimentar:p107",
+          "guia_alimentar:p127"
+        ]
+      }
+    },
+    {
+      "id": "q16",
+      "question": "Repolho inteiro dura quanto tempo na geladeira?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p320",
+          "cozinha_flv:p38",
+          "alimentos_regionais:p117"
+        ]
+      },
+      "lexical": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20",
+          "cozinha_flv:p23",
+          "cozinha_flv:p12"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p24",
+          "cozinha_flv:p10",
+          "guia_alimentar:p116",
+          "guia_alimentar:p89",
+          "alimentos_regionais:p75"
+        ]
+      }
+    },
+    {
+      "id": "q17",
+      "question": "Dá para aproveitar talos, folhas e cascas dos legumes em vez de jogar fora?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p90",
+          "alimentos_regionais:p320",
+          "cozinha_flv:p18",
+          "alimentos_regionais:p365",
+          "alimentos_regionais:p344"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p40",
+          "cozinha_flv:p34",
+          "cozinha_flv:p29",
+          "cozinha_flv:p24",
+          "cozinha_flv:p3"
+        ]
+      },
+      "hybrid": {
+        "pos": 3,
+        "top": [
+          "cozinha_flv:p29",
+          "cozinha_flv:p34",
+          "cozinha_flv:p40",
+          "alimentos_regionais:p344",
+          "alimentos_regionais:p75"
+        ]
+      }
+    },
+    {
+      "id": "q18",
+      "question": "Como higienizar frutas e verduras com água sanitária?",
+      "semantic": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p27",
+          "guia_alimentar:p74",
+          "cozinha_flv:p27",
+          "cozinha_flv:p3",
+          "guia_alimentar:p47"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "guia_alimentar:p89",
+          "cozinha_flv:p27",
+          "cozinha_flv:p27",
+          "guia_alimentar:p137",
+          "cozinha_flv:p40"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p27",
+          "cozinha_flv:p27",
+          "cozinha_flv:p3",
+          "guia_alimentar:p74",
+          "cozinha_flv:p40"
+        ]
+      }
+    },
+    {
+      "id": "q19",
+      "question": "Até quando o mamão maduro aguenta e onde guardo?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "guia_alimentar:p97",
+          "alimentos_regionais:p229",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p164"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p14",
+          "cozinha_flv:p25",
+          "cozinha_flv:p12",
+          "alimentos_regionais:p219",
+          "alimentos_regionais:p137"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p14",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p137",
+          "cozinha_flv:p19",
+          "cozinha_flv:p20"
+        ]
+      }
+    },
+    {
+      "id": "q20",
+      "question": "Goiaba dura quantos dias na geladeira?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p75",
+          "alimentos_regionais:p117",
+          "alimentos_regionais:p164"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p12",
+          "cozinha_flv:p10",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20",
+          "cozinha_flv:p19"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p12",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p261",
+          "alimentos_regionais:p341",
+          "alimentos_regionais:p384"
+        ]
+      }
+    },
+    {
+      "id": "q21",
+      "question": "As laranjas estão murchando, quanto tempo elas duram e posso congelar?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p201",
+          "alimentos_regionais:p22",
+          "alimentos_regionais:p413",
+          "cozinha_flv:p10",
+          "cozinha_flv:p34"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p13",
+          "cozinha_flv:p10",
+          "cozinha_flv:p12",
+          "cozinha_flv:p20",
+          "cozinha_flv:p23"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "cozinha_flv:p13",
+          "cozinha_flv:p10",
+          "alimentos_regionais:p295",
+          "alimentos_regionais:p295",
+          "alimentos_regionais:p296"
+        ]
+      }
+    },
+    {
+      "id": "q22",
+      "question": "Uma fruta tem uma parte mofada, posso comer o resto?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p22",
+          "alimentos_regionais:p69",
+          "alimentos_regionais:p275",
+          "cozinha_flv:p9",
+          "alimentos_regionais:p117"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "guia_alimentar:p88",
+          "cozinha_flv:p13",
+          "guia_alimentar:p77",
+          "alimentos_regionais:p440",
+          "guia_alimentar:p107"
+        ]
+      },
+      "hybrid": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p13",
+          "guia_alimentar:p77",
+          "alimentos_regionais:p69",
+          "alimentos_regionais:p365",
+          "cozinha_flv:p28"
+        ]
+      }
+    },
+    {
+      "id": "q23",
+      "question": "A lata de molho está estufada, ainda dá para usar?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p306",
+          "alimentos_regionais:p249",
+          "cozinha_flv:p33",
+          "cozinha_flv:p38",
+          "alimentos_regionais:p158"
+        ]
+      },
+      "lexical": {
+        "pos": null,
+        "top": [
+          "alimentos_regionais:p470",
+          "alimentos_regionais:p470",
+          "guia_alimentar:p67",
+          "alimentos_regionais:p469",
+          "cozinha_flv:p37"
+        ]
+      },
+      "hybrid": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p37",
+          "guia_alimentar:p67",
+          "alimentos_regionais:p469",
+          "cozinha_flv:p34",
+          "cozinha_flv:p33"
+        ]
+      }
+    },
+    {
+      "id": "q24",
+      "question": "Onde devo guardar arroz, feijão e farinha?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "guia_alimentar:p71",
+          "guia_alimentar:p68",
+          "alimentos_regionais:p168",
+          "guia_alimentar:p67",
+          "guia_alimentar:p69"
+        ]
+      },
+      "lexical": {
+        "pos": 1,
+        "top": [
+          "guia_alimentar:p88",
+          "guia_alimentar:p60",
+          "guia_alimentar:p62",
+          "guia_alimentar:p68",
+          "guia_alimentar:p70"
+        ]
+      },
+      "hybrid": {
+        "pos": 4,
+        "top": [
+          "guia_alimentar:p68",
+          "guia_alimentar:p60",
+          "guia_alimentar:p71",
+          "guia_alimentar:p88",
+          "guia_alimentar:p62"
+        ]
+      }
+    },
+    {
+      "id": "q25",
+      "question": "Sobrou comida do almoço, posso guardar para a janta?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "guia_alimentar:p65",
+          "guia_alimentar:p116",
+          "alimentos_regionais:p306",
+          "guia_alimentar:p128",
+          "guia_alimentar:p61"
+        ]
+      },
+      "lexical": {
+        "pos": 5,
+        "top": [
+          "cozinha_flv:p14",
+          "cozinha_flv:p12",
+          "cozinha_flv:p24",
+          "cozinha_flv:p20",
+          "guia_alimentar:p89"
+        ]
+      },
+      "hybrid": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p43",
+          "guia_alimentar:p93",
+          "guia_alimentar:p128",
+          "guia_alimentar:p50",
+          "guia_alimentar:p91"
+        ]
+      }
+    },
+    {
+      "id": "q26",
+      "question": "Vale a pena cozinhar muito feijão de uma vez e congelar?",
+      "semantic": {
+        "pos": 2,
+        "top": [
+          "alimentos_regionais:p261",
+          "guia_alimentar:p115",
+          "alimentos_regionais:p365",
+          "alimentos_regionais:p130",
+          "guia_alimentar:p67"
+        ]
+      },
+      "lexical": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p7",
+          "guia_alimentar:p29",
+          "guia_alimentar:p113",
+          "guia_alimentar:p127",
+          "guia_alimentar:p113"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "guia_alimentar:p115",
+          "guia_alimentar:p67",
+          "guia_alimentar:p67",
+          "cozinha_flv:p33",
+          "guia_alimentar:p28"
+        ]
+      }
+    },
+    {
+      "id": "q27",
+      "question": "Lavar as verduras com vinagre mata os micróbios?",
+      "semantic": {
+        "pos": 1,
+        "top": [
+          "guia_alimentar:p74",
+          "cozinha_flv:p14",
+          "cozinha_flv:p27",
+          "alimentos_regionais:p136",
+          "alimentos_regionais:p309"
+        ]
+      },
+      "lexical": {
+        "pos": 4,
+        "top": [
+          "cozinha_flv:p27",
+          "guia_alimentar:p89",
+          "cozinha_flv:p3",
+          "guia_alimentar:p74",
+          "alimentos_regionais:p403"
+        ]
+      },
+      "hybrid": {
+        "pos": 1,
+        "top": [
+          "guia_alimentar:p74",
+          "cozinha_flv:p27",
+          "cozinha_flv:p27",
+          "alimentos_regionais:p310",
+          "guia_alimentar:p38"
+        ]
+      }
+    },
+    {
+      "id": "q28",
+      "question": "Devo aproveitar promoções e comprar bastante comida de uma vez?",
+      "semantic": {
+        "pos": 3,
+        "top": [
+          "guia_alimentar:p106",
+          "alimentos_regionais:p442",
+          "guia_alimentar:p107",
+          "guia_alimentar:p123",
+          "guia_alimentar:p93"
+        ]
+      },
+      "lexical": {
+        "pos": null,
+        "top": [
+          "cozinha_flv:p40",
+          "guia_alimentar:p111",
+          "cozinha_flv:p41",
+          "alimentos_regionais:p303",
+          "alimentos_regionais:p208"
+        ]
+      },
+      "hybrid": {
+        "pos": 4,
+        "top": [
+          "guia_alimentar:p93",
+          "guia_alimentar:p106",
+          "guia_alimentar:p111",
+          "guia_alimentar:p107",
+          "guia_alimentar:p111"
+        ]
+      }
+    },
+    {
+      "id": "q29",
+      "question": "Como saber pelo rótulo se um alimento é ultraprocessado?",
+      "semantic": {
+        "pos": null,
+        "top": [
+          "guia_alimentar:p41",
+          "guia_alimentar:p126",
+          "guia_alimentar:p37",
+          "guia_alimentar:p41",
+          "guia_alimentar:p42"
+        ]
+      },
+      "lexical": {
+        "pos": 3,
+        "top": [
+          "guia_alimentar:p39",
+          "guia_alimentar:p70",
+          "guia_alimentar:p40",
+          "guia_alimentar:p45",
+          "guia_alimentar:p136"
+        ]
+      },
+      "hybrid": {
+        "pos": 2,
+        "top": [
+          "guia_alimentar:p41",
+          "guia_alimentar:p40",
+          "guia_alimentar:p70",
+          "guia_alimentar:p39",
+          "guia_alimentar:p40"
+        ]
+      }
+    },
+    {
+      "id": "q30",
+      "question": "Qual é a regra de ouro do Guia Alimentar?",
+      "semantic": {
+        "pos": 5,
+        "top": [
+          "guia_alimentar:p48",
+          "guia_alimentar:p133",
+          "guia_alimentar:p15",
+          "guia_alimentar:p23",
+          "guia_alimentar:p47"
+        ]
+      },
+      "lexical": {
+        "pos": 2,
+        "top": [
+          "guia_alimentar:p48",
+          "guia_alimentar:p47",
+          "guia_alimentar:p49",
+          "guia_alimentar:p50",
+          "guia_alimentar:p143"
+        ]
+      },
+      "hybrid": {
+        "pos": 2,
+        "top": [
+          "guia_alimentar:p48",
+          "guia_alimentar:p47",
+          "guia_alimentar:p15",
+          "guia_alimentar:p49",
+          "guia_alimentar:p7"
+        ]
+      }
+    }
+  ],
+  "semantic": {
+    "page_recall@1": 0.1333,
+    "page_recall@3": 0.2333,
+    "page_recall@5": 0.3,
+    "mrr": 0.1911
+  },
+  "lexical": {
+    "page_recall@1": 0.5333,
+    "page_recall@3": 0.7333,
+    "page_recall@5": 0.8,
+    "mrr": 0.6317
+  },
+  "hybrid": {
+    "page_recall@1": 0.6667,
+    "page_recall@3": 0.8,
+    "page_recall@5": 0.8667,
+    "mrr": 0.7444
+  },
+  "eval_set": "docs_questions:sha256=4382de72b1ec",
+  "corpus_chunks": 1075,
+  "router": {
+    "n": 50,
+    "acuracia": 1.0,
+    "eval_set": "router_questions:sha256=f329c7149584",
+    "erros": []
+  },
+  "answers": {
+    "k": 4,
+    "origem": "regras",
+    "prompt_versao": "resposta-docs-v1",
+    "prompt_hash": "dddb554ba6a0",
+    "metrics": {
+      "citacoes_validas": 1.0,
+      "pagina_citada_correta": 0.7667,
+      "afirmacoes_seguro": 0.0,
+      "taxa_llm": 0.0,
+      "fidelidade": null
+    },
+    "per_question": [
+      {
+        "id": "q01",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p25",
+          "alimentos_regionais:p413"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR se maduro, o tomate deve ser conservado em geladeira por uma semana, e se verde, em temperatura ambiente até amadurecer. [D1] (Na Cozinha com FLV, p. 25)\n- Nome popular: tomate. [D2] (Alimentos Regionais, p. 413)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q02",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p25",
+          "alimentos_regionais:p261"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR se maduro, o tomate deve ser conservado em geladeira por uma semana, e se verde, em temperatura ambiente até amadurecer. [D1] (Na Cozinha com FLV, p. 25)\n- Você sabia que: este produto exige refrigeração, pois, em condição ambiente, perde rapidamente o sabor adocicado, fica duro e “farinhento“ e pode deteriorar-se. [D2] (Alimentos Regionais, p. 261)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q03",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p20",
+          "cozinha_flv:p14"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR Envolva o pé de alface em papel-toalha úmido e mantenha em um saco plástico na gaveta de legumes da geladeira por 5 dias. Guarde folhas soltas em uma vasilha coberta com papel-toalha úmido, vedada com filme transparente de plástico. o “pé” dura mais que as folhas soltas. [D1] (Na Cozinha com FLV, p. 20)\n- COMO ARMAZENAR Guardar a fruta levemente verde em temperatura ambiente, até amolecer e ficar amarela. Se madura, armazene num saco de papel fechado na geladeira. [D3] (Na Cozinha com FLV, p. 14)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q04",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p11",
+          "alimentos_regionais:p367"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Deixe amadurecer em temperatura ambiente. Não leve à geladeira ou ao congelador. Mantenha-as em lugar fresco por uma semana. [D1] (Na Cozinha com FLV, p. 11)\n- Uso culinário: de maneira geral, a banana é uma das frutas mais doces. [D2] (Alimentos Regionais, p. 367)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q05",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p11",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Mantenha a acerola no congelador, após lavar e secar cada fruta. Assim, conservará por até 12 meses. Se for feito o suco com a fruta, deve ser consumido logo depois do preparo. [D1] (Na Cozinha com FLV, p. 11)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q06",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p11",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR O abacate maduro deve ser conservado na geladeira e dura de 4 a 7 dias. Depois de cortado deve ser consumido rapidamente. [D1] (Na Cozinha com FLV, p. 11)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D3] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q07",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p201"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. [D1] (Na Cozinha com FLV, p. 10)\n- Os frutos inteiros maduros conservam-se por uma semana ou mais sem sofrer danos e, se estiverem semimaduros, podem durar por mais tempo. [D3] (Alimentos Regionais, p. 201)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q08",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p17",
+          "alimentos_regionais:p393"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR As uvas machucam facilmente, por isto, armazene os cachos com cuidado sobre várias camadas de papel toalha ou num saco de papel na geladeira por 5 dias. Podem ser congeladas em calda. [D1] (Na Cozinha com FLV, p. 17)\n- Você sabia que: no Brasil, o Rio Grande do Sul é o principal produtor de uvas para processamento, a maior produção ocorre na região da serra gaúcha. [D2] (Alimentos Regionais, p. 393)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q09",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "cozinha_flv:p10",
+          "alimentos_regionais:p202"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D1] (Na Cozinha com FLV, p. 10)\n- Você sabia que: a polpa de araticum pode ser conservada por meio de congelamento. [D2] (Alimentos Regionais, p. 202)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q10",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p15",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Embrulhe as fatias com um filme plástico transparente e leve à geladeira por 2 dias. Melancias inteiras podem ser armazenadas em local fresco por 2 semanas. [D1] (Na Cozinha com FLV, p. 15)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q11",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p23",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR o quiabo não se conserva por muito tempo, por isso use no dia da compra ou guarde em local fresco, por 1-2 dias no máximo, fora da geladeira. [D1] (Na Cozinha com FLV, p. 23)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q12",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p13",
+          "cozinha_flv:p22"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR As maçãs podem ser guardadas em sacos plásticos na geladeira por várias semanas. [D1] (Na Cozinha com FLV, p. 13)\n- COMO ARMAzENAR acondicionar em um saco plástico na gaveta da geladeira. mas, guarde longe das maçãs, que emitem gás etileno, para evitar que a couve fique amarela. o gás etileno é responsável por agilizar a maturação das frutas, legumes e verduras. [D2] (Na Cozinha com FLV, p. 22)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q13",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p21",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR Pode ficar de duas a três semanas num saco plástico na gaveta de legumes da geladeira, mas perde o aroma e o sabor fresco com o passar dos dias. Retire as folhas antes de guardar. [D1] (Na Cozinha com FLV, p. 21)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q14",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p19",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR Quando verde, a abóbora deve ser guardada em lugar fresco e arejado. madura e inteira é melhor colocar na geladeira, onde se conserva por três semanas, se partida, conserva-se por uma semana. [D1] (Na Cozinha com FLV, p. 19)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q15",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p22",
+          "cozinha_flv:p22"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR acondicionar em um saco plástico na gaveta da geladeira. mas, guarde longe das maçãs, que emitem gás etileno, para evitar que a couve fique amarela. o gás etileno é responsável por agilizar a maturação das frutas, legumes e verduras. [D1] (Na Cozinha com FLV, p. 22)\n- COMO ARMAzENAR colocar em sacos plásticos bem vedados na gaveta de legumes da geladeira, pois duram vários dias. Em boas condições, conserva-se na geladeira por 5 a 7 dias. [D2] (Na Cozinha com FLV, p. 22)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q16",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p24",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAzENAR a taioba conserva-se por poucos dias na geladeira, depende muito se as folhas estão novas ou mais velhas. Então programe sua compra para consumi-la rapidamente. [D1] (Na Cozinha com FLV, p. 24)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q17",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "cozinha_flv:p29",
+          "cozinha_flv:p34"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- Palito (bastonetes) cortes no sentido do comprimento com 6 mm x 6 mm x 5 mm. Corte diagonal colocar o vegetal descascado e limpo numa tábua, e cortar em diagonal o vegetal, sempre do mesmo tamanho. o corte também poderá seguir o formato das frutas e das hortaliças, sempre lembrando em aproveitar ao máximo o alimento.… [D1] (Na Cozinha com FLV, p. 29)\n- as ervas frescas podem ser congeladas com excelentes resultados. Tire as folhas dos talos e pique-as (louro, alecrim, sálvia e tomilho não devem ser picados, somente mantidos com o talo curto). coloque as ervas picadas em formas de gelo, cubra com água gelada e congele. Quando os cubos tiverem formados, tire das… [D2] (Na Cozinha com FLV, p. 34)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q18",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p27",
+          "cozinha_flv:p27"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- caso você não saiba ou não tenha certeza se a água é potável, não enxague. 5º – secar os alimentos naturalmente ou com utensílios específicos antes de guardar. Para as frutas e legumes deixar escorrer bem a água, e para as verduras pode ser utilizado uma secadora doméstica de folhosos. AGORA qUE FRUTAS, LEGUMES E… [D1] (Na Cozinha com FLV, p. 27)\n- Para sanitizar adequadamente as frutas, legumes e verduras: 1º – Retirar as partes estragadas e machucadas das frutas, legumes e verduras, se necessário. 2º – Lavar em água corrente. 3º – colocar em solução de hipoclorito de sódio por 15 minutos. [D2] (Na Cozinha com FLV, p. 27)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q19",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p14",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Guardar a fruta levemente verde em temperatura ambiente, até amolecer e ficar amarela. Se madura, armazene num saco de papel fechado na geladeira. [D1] (Na Cozinha com FLV, p. 14)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q20",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p12",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Conservar na geladeira por 2 a 4 dias. [D1] (Na Cozinha com FLV, p. 12)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q21",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "cozinha_flv:p13",
+          "cozinha_flv:p10"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO ARMAZENAR Conservar na geladeira por 2 semanas e usar antes que a casca murche. Pode-se congelar pedaços e fatias descascadas. [D1] (Na Cozinha com FLV, p. 13)\n- COMO ARMAZENAR Quando maduro, consuma o quanto antes. Mantenha na geladeira descascado, fatiado ou em cubos, em recipiente fechado ou em filme de plástico transparente por 3 dias. Também pode ser congelado. [D2] (Na Cozinha com FLV, p. 10)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q22",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "cozinha_flv:p13",
+          "guia_alimentar:p77"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- COMO COMPRAR Escolha as frutas com casca brilhante, lisa e polida. A fruta deve parecer pesada para seu tamanho e ter aroma agradável. Evite laranjas secas, mofadas ou com marcas marrons. [D1] (Na Cozinha com FLV, p. 13)\n- Frutas cristalizadas, por exemplo, podem fazer parte de tortas e bolos, e frutas em calda podem ser alternativas ocasionais para sobremesas. sucos e bebidas à base de fruta fabricados pela indústria são em geral feitos de extratos de frutas e adicionados de açúcar refinado, de concentrados de uva ou maçã… [D2] (Guia Alimentar, p. 77)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q23",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "cozinha_flv:p37",
+          "guia_alimentar:p67"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- Pode ser usada para enfeitar, condimentar e aromatizar. muito utilizada em molhos, bifes, pão, pizzas e também para temperar queijos para aperitivo. [D1] (Na Cozinha com FLV, p. 37)\n- Feijãobranco, feijão-fradinho, ervilhas, lentilhas e grão-de-bico cozidos são consumidos também em saladas. o preparo de feijões (e de outras leguminosas) pode ser demorado em face do período prolongado de cozimento. estratégias que podem abreviar esse tempo incluem lavar os grãos e deixá-los de molho por algumas… [D2] (Guia Alimentar, p. 67)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q24",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "guia_alimentar:p68",
+          "guia_alimentar:p60"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- GrUPo dos Cereais este grupo abrange arroz, milho (incluindo grãos e farinha) e trigo (incluindo grãos, farinha, macarrão e pães), além de outros cereais, como a aveia e o centeio. arroz o arroz é o principal representante do grupo dos cereais no Brasil. [D1] (Guia Alimentar, p. 68)\n- Alface, arroz, lentilha, pernil, batata, repolho e abacaxi Alface, tomate, feijão, farinha de mandioca, peixe e cocada Alface e tomate, arroz, feijão, berinjela e suco cupuaçuArroz, feijão, angu, abóbora, quiabo e mamão [D2] (Guia Alimentar, p. 60)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q25",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "cozinha_flv:p43",
+          "guia_alimentar:p93"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- Partilhe os resultados com amigos, vizinhos, parentes. cozinhe. serão apresentadas a seguir receitas de saladas; caldos, sopas e molhos; preparações para almoço e jantar; sobremesas e preparações para lanches. [D1] (Na Cozinha com FLV, p. 43)\n- ao comer fora de casa, lugares como bufês ou aqueles onde se oferecem segundas ou terceiras porções sem custo devem ser limitados a ocasiões especiais. restaurantes onde se paga pela quantidade (peso) da comida selecionada pelo cliente, conhecidos como restaurantes de comida a quilo, oferecem grande variedade de… [D2] (Guia Alimentar, p. 93)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q26",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "guia_alimentar:p115",
+          "guia_alimentar:p67"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- Habilidades culinárias não significam apenas o domínio de técnicas culinárias, mas também o planejamento das compras de alimentos e ingredientes culinários, organização da despensa doméstica e definição prévia do que vai se comer ao longo da semana. alguns alimentos que demandam maior tempo de cocção, como o feijão,… [D1] (Guia Alimentar, p. 115)\n- Cozinhar o feijão com outros alimentos como cenoura e vagem igualmente acrescenta sabor e aroma à preparação. [D2] (Guia Alimentar, p. 67)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q27",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "guia_alimentar:p74",
+          "cozinha_flv:p27"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- o uso do limão em saladas ajuda a reduzir a necessidade de adição de sal e óleo. em especial quando consumidos crus, legumes e verduras podem estar contaminados por micro-organismos que causam doenças, sendo muito importante a higienização adequada. assim, antes de serem preparados e consumidos, devem ser lavados em… [D1] (Guia Alimentar, p. 74)\n- Para sanitizar adequadamente as frutas, legumes e verduras: 1º – Retirar as partes estragadas e machucadas das frutas, legumes e verduras, se necessário. 2º – Lavar em água corrente. 3º – colocar em solução de hipoclorito de sódio por 15 minutos. [D2] (Na Cozinha com FLV, p. 27)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q28",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": false,
+        "citou": [
+          "guia_alimentar:p93",
+          "guia_alimentar:p106"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- ao comer fora de casa, lugares como bufês ou aqueles onde se oferecem segundas ou terceiras porções sem custo devem ser limitados a ocasiões especiais. restaurantes onde se paga pela quantidade (peso) da comida selecionada pelo cliente, conhecidos como restaurantes de comida a quilo, oferecem grande variedade de… [D1] (Guia Alimentar, p. 93)\n- nas organizações da sociedade civil de que participa, você pode sugerir a discussão das recomendações deste guia e sua disseminação em campanhas de esclarecimento da população. oFerta Alimentos ultraprocessados são encontrados em toda parte, sempre acompanhados de muita propaganda, descontos e promoções, enquanto… [D2] (Guia Alimentar, p. 106)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q29",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "guia_alimentar:p41",
+          "guia_alimentar:p40"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- de sabor e vários outros tipos de aditivos) indicam que o produto pertence à categoria de alimentos ultraprocessados. diferentemente dos alimentos processados, a imensa maioria dos ultraprocessados é consumida, ao longo do dia, substituindo alimentos como frutas, leite e água ou, nas refeições principais, no lugar de… [D1] (Guia Alimentar, p. 41)\n- Uma forma prática de distinguir alimentos ultraprocessados de alimentos processados é consultar a lista de ingredientes que, por lei, deve constar dos rótulos de alimentos embalados que possuem mais de um ingrediente. [D2] (Guia Alimentar, p. 40)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      },
+      {
+        "id": "q30",
+        "origem": "regras",
+        "motivo": "sem_llm",
+        "citacao_valida": true,
+        "pagina_correta": true,
+        "citou": [
+          "guia_alimentar:p48",
+          "guia_alimentar:p47"
+        ],
+        "afirmacoes_seguro": 0,
+        "resposta": "O que dizem os documentos:\n- FinaLmente este capítulo abordou o valor dos alimentos in natura ou minimamente processados, das substâncias usadas para temperar e cozinhar esses alimentos e criar preparações culinárias e dos alimentos processados e ultraprocessados. dele resultam quatro recomendações gerais para proteger e promover nossa saúde e… [D1] (Guia Alimentar, p. 48)\n- A REGRA dE OURO PREfIRA SEmPRE AlImENToS in natUra ou mINImAmENTE PRoCESSAdoS E PREPARAçõES CulINáRIAS A AlImENToS ulTRAPRoCESSAdoS a regra que facilita a observação das quatro recomendações gerais feitas neste capítulo é simples como devem ser as regras de ouro: prefira sempre alimentos in natura ou minimamente… [D2] (Guia Alimentar, p. 47)\nSe o alimento parecer estragado (cheiro, aspecto, textura), na dúvida, descarte."
+      }
+    ]
+  },
+  "run_at": "2026-12-07T12:57:17+00:00"
+}

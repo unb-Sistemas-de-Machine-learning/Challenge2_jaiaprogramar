@@ -1,6 +1,7 @@
 """Agentes do ZeroDesperdício e o orquestrador que os coordena.
 
-Despensa -> Restrições -> Receitas (recuperação híbrida + ranking) -> Explicação (LLM ou regras).
+Sugestões: Despensa -> Restrições -> Receitas (recuperação híbrida + ranking) -> Explicação (LLM ou regras).
+Perguntas: Roteador -> Documentos (Guia e cartilhas) e/ou Receitas -> Resposta com citação de página.
 Cada agente registra o que fez no rastro (trace), que aparece na tela.
 """
 from __future__ import annotations
@@ -10,7 +11,8 @@ import time
 from dataclasses import dataclass, field
 from datetime import date
 
-from . import config, telemetry
+from . import config, docs_answer, telemetry
+from .docs_answer import Answer
 from .explain import PROMPT_VERSION, Explanation, explain, prompt_hash
 from .index import FastEmbedder, VectorIndex, read_manifest
 from .ingredient_rules import STAPLES
@@ -19,6 +21,7 @@ from .pantry import PantryEntry, PantryItem, assess, split_expired
 from .rag_config import RagConfig
 from .ranking import RESTRICTION_GROUPS, LexicalIndex, Suggestion, rank
 from .recipes import Recipe, load_recipes
+from .router import Route, route
 
 
 class DataNotReady(Exception):
@@ -53,6 +56,11 @@ class Result:
     explanation: Explanation
     trace: list[TraceStep]
     message: str | None = None
+
+
+def _fold(text: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
 class _Timer:
@@ -156,10 +164,73 @@ class ExplanationAgent:
         return exp
 
 
+@dataclass
+class AskResult:
+    question: str
+    route: Route
+    hits: list  # list[docs_index.Hit]
+    suggestions: list[Suggestion]
+    answer: Answer
+    trace: list[TraceStep]
+    docs_warning: str | None = None
+
+
+class RouterAgent:
+    name = "Roteador"
+
+    def __init__(self, known_foods: frozenset[str]):
+        self.known_foods = known_foods
+
+    def run(self, question: str, trace: list[TraceStep], alert: bool = False) -> Route:
+        with _Timer() as t:
+            r = route(question, self.known_foods, alert=alert)
+        foods = f"; alimentos: {', '.join(r.foods)}" if r.foods else ""
+        trace.append(TraceStep(self.name, f"bases: {' + '.join(r.bases)}", r.reason + foods, t.ms))
+        return r
+
+
+class DocsAgent:
+    name = "Documentos"
+
+    def __init__(self, index):
+        self.index = index
+
+    def run(self, question: str, k: int, trace: list[TraceStep]) -> list:
+        with _Timer() as t:
+            hits = self.index.search(question, k)
+        trace.append(TraceStep(self.name, "busca híbrida (embeddings + BM25 + título)",
+                               "; ".join(h.citation for h in hits) or "nenhum trecho", t.ms))
+        return hits
+
+
+class AnswerAgent:
+    name = "Resposta"
+
+    def __init__(self, llm: LLMClient | None):
+        self.llm = llm
+
+    def run(self, question: str, hits: list, suggestions: list[Suggestion], trace: list[TraceStep]) -> Answer:
+        with _Timer() as t:
+            ans = docs_answer.answer(question, hits, suggestions, self.llm)
+        telemetry.log_event({  # LLMOps: uma linha por pergunta, sem o texto da pergunta
+            "tipo": "pergunta", "origem": ans.source, "modelo": self.llm.name if self.llm else None,
+            "prompt_versao": docs_answer.PROMPT_VERSION, "prompt_hash": docs_answer.prompt_hash(),
+            "motivo": ans.reason, "erro": ans.error, "ms": round(t.ms, 1), "n_trechos": len(hits),
+            "n_sugestoes": len(suggestions),
+        })
+        detail = f"redigida por {'LLM (' + self.llm.name + ')' if ans.source == 'llm' else 'regras'}"
+        if ans.error:
+            detail += f" — {ans.error}"
+        trace.append(TraceStep(self.name, "resposta com citação de página", detail, t.ms))
+        return ans
+
+
 class Orchestrator:
     def __init__(self, recipes: list[Recipe], vector: VectorIndex, llm: LLMClient | None,
-                 rag: RagConfig = RagConfig(), vision=None):
+                 rag: RagConfig = RagConfig(), docs=None, vision=None):
         self.rag = rag
+        self._docs = docs  # índice de documentos; aberto só no primeiro uso
+        self._docs_error: str | None = None
         self._vision = vision  # Agente de Visão; criado só no primeiro uso (carrega o CLIP)
         self.vision_model_path = None  # classificador da versão em produção; None = o do repositório
         self.recipes = recipes
@@ -169,6 +240,8 @@ class Orchestrator:
         self.restrictions_agent = RestrictionsAgent()
         self.recipe_agent = RecipeAgent(recipes, vector, self.lexical, rag)
         self.explanation_agent = ExplanationAgent(llm)
+        self.router_agent = RouterAgent(self.lexical.known_keys - STAPLES)
+        self.answer_agent = AnswerAgent(llm)
 
     def handle(self, req: Request) -> Result:
         trace: list[TraceStep] = []
@@ -193,6 +266,70 @@ class Orchestrator:
             self._vision = VisionAgent(FreshnessClassifierService(model_path=caminho) if caminho else None)
         trace: list = []
         return self._vision.run_trace(imagem, trace, nome, hoje), trace
+
+    def docs_index(self):
+        """Índice de documentos ou None (com o motivo em `docs_error`). Nunca lança."""
+        if self._docs is None and self._docs_error is None:
+            try:
+                from .docs_index import open_index
+                self._docs = open_index(self.recipe_agent.vector.embedder)
+            except Exception as e:  # noqa: BLE001 - sem base de documentos o app segue com receitas
+                self._docs_error = str(e)
+        return self._docs
+
+    @property
+    def docs_error(self) -> str | None:
+        return self._docs_error
+
+    def ask(self, question: str, items: list[PantryItem] = (), today: date | None = None, *,
+            alert: bool = False, k: int = 4, top_n: int = 3, restrictions: list[str] = (),
+            assume_staples: bool = True) -> AskResult:
+        """Pergunta livre (ou alerta de frescor): o roteador escolhe as bases e a resposta cita a página."""
+        today = today or date.today()
+        trace: list[TraceStep] = []
+        r = self.router_agent.run(question, trace, alert=alert)
+        hits, warning = [], None
+        if r.docs:
+            idx = self.docs_index()
+            if idx is None:
+                warning = f"Base de documentos indisponível: {self._docs_error}"
+                trace.append(TraceStep(DocsAgent.name, "base indisponível", self._docs_error or "", 0.0))
+            else:
+                hits = DocsAgent(idx).run(question, k, trace)
+        suggestions: list[Suggestion] = []
+        if r.recipes:
+            suggestions = self._recipes_for(r, list(items), today, top_n, list(restrictions),
+                                            assume_staples, question, trace)
+        ans = self.answer_agent.run(question, hits, suggestions, trace)
+        return AskResult(question, r, hits, suggestions, ans, trace, warning)
+
+    def _recipes_for(self, r: Route, items: list[PantryItem], today: date, top_n: int,
+                     restrictions: list[str], assume_staples: bool, question: str,
+                     trace: list[TraceStep]) -> list[Suggestion]:
+        # O alimento da pergunta entra como "vence hoje": é ele que a receita precisa aproveitar.
+        have = {e.key for e in assess(items, today)}
+        extra = [PantryItem(f, "", today) for f in r.foods if f not in have]
+        pool = items + extra
+        if not pool:
+            trace.append(TraceStep(RecipeAgent.name, "sem alimentos", "a pergunta não cita alimento e a "
+                                   "despensa está vazia", 0.0))
+            return []
+        entries = assess(pool, today)
+        usable, _ = split_expired(entries)
+        pref = f"receita de {' e '.join(r.foods)}" if r.foods else question
+        req = Request(items=pool, today=today, restrictions=restrictions, assume_staples=assume_staples,
+                      top_n=top_n * 4 if r.foods else top_n, preference=pref)
+        suggestions, _ = self.recipe_agent.run(req, usable, restrictions, trace)
+        if r.foods:  # receitas em que o alimento é o principal (está no título) vêm primeiro
+            suggestions = [s for s in suggestions if any(e.key in r.foods for e in s.used)] or suggestions
+            in_title = lambda s: any(f in _fold(s.recipe.title) for f in r.foods)  # noqa: E731
+            suggestions = sorted(suggestions, key=lambda s: not in_title(s))[:top_n]
+        return suggestions
+
+
+def alert_question(item_name: str) -> str:
+    """Pergunta montada para um item com alerta de frescor (câmera) ou perto de vencer."""
+    return f"Alerta de frescor: {item_name} começando a estragar. Como conservar e o que fazer com {item_name}?"
 
 
 def check_data_ready() -> dict:

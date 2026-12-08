@@ -1,0 +1,50 @@
+{"id": "d01", "question": "O tomate está ficando mole, o que eu faço?", "bases": ["receitas", "documentos"]}
+{"id": "d02", "question": "Comprei tomate verde, guardo na geladeira?", "bases": ["documentos"]}
+{"id": "d03", "question": "Como guardar alface para ela não murchar?", "bases": ["documentos"]}
+{"id": "d04", "question": "Posso colocar banana na geladeira?", "bases": ["documentos"]}
+{"id": "d05", "question": "Dá para congelar acerola? Quanto tempo dura?", "bases": ["documentos"]}
+{"id": "d06", "question": "Quantos dias dura um abacate maduro na geladeira?", "bases": ["documentos"]}
+{"id": "d07", "question": "Cortei um abacaxi e sobrou metade, como guardo?", "bases": ["documentos"]}
+{"id": "d08", "question": "Minhas uvas machucam fácil, qual o jeito certo de armazenar?", "bases": ["documentos"]}
+{"id": "d09", "question": "As mangas amadureceram todas de uma vez, posso congelar?", "bases": ["receitas", "documentos"]}
+{"id": "d10", "question": "Melancia cortada dura quanto tempo?", "bases": ["documentos"]}
+{"id": "d11", "question": "Quiabo vai para a geladeira? Quanto tempo aguenta?", "bases": ["documentos"]}
+{"id": "d12", "question": "Por que a couve ficou amarela perto das maçãs na geladeira?", "bases": ["documentos"]}
+{"id": "d13", "question": "Quanto tempo a cenoura dura e preciso tirar as folhas antes de guardar?", "bases": ["documentos"]}
+{"id": "d14", "question": "Abri uma abóbora e não usei toda, quanto tempo ela dura?", "bases": ["documentos"]}
+{"id": "d15", "question": "Como escolher um chuchu bom na feira?", "bases": ["documentos"]}
+{"id": "d16", "question": "Repolho inteiro dura quanto tempo na geladeira?", "bases": ["documentos"]}
+{"id": "d17", "question": "Dá para aproveitar talos, folhas e cascas dos legumes em vez de jogar fora?", "bases": ["documentos"]}
+{"id": "d18", "question": "Como higienizar frutas e verduras com água sanitária?", "bases": ["documentos"]}
+{"id": "d19", "question": "Até quando o mamão maduro aguenta e onde guardo?", "bases": ["documentos"]}
+{"id": "d20", "question": "Goiaba dura quantos dias na geladeira?", "bases": ["documentos"]}
+{"id": "d21", "question": "As laranjas estão murchando, quanto tempo elas duram e posso congelar?", "bases": ["receitas", "documentos"]}
+{"id": "d22", "question": "Uma fruta tem uma parte mofada, posso comer o resto?", "bases": ["documentos"]}
+{"id": "d23", "question": "A lata de molho está estufada, ainda dá para usar?", "bases": ["documentos"]}
+{"id": "d24", "question": "Onde devo guardar arroz, feijão e farinha?", "bases": ["documentos"]}
+{"id": "d25", "question": "Sobrou comida do almoço, posso guardar para a janta?", "bases": ["documentos"]}
+{"id": "d26", "question": "Vale a pena cozinhar muito feijão de uma vez e congelar?", "bases": ["documentos"]}
+{"id": "d27", "question": "Lavar as verduras com vinagre mata os micróbios?", "bases": ["documentos"]}
+{"id": "d28", "question": "Devo aproveitar promoções e comprar bastante comida de uma vez?", "bases": ["documentos"]}
+{"id": "d29", "question": "Como saber pelo rótulo se um alimento é ultraprocessado?", "bases": ["documentos"]}
+{"id": "d30", "question": "Qual é a regra de ouro do Guia Alimentar?", "bases": ["documentos"]}
+{"id": "r01", "question": "O que posso fazer com abobrinha e ovos?", "bases": ["receitas"]}
+{"id": "r02", "question": "Quero uma receita de bolo de banana", "bases": ["receitas"]}
+{"id": "r03", "question": "Tenho frango e batata, alguma ideia para o jantar?", "bases": ["receitas"]}
+{"id": "r04", "question": "Uma sobremesa com leite condensado e coco", "bases": ["receitas"]}
+{"id": "r05", "question": "Como fazer arroz doce?", "bases": ["receitas"]}
+{"id": "r06", "question": "Receita de sopa de legumes", "bases": ["receitas"]}
+{"id": "r07", "question": "Sugestão de almoço com carne moída", "bases": ["receitas"]}
+{"id": "r08", "question": "Tenho cenoura, beterraba e chuchu", "bases": ["receitas"]}
+{"id": "r09", "question": "Como preparar uma farofa de couve?", "bases": ["receitas"]}
+{"id": "r10", "question": "O que cozinhar com grão-de-bico?", "bases": ["receitas"]}
+{"id": "r11", "question": "Dá para fazer pão de queijo sem polvilho?", "bases": ["receitas"]}
+{"id": "r12", "question": "Algo rápido com macarrão e atum", "bases": ["receitas"]}
+{"id": "m13", "question": "Quero aproveitar as cascas de banana numa receita", "bases": ["receitas", "documentos"]}
+{"id": "m14", "question": "A banana está muito madura, o que faço?", "bases": ["receitas", "documentos"]}
+{"id": "m15", "question": "Os tomates estão começando a estragar", "bases": ["receitas", "documentos"]}
+{"id": "m16", "question": "A alface está murchando, dá para usar em alguma receita?", "bases": ["receitas", "documentos"]}
+{"id": "m17", "question": "Comprei muita abobrinha e vai estragar, como guardo e o que faço com ela?", "bases": ["receitas", "documentos"]}
+{"id": "m18", "question": "O pão está ficando duro, como aproveitar?", "bases": ["receitas", "documentos"]}
+{"id": "m19", "question": "O mamão está passando do ponto", "bases": ["receitas", "documentos"]}
+{"id": "m20", "question": "Tenho espinafre perto de vencer", "bases": ["receitas", "documentos"]}
