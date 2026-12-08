@@ -118,3 +118,17 @@ def test_mes_escrito_por_inteiro_continua_valendo():
     assert escolher_validade("VAL 15 MARCO 2027").sugerida == date(2027, 3, 15)
     assert escolher_validade("VAL MAIO/2027").sugerida == date(2027, 5, 31)
     assert escolher_validade("VAL 10DEZ26").sugerida == date(2026, 12, 10)
+
+
+def test_mes_ano_com_ponto_ou_hifen_quando_ha_rotulo_de_validade():
+    assert escolher_validade("VAL 06.27").sugerida == date(2027, 6, 30)
+    assert escolher_validade("VAL 06-27").sugerida == date(2027, 6, 30)
+    assert escolher_validade("VAL: 12.26").sugerida == date(2026, 12, 31)
+    assert escolher_validade("VENC 03-28").sugerida == date(2028, 3, 31)
+
+
+def test_numeros_de_embalagem_sem_rotulo_nao_viram_data_sem_segundo_separador():
+    for texto in ("R$ 5.1226", "REG 10.0327", "SAC 11.0227", "CONT. 1.0527 L"):
+        r = escolher_validade(texto)
+        assert r.sugerida is None, texto
+        assert r.confianca == "nenhuma", texto

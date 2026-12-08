@@ -72,6 +72,11 @@ def carregar_gabarito(caminho: Path) -> list[GabaritoItem]:
     raise ValueError(f"Extensão de gabarito não suportada: {caminho.suffix} (use .json ou .csv)")
 
 
+def _motor_indisponivel(motor_rotulo: str) -> bool:
+    rotulo = motor_rotulo.lower()
+    return any(termo in rotulo for termo in ("sem credencial", "não instalado", "nenhum motor"))
+
+
 def avaliar_motor(
     motor: str,
     itens: list[GabaritoItem],
@@ -98,6 +103,19 @@ def avaliar_motor(
         t0 = time.perf_counter()
         texto, motor_rotulo = fn(foto, motor)
         ms = (time.perf_counter() - t0) * 1000.0
+        if texto is None and _motor_indisponivel(motor_rotulo):
+            return {
+                "motor": motor,
+                "motor_rotulo": motor_rotulo,
+                "avaliado": False,
+                "total": len(itens),
+                "acertos_exatos": 0,
+                "acerto_exato": None,
+                "sem_leitura": 0,
+                "erros": 0,
+                "latencia_media_ms": None,
+                "detalhes": [],
+            }
         latencias.append(ms)
 
         res = escolher_validade(texto) if texto else None
@@ -127,6 +145,7 @@ def avaliar_motor(
     return {
         "motor": motor,
         "motor_rotulo": motor_rotulo,
+        "avaliado": True,
         "total": total,
         "acertos_exatos": acertos,
         "acerto_exato": round(acertos / total, 4) if total else 0.0,
@@ -147,9 +166,15 @@ def comparar_motores(
     """Executa a comparação entre motores e grava o relatório JSON."""
     itens = carregar_gabarito(gabarito_path)
     resultados = {m: avaliar_motor(m, itens, imagens_dir, ocr_fn=ocr_fn) for m in motores}
+    avaliados = [r for r in resultados.values() if r.get("avaliado", True)]
+    nao_avaliados = [
+        {"motor": r["motor"], "motivo": r["motor_rotulo"]}
+        for r in resultados.values()
+        if not r.get("avaliado", True)
+    ]
 
     ranking = sorted(
-        resultados.values(),
+        avaliados,
         key=lambda r: (-r["acerto_exato"], r["latencia_media_ms"]),
     )
     relatorio = {
@@ -168,6 +193,7 @@ def comparar_motores(
             }
             for r in ranking
         ],
+        "nao_avaliados": nao_avaliados,
         "motores": resultados,
     }
 

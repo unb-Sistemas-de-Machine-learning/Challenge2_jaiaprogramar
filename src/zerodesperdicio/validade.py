@@ -33,7 +33,7 @@ _COMPLETA = re.compile(r"(?<!\d)(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4}
 # OCR às vezes perde o segundo separador em impressão matricial (ex.: "VAL01/0428" ou "V20.1225").
 _COMPLETA_SEM_SEGUNDO_SEP = re.compile(r"(?<!\d)(\d{1,2})\s*[/.\-]\s*(\d{2})(\d{2})(?!\d)")
 _NOMEADA = re.compile(rf"(?<!\d)(?:(\d{{1,2}})\s*[/.\-\s]?\s*)?{_MES_RE}\s*[/.\-\s]?\s*(\d{{4}}|\d{{2}})(?!\d)")
-_MES_ANO = re.compile(r"(?<![\d/.\-])(\d{1,2})\s*(?:[/.\-]\s*(\d{4})|/\s*(\d{2}))(?![\d/.\-]?\d)")
+_MES_ANO = re.compile(r"(?<![\d/.\-])(\d{1,2})\s*([/.\-])\s*(\d{4}|\d{2})(?![\d/.\-]?\d)")
 
 _KEYWORDS = [
     (VALIDADE, re.compile(r"\bVAL(?=\b|\d)|VALIDADE|VALID|VENC|VCTO|\bVTO\b|CONSUMIR|BEST\s*BEFORE|USE\s*BY|\bEXP\b|EXPIR|\bBB\b|(?<![A-Z0-9])V$")),
@@ -88,7 +88,17 @@ def _data(dia: int | None, mes: int, ano: int) -> tuple[date, bool] | None:
         return None
 
 
-def _achados_na_linha(linha: str) -> list[tuple[int, int, date, bool]]:
+def _tem_rotulo_validade(
+    linha: str, inicio: int, achados: list[tuple[int, int, date, bool]], tipo_linha_anterior: str | None
+) -> bool:
+    prev_end = max((y for _, y, _, _ in achados if y <= inicio), default=0)
+    tipo = _ultima_palavra_chave(linha[prev_end:inicio])
+    if tipo is None and prev_end == 0:
+        tipo = tipo_linha_anterior
+    return tipo == VALIDADE
+
+
+def _achados_na_linha(linha: str, tipo_linha_anterior: str | None = None) -> list[tuple[int, int, date, bool]]:
     achados: list[tuple[int, int, date, bool]] = []
 
     def livre(a: int, b: int) -> bool:
@@ -99,6 +109,8 @@ def _achados_na_linha(linha: str) -> list[tuple[int, int, date, bool]]:
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], False))
     for m in _COMPLETA_SEM_SEGUNDO_SEP.finditer(linha):
+        if not _tem_rotulo_validade(linha, m.start(), achados, tipo_linha_anterior):
+            continue
         d = _data(int(m.group(1)), int(m.group(2)), _ano(m.group(3)))
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], False))
@@ -108,7 +120,11 @@ def _achados_na_linha(linha: str) -> list[tuple[int, int, date, bool]]:
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], d[1]))
     for m in _MES_ANO.finditer(linha):
-        ano_str = m.group(2) or m.group(3)
+        sep, ano_str = m.group(2), m.group(3)
+        if len(ano_str) == 2 and sep != "/" and not _tem_rotulo_validade(
+            linha, m.start(), achados, tipo_linha_anterior
+        ):
+            continue
         d = _data(None, int(m.group(1)), _ano(ano_str))
         if d and livre(m.start(), m.end()):
             achados.append((m.start(), m.end(), d[0], True))
@@ -138,7 +154,7 @@ def extrair_datas(texto: str) -> list[DataLida]:
     cabecalho_anterior: tuple[str, str] | None = None
     for linha_original in texto.splitlines():
         linha = _normalizar(linha_original)
-        achados = _achados_na_linha(linha)
+        achados = _achados_na_linha(linha, tipo_linha_anterior)
         ini = 0
         antes = linha[:achados[0][0]] if achados else linha
         cabecalho = _cabecalho_duplo(antes) or (cabecalho_anterior if _ultima_palavra_chave(antes) is None else None)

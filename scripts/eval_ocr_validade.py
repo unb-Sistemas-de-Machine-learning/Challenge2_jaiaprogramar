@@ -26,6 +26,9 @@ def main() -> int:
         print(
             f"{r['motor']:<12} | {pct:<14} | {r['sem_leitura']:<11} | {r['erros']:<5} | {r['latencia_media_ms']:<13.1f}"
         )
+    if relatorio.get("nao_avaliados"):
+        nomes = ", ".join(f"{n['motor']} ({n['motivo']})" for n in relatorio["nao_avaliados"])
+        print(f"\nNão avaliados (fora do ranking): {nomes}")
     print(f"\nMelhor motor: {relatorio['melhor_motor']}")
     print(f"Relatório salvo em: {args.saida}")
     return 0

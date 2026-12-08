@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from zerodesperdicio.camera_support import ocr_texto
+from zerodesperdicio.camera_support import _preparar_imagem_claude, ocr_texto
 from zerodesperdicio.vision.ocr_eval import avaliar_motor, carregar_gabarito, comparar_motores
 
 
@@ -32,7 +32,21 @@ def test_ocr_texto_claude_mockado(monkeypatch):
     texto, motor = ocr_texto(b"\x89PNG\r\n\x1a\nfakepng", motor="claude")
     assert motor == "Claude"
     assert "VAL 15/12/2026" in texto
+    assert chamadas[0]["max_tokens"] == 16000
+    assert chamadas[0]["output_config"] == {"effort": "low"}
     assert chamadas[0]["messages"][0]["content"][0]["source"]["media_type"] == "image/png"
+
+
+def test_preparar_imagem_claude_reduz_imagem_acima_do_limite():
+    import base64
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (2400, 1800), color=(120, 180, 90)).save(buf, format="PNG")
+    original = buf.getvalue()
+    reduzida = _preparar_imagem_claude(original, max_b64_bytes=8000)
+    assert len(base64.standard_b64encode(reduzida)) <= 8000
 
 
 def test_carregar_gabarito_json_e_csv(tmp_path):
@@ -98,3 +112,29 @@ def test_avaliar_motor_imagem_ausente_falha_claro(tmp_path):
     itens = carregar_gabarito(gab)
     with pytest.raises(FileNotFoundError):
         avaliar_motor("rapidocr", itens, tmp_path)
+
+
+def test_comparar_motores_deixa_motor_indisponivel_fora_do_ranking(tmp_path):
+    imgs = tmp_path / "imagens"
+    imgs.mkdir()
+    (imgs / "sem_data.jpg").write_bytes(b"img_sem_data")
+
+    gab = tmp_path / "gabarito.json"
+    gab.write_text(json.dumps([{"arquivo": "sem_data.jpg", "validade": None}]), encoding="utf-8")
+
+    respostas = {
+        ("rapidocr", b"img_sem_data"): ("Biscoito 140g", "RapidOCR"),
+        ("claude", b"img_sem_data"): (None, "Claude (sem credencial)"),
+    }
+    rel = comparar_motores(
+        ("rapidocr", "claude"),
+        gab,
+        imgs,
+        ocr_fn=lambda img, m: respostas[(m, img)],
+    )
+
+    assert [r["motor"] for r in rel["ranking"]] == ["rapidocr"]
+    assert rel["melhor_motor"] == "rapidocr"
+    assert rel["nao_avaliados"] == [{"motor": "claude", "motivo": "Claude (sem credencial)"}]
+    assert rel["motores"]["claude"]["avaliado"] is False
+    assert rel["motores"]["claude"]["acerto_exato"] is None

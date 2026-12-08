@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 from datetime import date
 
 import pandas as pd
@@ -112,8 +113,10 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
 
 
 def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
+    if os.environ.get("ZD_OCR", "").strip().lower() == "claude":
+        st.caption("Com `ZD_OCR=claude`, a foto da embalagem é enviada para a API da Anthropic para leitura do texto.")
     if st.button("Ler data de validade", key="cam_ler", type="primary"):
-        with st.spinner("Lendo o texto da embalagem…"):
+        with st.spinner("Lendo o texto da embalagem… (pode levar alguns segundos se precisar girar ou realçar a foto)"):
             texto, motor = ocr_texto(foto)
         st.session_state.cam_ocr = {"hash": h, "texto": texto, "motor": motor,
                                     "res": escolher_validade(texto) if texto else None}

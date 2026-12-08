@@ -36,6 +36,30 @@ def _detectar_mime(imagem: bytes) -> str:
     return "image/jpeg"
 
 
+_MAX_CLAUDE_B64_BYTES = 9_500_000
+
+
+def _preparar_imagem_claude(imagem: bytes, max_b64_bytes: int = _MAX_CLAUDE_B64_BYTES) -> bytes:
+    """Reduz a imagem se o base64 ultrapassar o limite da API (10 MB)."""
+    if len(base64.standard_b64encode(imagem)) <= max_b64_bytes:
+        return imagem
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(imagem)).convert("RGB")
+    lado_max = 2048
+    for _ in range(5):
+        copia = img.copy()
+        copia.thumbnail((lado_max, lado_max), Image.Resampling.LANCZOS)
+        for qualidade in (85, 70, 55):
+            buf = io.BytesIO()
+            copia.save(buf, format="JPEG", quality=qualidade)
+            dados = buf.getvalue()
+            if len(base64.standard_b64encode(dados)) <= max_b64_bytes:
+                return dados
+        lado_max = int(lado_max * 0.7)
+    return dados
+
+
 def _ocr_claude(imagem: bytes) -> tuple[str | None, str]:
     """Lê o texto e datas da embalagem usando Claude (visão)."""
     try:
@@ -50,10 +74,12 @@ def _ocr_claude(imagem: bytes) -> tuple[str | None, str]:
         if not (client.api_key or getattr(client, "auth_token", None) or getattr(client, "credentials", None)):
             return None, "Claude (sem credencial)"
         model = os.environ.get("ZD_LLM_MODEL", DEFAULT_MODEL)
-        b64 = base64.standard_b64encode(imagem).decode("ascii")
+        imagem_envio = _preparar_imagem_claude(imagem)
+        b64 = base64.standard_b64encode(imagem_envio).decode("ascii")
         resp = client.messages.create(
             model=model,
-            max_tokens=300,
+            max_tokens=16000,
+            output_config={"effort": "low"},
             system=(
                 "Você faz OCR de embalagens de alimentos. Transcreva exatamente os textos "
                 "relacionados a datas e identificação (VAL, VALIDADE, FAB, FABRICAÇÃO, LOTE, "
@@ -64,7 +90,7 @@ def _ocr_claude(imagem: bytes) -> tuple[str | None, str]:
                 "content": [
                     {
                         "type": "image",
-                        "source": {"type": "base64", "media_type": _detectar_mime(imagem), "data": b64},
+                        "source": {"type": "base64", "media_type": _detectar_mime(imagem_envio), "data": b64},
                     },
                     {"type": "text", "text": "Transcreva as datas e rótulos (validade, fabricação, lote) visíveis."},
                 ],
