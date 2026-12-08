@@ -123,11 +123,13 @@ def _correcao(foto: bytes, r: dict, status: str) -> None:
         return
     st.markdown("**Como o alimento estava de verdade?** (opcional)")
     st.caption("Ao responder, a foto fica guardada neste computador, em data/feedback/, para retreinar o modelo.")
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns(3)
     rotulo = None
     if c1.button("Estava fresco", key="cam_fb_fresco", use_container_width=True):
         rotulo = "fresco"
-    if c2.button("Estava estragando", key="cam_fb_estragado", use_container_width=True):
+    if c2.button("Passando: usar logo", key="cam_fb_semi", use_container_width=True):
+        rotulo = "semi"
+    if c3.button("Estava estragado", key="cam_fb_estragado", use_container_width=True):
         rotulo = "estragado"
     if rotulo:
         try:
