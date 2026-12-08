@@ -280,6 +280,8 @@ def build(sources=SOURCES) -> dict:
         docs.append(asdict(s) | {
             "license_url": LICENSE_URL,
             "pdf_sha256": sha256(pdf),
+            # data em que o PDF foi baixado (data de modificação do arquivo em data/raw/docs)
+            "downloaded_at": datetime.fromtimestamp(pdf.stat().st_mtime, tz=timezone.utc).isoformat(timespec="seconds"),
             "pdf_pages": len(pages) - min(0, s.page_offset) if pages else 0,
             "pages_with_text": sum(1 for p in pages if len(flatten(p.text)) >= MIN_PAGE_CHARS),
             "chunks": len(chunks),

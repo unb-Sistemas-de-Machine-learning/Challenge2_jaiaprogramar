@@ -22,7 +22,7 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 
 - [x] Diagrama da arquitetura atualizado (Ricardo) — `docs/images/arquitetura-zerodesperdicio.jpeg`
 - [x] Tela da câmera com dois modos e agente de Visão no orquestrador (Ricardo) — ADR 0004
-- [ ] Base de frescor baixada, licença confirmada, versionada no DVC (Eduardo)
+- [x] Base de frescor baixada, licença confirmada, versionada no DVC (Eduardo)
 - [ ] Linha de base zero-shot e primeiro classificador treinado (Vitor) — ADR 0005
 - [x] PDFs divididos em trechos com página, busca híbrida e 30 perguntas de avaliação (Gabriel) — ADRs 0006 e 0009
 - [x] Registro, marca `producao`, portão, volta atrás e pipeline DVC (Pedro) — ADR 0007
@@ -33,7 +33,8 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [~] Data lida pela câmera preenche o item: tela de confirmação e regras de leitura prontas; falta ligar o motor de OCR escolhido pelo Vitor (Ricardo + Vitor)
 - [x] Busca de conservação (base 2) a partir do alerta: atalho na aba Perguntas (Ricardo + Gabriel) — ADR 0010
 - [ ] Protótipo no Figma das telas principais (Ricardo)
-- [ ] Ingestão dos PDFs com manifesto; mutirão de fotos rotuladas (Eduardo + todos)
+- [x] Ingestão dos PDFs com manifesto: fonte, licença, data de download e hash (Eduardo + Gabriel) — `docs/datasets/docs-sources.md`
+- [~] Mutirão de fotos: **não realizado**; o treino usa a base do DVC (AgriFreshNET, `datasets/freshness/organized.dvc`). Sem fotos de embalagens do grupo, a comparação de OCR e o teste fora do domínio ficam como limitação no relatório (Eduardo + todos)
 - [ ] Classificador melhorado e testado nas fotos do grupo; comparação de motores de OCR (Vitor)
 - [x] Roteador entre as duas bases, resposta com citação de página, avaliação (roteador, citações, fidelidade) e registro `zd-rag-documentos` no MLflow (Gabriel) — ADR 0010
 - [x] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas, tokens); monitoramento e gatilho de retreino; Docker (Pedro)
