@@ -52,7 +52,7 @@ No retreino, a base tem cópias aumentadas (8.929 de 14.120 imagens), então div
 | CLIP sem treino (linha de base) | 0,684 | 0,892 | — |
 | **v2 em produção** | **0,888** | **0,953** | **13%** |
 
-Fora do domínio do treino (79 amostras externas, de origem não registrada), a v2 teve F1 0,808 e recall 0,947, mas ainda mostrou "impróprio" para 27% das frescas.
+Fora do domínio do treino (79 amostras externas, de origem não registrada e ainda em auditoria), a v2 teve F1 0,808 e recall 0,947, mas ainda mostrou "impróprio" para 27% das frescas.
 
 **Reprodutibilidade.** `dvc repro` refez o treino com métricas e conjunto de teste idênticos. Num clone novo, `dvc pull`, índices e `make restaurar` levaram cerca de 5 minutos até o app rodar com as três versões.
 

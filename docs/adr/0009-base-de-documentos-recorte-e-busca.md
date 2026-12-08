@@ -6,7 +6,7 @@
 O ADR 0006 criou a Base 2 (Guia Alimentar e cartilhas) com citação de página. Faltava decidir quais documentos usar, como recortar e como buscar.
 
 ## Decisão
-- **Fontes:** três obras do Ministério da Saúde, todas sob CC BY-NC-SA 4.0 (uso acadêmico, sem fins comerciais, citando a fonte): *Guia alimentar para a população brasileira* (2ª ed., 2014), *Na cozinha com as frutas, legumes e verduras* (2016) e *Alimentos regionais brasileiros* (2ª ed., 2015). URL, licença e hash de cada PDF ficam em `data/processed/docs_manifest.json`.
+- **Fontes:** três obras publicadas pelo Ministério da Saúde sob CC BY-NC-SA 4.0 (uso acadêmico, sem fins comerciais, citando a fonte); a cartilha *Na cozinha com as frutas, legumes e verduras* credita também a Universidade Federal de Minas Gerais: *Guia alimentar para a população brasileira* (2ª ed., 2014), *Na cozinha com as frutas, legumes e verduras* (2016) e *Alimentos regionais brasileiros* (2ª ed., 2015). URL, licença e hash de cada PDF ficam em `data/processed/docs_manifest.json`.
 - **Página citada = página impressa**, não a do PDF (deslocamento conferido no sumário de cada obra).
 - **Trechos nunca atravessam páginas** (até 900 caracteres, cortados em fim de frase). Nas cartilhas, cada alimento vira uma seção com o nome como título.
 - **Páginas de receita ficam fora do índice** (são marcadas `receita` nos trechos). Receitas são a Base 1; com elas dentro, perguntas de conservação traziam receitas no topo.

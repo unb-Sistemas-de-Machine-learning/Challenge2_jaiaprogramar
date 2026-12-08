@@ -261,6 +261,20 @@ def fetch(sources=SOURCES) -> None:
             tmp.unlink()
             raise RuntimeError(f"{s.url} não devolveu um PDF")
         tmp.rename(dest)
+        # Persist the actual download time separately: file mtimes are not portable through DVC/copies.
+        downloaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        metadata = dest.with_suffix(dest.suffix + ".json")
+        metadata.write_text(json.dumps({"downloaded_at": downloaded_at}, indent=2), encoding="utf-8")
+
+
+def _downloaded_at(pdf: Path) -> str:
+    """Retorna somente a data registrada pelo fetch; nunca infere pelo mtime local."""
+    metadata_path = pdf.with_suffix(pdf.suffix + ".json")
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        return metadata.get("downloaded_at") or "desconhecida"
+    except (OSError, json.JSONDecodeError):
+        return "desconhecida"
 
 
 def build(sources=SOURCES) -> dict:
@@ -280,6 +294,8 @@ def build(sources=SOURCES) -> dict:
         docs.append(asdict(s) | {
             "license_url": LICENSE_URL,
             "pdf_sha256": sha256(pdf),
+            # Só é conhecida quando registrada no momento do fetch; mtimes não são portáveis.
+            "downloaded_at": _downloaded_at(pdf),
             "pdf_pages": len(pages) - min(0, s.page_offset) if pages else 0,
             "pages_with_text": sum(1 for p in pages if len(flatten(p.text)) >= MIN_PAGE_CHARS),
             "chunks": len(chunks),

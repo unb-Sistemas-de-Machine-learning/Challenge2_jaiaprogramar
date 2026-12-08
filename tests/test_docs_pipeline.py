@@ -1,6 +1,6 @@
 from zerodesperdicio.docs_pipeline import (
     CHUNK_CHARS, SOURCES, SOURCES_BY_ID, Chunk, Page, boilerplate_lines, chunk_page, citation, clean_page,
-    sections, split_text,
+    sections, split_text, _downloaded_at,
 )
 
 FOOD_PAGE = """Abacate
@@ -105,3 +105,16 @@ def test_sources_are_consistent():
     for s in SOURCES:
         assert s.url.startswith("https://") and s.file.endswith(".pdf")
         assert s.license == "CC BY-NC-SA 4.0"
+
+
+
+def test_downloaded_at_uses_fetch_sidecar_and_defaults_to_unknown(tmp_path):
+    import json
+
+    pdf = tmp_path / "test.pdf"
+    pdf.write_bytes(b"pdf")
+    assert _downloaded_at(pdf) == "desconhecida"
+    (tmp_path / "test.pdf.json").write_text(
+        json.dumps({"downloaded_at": "2026-12-08T16:00:00+00:00"}), encoding="utf-8"
+    )
+    assert _downloaded_at(pdf) == "2026-12-08T16:00:00+00:00"
