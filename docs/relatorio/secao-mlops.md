@@ -74,7 +74,7 @@ Não adotamos feature store, Kubernetes nem servidor de inferência: não se jus
 
 ## 5. Limitações
 
-- **"Semi fresco" aparece como "impróprio" em 84% dos casos**, porque a base o rotula como estragado e a tela deriva três estados de um classificador de duas classes. Um experimento com três classes acertou 87% (fresco), 79% (semi) e 94% (podre); não foi adotado.
+- **"Semi fresco" aparece como "impróprio" em 84% dos casos** na versão em produção (v2). A candidata de três classes reduz para 8%, ao custo de mais podres mostrados como "consumir urgente" (0,3% para 5,1%); o portão aprovaria, e a promoção aguarda decisão da equipe.
 - **Erro varia por produto:** frescas mostradas como "impróprio" vão de 0% (pepino e melão-de-são-caetano) a 29% (berinjela); tomate 17%, banana 9%.
 - **Domínio:** a base tem 8 produtos fotografados em condições controladas.
 - **O prompt e o modelo do LLM** não voltam pela marca `producao`: voltar neles é voltar o código.

@@ -1,0 +1,26 @@
+# 4. Visão computacional
+
+*Rascunho para revisão de Vitor.*
+
+**Pergunta estreita de propósito:** esta fruta ou hortaliça parece fresca ou está se perdendo? (ADR 0005)
+
+**Modelo.** Vetor de cada foto pelo CLIP ViT-B/32 (ONNX, CPU) e regressão logística por cima. Linha de base: o
+mesmo CLIP sem treino.
+
+**Evolução, no mesmo teste de 1.051 fotos originais** (o teste pequeno do início enganava: 0,95 em 20 fotos):
+
+| Modelo | F1 macro (fresco × não fresco) | Recall de não fresco | "Semi fresco" mostrado como "impróprio" |
+|---|---|---|---|
+| CLIP sem treino | 0,684 | 0,892 | — |
+| Treino inicial (79 fotos) | 0,493 | 0,934 | 58% |
+| v2: base AgriFreshNET, 2 classes (**em produção**) | 0,888 | 0,953 | 84% |
+| v3: 3 classes (**candidata**) | 0,903 | 0,956 | 8% |
+
+**A decidir: promover a v3?** A favor: cada estado da tela vira uma classe; frescas mostradas como "impróprio" caem
+de 13,5% para 2,6%. Contra: podres mostrados como "consumir urgente" sobem de 0,3% para 5,1%, e nas 79 fotos do
+grupo o F1 cai de 0,808 para 0,752.
+
+**Limites.** Oito produtos fotografados em condições controladas; o app nunca diz que um alimento é seguro.
+
+**Data de validade (OCR).** Comparação de motores no PR #12, em revisão: preencher aqui com o resultado final,
+lembrando que 12 fotos são poucas e que o pipeline foi ajustado nessas mesmas fotos.

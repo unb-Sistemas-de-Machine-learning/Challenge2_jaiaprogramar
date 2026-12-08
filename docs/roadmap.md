@@ -22,8 +22,8 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 
 - [x] Diagrama da arquitetura atualizado (Ricardo) — `docs/images/arquitetura-zerodesperdicio.jpeg`
 - [x] Tela da câmera com dois modos e agente de Visão no orquestrador (Ricardo) — ADR 0004
-- [ ] Base de frescor baixada, licença confirmada, versionada no DVC (Eduardo)
-- [ ] Linha de base zero-shot e primeiro classificador treinado (Vitor) — ADR 0005
+- [x] Base de frescor baixada, licença registrada, versionada no DVC (Eduardo); falta a revisão de licença pelo Pedro
+- [x] Linha de base zero-shot e primeiro classificador treinado (Vitor) — ADR 0005
 - [x] PDFs divididos em trechos com página, busca híbrida e 30 perguntas de avaliação (Gabriel) — ADRs 0006 e 0009
 - [x] Registro, marca `producao`, portão, volta atrás e pipeline DVC (Pedro) — ADR 0007
 
@@ -33,16 +33,16 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [~] Data lida pela câmera preenche o item: tela de confirmação e regras de leitura prontas; falta ligar o motor de OCR escolhido pelo Vitor (Ricardo + Vitor)
 - [x] Busca de conservação (base 2) a partir do alerta: atalho na aba Perguntas (Ricardo + Gabriel) — ADR 0010
 - [ ] Protótipo no Figma das telas principais (Ricardo)
-- [ ] Ingestão dos PDFs com manifesto; mutirão de fotos rotuladas (Eduardo + todos)
-- [ ] Classificador melhorado e testado nas fotos do grupo; comparação de motores de OCR (Vitor)
+- [~] Ingestão dos PDFs com manifesto feita (Gabriel, ADR 0009); mutirão de fotos rotuladas pendente (Eduardo + todos)
+- [~] Classificador melhorado com a base AgriFreshNET e testado nas fotos do grupo; versão de 3 classes é candidata, falta decidir; comparação de OCR no PR #12 (Vitor)
 - [x] Roteador entre as duas bases, resposta com citação de página, avaliação (roteador, citações, fidelidade) e registro `zd-rag-documentos` no MLflow (Gabriel) — ADR 0010
 - [x] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas, tokens); monitoramento e gatilho de retreino; Docker (Pedro)
 
 ## Semana 6 — 30/11 a 06/12: testes e relatório
 
-- [ ] Teste com usuários (2 pessoas por integrante)
+- [ ] Teste com usuários (2 pessoas por integrante) — roteiro e planilha em `docs/teste-usuarios.md`
 - [~] Avaliação final e versões congeladas em `docs/versoes-producao.md`, roteiro em `docs/apresentacao-mlops.md`; falta avaliar o `zd-explicacao` com chave de API (Pedro)
-- [ ] Relatório (cada pessoa escreve a seção da sua parte) e ensaio da apresentação
+- [~] Relatório: rascunhos em `docs/relatorio/` para cada autor revisar; roteiro da apresentação em `docs/apresentacao.md`; falta ensaiar
 
 ## Combinados
 

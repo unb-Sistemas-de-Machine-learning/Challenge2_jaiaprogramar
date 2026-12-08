@@ -15,3 +15,12 @@ Reconhecer qualquer alimento numa foto é um problema amplo e caro. A pergunta �
 - Treino em segundos na CPU: dá para registrar muitas versões e comparar (ADR 0007).
 - Fotos de banco de imagens diferem de fotos de cozinha; por isso as fotos do grupo entram no conjunto de teste fixo.
 - Métricas: F1 por classe e matriz de confusão. Errar "estragado" como "fresco" pesa mais e é acompanhado à parte.
+
+## Atualização de 08/12 — candidata de 3 classes (proposta, aguardando decisão)
+O treino de 2 classes juntava "semi fresco" e "podre", e a tela derivava três estados de uma probabilidade: 84% dos
+semi frescos apareciam como impróprios. Candidata: 3 classes (fresco, passando, estragado), uma por estado; só é
+"fresco" se a chance de não estar fresco for menor que 50%. Peso e regularização escolhidos numa validação do treino,
+exigindo recall de não fresco no máximo 1 ponto abaixo do modelo de 2 classes. O portão continua medindo fresco × não
+fresco. Números e perdas em `docs/relatorio/4-visao.md`. O código anterior não carrega esse formato (usa o modelo do
+repositório), para não ler estragado como fresco.
+

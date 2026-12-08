@@ -18,6 +18,7 @@ make index    # gera o índice vetorial (baixa o modelo de embeddings, ~220 MB, 
 make eval     # mede a recuperação -> reports/retrieval_eval.json e registra uma candidata no MLflow
 make app      # abre a interface em http://localhost:8501
 make test     # roda os testes
+make testar-navegador   # opcional: abre o app num navegador sem interface, com webcam simulada
 ```
 
 **Com Docker.** Gere os dados uma vez fora do container (`make setup fetch build index`, e `make eval` para ter uma versão no registro). Depois:
