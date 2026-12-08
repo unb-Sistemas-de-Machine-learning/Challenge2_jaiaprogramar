@@ -464,6 +464,11 @@ with tab_mon:
         st.caption("Log local em data/telemetry/llm_calls.jsonl. Não guarda nada da despensa (nomes, "
                    "quantidades ou datas), só origem, modelo, versão do prompt, motivo e tempo.")
 
+    custo = telemetry.custo_estimado(all_events)
+    if custo["usd"] is not None:
+        st.caption(f"Custo estimado do LLM (explicações e perguntas): US$ {custo['usd']:.4f} em "
+                   f"{custo['chamadas']} chamadas, pelo preço de tabela.")
+
     st.subheader("Respostas às perguntas (documentos)")
     if not questions:
         st.info("Nenhuma pergunta registrada ainda. Use a aba **Perguntas**.")

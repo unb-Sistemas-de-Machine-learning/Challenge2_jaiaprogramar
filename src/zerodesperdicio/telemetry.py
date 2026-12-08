@@ -20,6 +20,27 @@ _BLOCKED = ("sem_citacao", "citacao_inexistente", "afirmou_seguro")
 _NO_CALL = ("sem_llm", "sem_sugestoes", "sem_trechos")
 
 
+# US$ por milhão de tokens (entrada, saída), preço de tabela da documentação da Anthropic em 07/12/2026.
+# Estimativa: não considera cache nem troca de modelo pelo servidor.
+PRECOS = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0)}
+
+
+def custo_estimado(events: list[dict]) -> dict:
+    """Custo das chamadas com tokens registrados. `usd` é None quando não há nenhuma com preço conhecido."""
+    total, chamadas, sem_preco = 0.0, 0, 0
+    for e in events:
+        entrada, saida = e.get("tokens_entrada"), e.get("tokens_saida")
+        if not isinstance(entrada, int) or not isinstance(saida, int):
+            continue
+        preco = PRECOS.get(e.get("modelo"))
+        if preco is None:
+            sem_preco += 1
+            continue
+        total += (entrada * preco[0] + saida * preco[1]) / 1_000_000
+        chamadas += 1
+    return {"usd": total if chamadas else None, "chamadas": chamadas, "sem_preco": sem_preco}
+
+
 def log_event(event: dict) -> None:
     entry = {"quando": datetime.now(timezone.utc).isoformat(timespec="seconds"), **event}
     try:

@@ -141,6 +141,12 @@ class RecipeAgent:
         return suggestions, removed
 
 
+def _zerar_uso(llm) -> None:
+    """Se esta resposta não chamar o LLM, não pode herdar os tokens da anterior."""
+    if llm is not None and hasattr(llm, "last_usage"):
+        llm.last_usage = None
+
+
 class ExplanationAgent:
     name = "Explicação"
 
@@ -148,6 +154,7 @@ class ExplanationAgent:
         self.llm = llm
 
     def run(self, suggestions, entries, trace) -> Explanation:
+        _zerar_uso(self.llm)
         with _Timer() as t:
             exp = explain(suggestions, entries, self.llm)
         if suggestions:  # LLMOps: um evento por explicação, sem dados da despensa
@@ -210,6 +217,7 @@ class AnswerAgent:
         self.llm = llm
 
     def run(self, question: str, hits: list, suggestions: list[Suggestion], trace: list[TraceStep]) -> Answer:
+        _zerar_uso(self.llm)
         with _Timer() as t:
             ans = docs_answer.answer(question, hits, suggestions, self.llm)
         telemetry.log_event({  # LLMOps: uma linha por pergunta, sem o texto da pergunta
@@ -217,6 +225,7 @@ class AnswerAgent:
             "prompt_versao": docs_answer.PROMPT_VERSION, "prompt_hash": docs_answer.prompt_hash(),
             "motivo": ans.reason, "erro": ans.error, "ms": round(t.ms, 1), "n_trechos": len(hits),
             "n_sugestoes": len(suggestions),
+            **(getattr(self.llm, "last_usage", None) or {}),
         })
         detail = f"redigida por {'LLM (' + self.llm.name + ')' if ans.source == 'llm' else 'regras'}"
         if ans.error:
