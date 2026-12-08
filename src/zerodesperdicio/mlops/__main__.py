@@ -82,6 +82,8 @@ def _build_parser() -> argparse.ArgumentParser:
     t.add_argument("--por", default=None)
 
     sub.add_parser("avaliar-explicacao", help="avalia o LLM nas despensas fixas e registra a candidata")
+    rs = sub.add_parser("restaurar", help="recria as versões em produção a partir dos relatórios e do dvc pull")
+    rs.add_argument("--por", default=None)
     sub.add_parser("conferir-relatorios", help="portão de métricas sobre os relatórios versionados (CI)")
     return parser
 
@@ -170,7 +172,16 @@ def _conferir_relatorios(_args: argparse.Namespace) -> int:
     return 0 if all(r.aprovado for r in resultados.values()) else 1
 
 
-_COMMANDS = {"promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri,
+def _restaurar(args: argparse.Namespace) -> int:
+    from zerodesperdicio.mlops import restaurar
+
+    resultado = restaurar.restaurar(by=_author(args))
+    for modelo, texto in resultado.items():
+        print(f"{modelo}: {texto}")
+    return 0 if all(t.startswith(("produção", "já tem")) for t in resultado.values()) else 1
+
+
+_COMMANDS = {"restaurar": _restaurar, "promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri,
              "registrar-frescor": _registrar_frescor, "retreinar": _retreinar,
              "avaliar-explicacao": _avaliar_explicacao, "conferir-relatorios": _conferir_relatorios}
 

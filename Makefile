@@ -5,7 +5,7 @@ MLFLOW ?= .venv/bin/mlflow
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
 export MODEL VERSION MOTIVO CONJUNTO_NOVO
 
-.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro docs docs-fetch docs-build docs-index docs-eval
+.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro restaurar docs docs-fetch docs-build docs-index docs-eval
 
 setup:
 	uv sync --extra dev
@@ -67,6 +67,10 @@ eval-explicacao:
 
 portao:
 	$(PY) -I -m zerodesperdicio.mlops conferir-relatorios
+
+# Máquina nova: depois de `dvc pull` e dos índices, recria as versões em produção sem retreinar.
+restaurar:
+	$(PY) -I -m zerodesperdicio.mlops restaurar
 
 repro:
 	PATH="$(CURDIR)/.venv/bin:$$PATH" .venv/bin/dvc repro
