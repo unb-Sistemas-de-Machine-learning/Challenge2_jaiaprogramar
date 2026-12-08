@@ -74,7 +74,7 @@ Não adotamos feature store, Kubernetes nem servidor de inferência: não se jus
 
 ## 5. Limitações
 
-- **"Semi fresco" aparece como "impróprio" em 84% dos casos** na versão em produção (v2). A candidata de três classes reduz para 8%, ao custo de mais podres mostrados como "consumir urgente" (0,3% para 5,1%); o portão aprovaria, e a promoção aguarda decisão da equipe.
+- **"Semi fresco" aparece como "impróprio" em 84% dos casos** na versão em produção (v2). Um modelo de três classes reduz para 8%, mas mostra mais alimentos podres como "consumir urgente" (0,3% para 5,1%). O portão aprovaria, porque não mede esse erro; a equipe não adotou, e ele fica como opção (`make retrain CLASSES=3`).
 - **Erro varia por produto:** frescas mostradas como "impróprio" vão de 0% (pepino e melão-de-são-caetano) a 29% (berinjela); tomate 17%, banana 9%.
 - **Domínio:** a base tem 8 produtos fotografados em condições controladas.
 - **Fotos do grupo:** não foram feitas. As 79 amostras usadas como teste externo não têm origem nem licença registradas, e os nomes de parte delas indicam bancos de imagens.

@@ -11,8 +11,8 @@ stages:
       nfiles: 14121
     - path: src/zerodesperdicio/mlops/retreino.py
       hash: md5
-      md5: 9cf631a2bc4f9359e8c3fb73d14eb8f8
-      size: 16330
+      md5: c8e396b8c7c78119963698d4a4c9e836
+      size: 16634
     - path: src/zerodesperdicio/vision/train_classifier.py
       hash: md5
       md5: 950812a3ee735962cfb4458946cf9d5e
@@ -20,12 +20,12 @@ stages:
     outs:
     - path: models/frescor/classificador.joblib
       hash: md5
-      md5: f4409b2e3c02309e41aed38ccb3d6dd8
-      size: 7075
+      md5: d51d9ad858d4fddeb0e69301bb4668e8
+      size: 2923
     - path: reports/frescor_eval.json
       hash: md5
-      md5: 978ba5fbca00b73851a832a79a508b28
-      size: 64995
+      md5: 19f7e518c9d2d767cf646baad7e04cad
+      size: 62354
   baixar_receitas:
     cmd: python -m zerodesperdicio.pipeline fetch
     deps:

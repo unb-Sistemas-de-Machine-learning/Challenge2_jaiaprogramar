@@ -185,5 +185,5 @@ docs/superpowers/plans plano de implementação deste MVP
 ## Próximos passos
 
 - Motor de OCR para a data de validade; roteador e base de documentos (Guia Alimentar e cartilhas).
-- Classificador de frescor com três classes (fresco, semi, estragado) e avaliação do `zd-explicacao`.
+- Rever o classificador de três classes (`make retrain CLASSES=3`) com fotos reais e avaliar o `zd-explicacao`.
 - Métrica de utilidade com usuários reais e meta numérica para cada métrica.

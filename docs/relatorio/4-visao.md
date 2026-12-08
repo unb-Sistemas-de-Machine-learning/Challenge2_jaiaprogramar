@@ -14,11 +14,12 @@ mesmo CLIP sem treino.
 | CLIP sem treino | 0,684 | 0,892 | — |
 | Treino inicial (79 fotos) | 0,493 | 0,934 | 58% |
 | v2: base AgriFreshNET, 2 classes (**em produção**) | 0,888 | 0,953 | 84% |
-| v3: 3 classes (**candidata**) | 0,903 | 0,956 | 8% |
+| 3 classes (experimento, não adotado) | 0,903 | 0,956 | 8% |
 
-**A decidir: promover a v3?** A favor: cada estado da tela vira uma classe; frescas mostradas como "impróprio" caem
-de 13,5% para 2,6%. Contra: podres mostrados como "consumir urgente" sobem de 0,3% para 5,1%, e nas 79 amostras externas o F1
-cai de 0,808 para 0,752.
+**Por que não adotamos 3 classes.** A favor: cada estado da tela vira uma classe, e frescas mostradas como
+"impróprio" caem de 13,5% para 2,6%. Contra, e decisivo: alimentos podres mostrados como "consumir urgente" sobem
+de 0,3% para 5,1%, e nas 79 amostras externas o F1 cai de 0,808 para 0,752. Fica como opção
+(`make retrain CLASSES=3`) para ser revista com mais fotos de verdade.
 
 **Limites.** Oito produtos fotografados em condições controladas; o app nunca diz que um alimento é seguro.
 

@@ -34,7 +34,7 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [x] Busca de conservação (base 2) a partir do alerta: atalho na aba Perguntas (Ricardo + Gabriel) — ADR 0010
 - [ ] Protótipo no Figma das telas principais (Ricardo)
 - [~] Ingestão dos PDFs com manifesto feita (Gabriel, ADR 0009); mutirão de fotos rotuladas pendente (Eduardo + todos)
-- [~] Classificador melhorado com a base AgriFreshNET e testado em 79 amostras externas (origem não registrada; fotos do grupo não foram feitas); versão de 3 classes é candidata, falta decidir; comparação de OCR no PR #12 (Vitor)
+- [~] Classificador melhorado com a base AgriFreshNET e testado em 79 amostras externas (origem não registrada; fotos do grupo não foram feitas); 3 classes disponível como opção (`make retrain CLASSES=3`), não adotada; comparação de OCR no PR #12 (Vitor)
 - [x] Roteador entre as duas bases, resposta com citação de página, avaliação (roteador, citações, fidelidade) e registro `zd-rag-documentos` no MLflow (Gabriel) — ADR 0010
 - [x] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas, tokens); monitoramento e gatilho de retreino; Docker (Pedro)
 
