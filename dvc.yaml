@@ -1,0 +1,39 @@
+# Pipeline reproduzível (ADR 0007): `dvc repro` refaz só o que mudou. A base de frescor vem do
+# DVC (datasets/freshness/organized.dvc, `dvc pull`); as receitas são baixadas do Wikilivros.
+stages:
+  baixar_receitas:
+    cmd: python -m zerodesperdicio.pipeline fetch
+    deps: [src/zerodesperdicio/wikibooks.py, src/zerodesperdicio/pipeline.py]
+    outs:
+      - data/raw/wikibooks/pages.jsonl
+  preparar_receitas:
+    cmd: python -m zerodesperdicio.pipeline build
+    deps:
+      - data/raw/wikibooks/pages.jsonl
+      - src/zerodesperdicio/recipes.py
+      - src/zerodesperdicio/ingredients.py
+      - src/zerodesperdicio/ingredient_rules.py
+    outs:
+      - data/processed/recipes.jsonl
+      - data/processed/manifest.json
+  indexar:
+    cmd: python -m zerodesperdicio.index build
+    deps: [data/processed/recipes.jsonl, src/zerodesperdicio/index.py]
+    outs:
+      - data/index/index_manifest.json:
+          cache: false
+  avaliar_receitas:
+    cmd: python -m zerodesperdicio.evaluation retrieval
+    deps: [data/processed/recipes.jsonl, data/index/index_manifest.json, src/zerodesperdicio/ranking.py,
+           src/zerodesperdicio/evaluation.py]
+    metrics:
+      - reports/retrieval_eval.json:
+          cache: false
+  treinar_frescor:
+    cmd: python -c "from zerodesperdicio.mlops import retreino as r; r.treinar(**r.caminhos_padrao())"
+    deps: [datasets/freshness/organized, src/zerodesperdicio/mlops/retreino.py]
+    outs:
+      - models/frescor/classificador.joblib
+    metrics:
+      - reports/frescor_eval.json:
+          cache: false

@@ -19,7 +19,7 @@ def test_dockerfile_installs_with_uv_lock_and_runs_streamlit():
 
 def test_dockerignore_keeps_data_and_secrets_out():
     ignored = (ROOT / ".dockerignore").read_text(encoding="utf-8").split()
-    for p in (".env", ".venv", "data", "mlruns", ".git", ".superpowers"):
+    for p in (".env", ".venv", "data", "mlruns", ".git", ".superpowers", ".dvc", "datasets"):
         assert p in ignored, p
 
 
