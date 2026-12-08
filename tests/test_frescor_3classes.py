@@ -103,7 +103,7 @@ class _CorMedia:
 
 def test_retreino_com_os_tres_estagios_gera_modelo_de_3_classes(tmp_path):
     rel = retreino.treinar(_base(tmp_path / "b"), tmp_path / "m.joblib", tmp_path / "r.json",
-                           extrator=_CorMedia(), linha_de_base=None)
+                           extrator=_CorMedia(), linha_de_base=None, tres_classes=True)
     import joblib
     assert list(joblib.load(tmp_path / "m.joblib").classes_) == [0, 1, 2]
     assert rel["classes"] == ["fresco", "passando", "estragado"]
@@ -116,7 +116,8 @@ def test_retreino_com_os_tres_estagios_gera_modelo_de_3_classes(tmp_path):
 def test_versao_de_3_classes_nao_e_carregada_pelo_codigo_antigo(registry_env, tmp_path):
     """Código antigo lê `arquivo_modelo`; um modelo de 3 classes não pode aparecer ali (leria podre como fresco)."""
     base = _base(tmp_path / "b")
-    retreino.treinar(base, tmp_path / "m.joblib", tmp_path / "r.json", extrator=_CorMedia(), linha_de_base=None)
+    retreino.treinar(base, tmp_path / "m.joblib", tmp_path / "r.json", extrator=_CorMedia(), linha_de_base=None,
+                     tres_classes=True)
     v = frescor.register_candidate(tmp_path / "r.json", tmp_path / "m.joblib", model=registry_env)
     assert "arquivo_modelo" not in v.params
     assert v.params["arquivo_modelo_3classes"] == "m.joblib" and v.params["formato_modelo"] == "3classes"
@@ -137,3 +138,55 @@ def test_correcao_passando_vira_a_classe_do_meio(monkeypatch, tmp_path):
     assert [r for _, r in retreino.ler_correcoes(tmp_path)] == [1]
     feedback.registrar_correcao(b.getvalue(), "improprio_para_consumo", "semi")
     assert json.loads((tmp_path / "correcoes.jsonl").read_text().splitlines()[-1])["acertou"] is False
+
+
+def test_o_padrao_continua_com_duas_classes(tmp_path):
+    """3 classes é opção: sem pedir, a base com três estágios gera o modelo de 2 classes."""
+    import joblib
+
+    rel = retreino.treinar(_base(tmp_path / "b"), tmp_path / "m.joblib", tmp_path / "r.json",
+                           extrator=_CorMedia(), linha_de_base=None)
+    assert list(joblib.load(tmp_path / "m.joblib").classes_) == [0, 1]
+    assert rel["classes"] == ["fresco", "estragado"]
+    assert "matriz_3_estados" not in rel["modelos"]["v2_classificador_treinado"]
+
+
+def test_pedir_3_classes_sem_os_tres_estagios_e_erro(tmp_path):
+    base = _base(tmp_path / "b")
+    linhas = [x for x in (base / "manifest.csv").read_text().splitlines() if "Semi Fresh" not in x]
+    (base / "manifest.csv").write_text("\n".join(linhas) + "\n")
+    with pytest.raises(ValueError, match="três estágios"):
+        retreino.treinar(base, tmp_path / "m.joblib", tmp_path / "r.json", extrator=_CorMedia(),
+                         linha_de_base=None, tres_classes=True)
+
+
+@pytest.mark.parametrize("args,esperado", [([], False), (["--tres-classes"], True)])
+def test_terminal_so_treina_3_classes_quando_pedido(monkeypatch, args, esperado):
+    from zerodesperdicio.mlops.__main__ import main
+
+    visto = {}
+
+    def treinar(**kwargs):
+        visto.update(kwargs)
+        raise ValueError("para aqui")
+
+    monkeypatch.setattr(retreino, "treinar", treinar)
+    assert main(["retreinar", *args]) == 2
+    assert visto["tres_classes"] is esperado
+
+
+@pytest.mark.parametrize("extra,tem", [([], False), (["CLASSES=3"], True)])
+def test_make_retrain_repassa_a_escolha(extra, tem):
+    import subprocess
+
+    from zerodesperdicio import config
+
+    saida = subprocess.run(["make", "-n", "retrain", *extra], cwd=config._REPO_ROOT, capture_output=True,
+                           text=True, timeout=60, check=True).stdout
+    # o shell decide pela variável; o make -n mostra a expressão, e a variável vai pelo ambiente
+    assert "--tres-classes" in saida
+    echo = saida.replace(".venv/bin/python -I -m zerodesperdicio.mlops", "echo")
+    env = {"CLASSES": "3"} if tem else {}
+    rodado = subprocess.run(["sh", "-c", echo], env={"PATH": "/usr/bin:/bin", **env}, capture_output=True,
+                            text=True, timeout=60, check=True).stdout
+    assert ("--tres-classes" in rodado) is tem

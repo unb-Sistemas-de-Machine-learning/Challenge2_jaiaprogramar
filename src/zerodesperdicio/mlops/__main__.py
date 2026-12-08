@@ -79,6 +79,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
     t = sub.add_parser("retreinar", help="treina o frescor com a base do DVC, registra e tenta promover")
     t.add_argument("--so-registrar", action="store_true", help="registra a candidata sem tentar promover")
+    t.add_argument("--tres-classes", action="store_true",
+                   help="treina fresco / passando / estragado (o padrão são 2 classes)")
     t.add_argument("--por", default=None)
 
     sub.add_parser("avaliar-explicacao", help="avalia o LLM nas despensas fixas e registra a candidata")
@@ -138,7 +140,7 @@ def _retreinar(args: argparse.Namespace) -> int:
     from zerodesperdicio.mlops import retreino  # sklearn só quando for treinar
 
     caminhos = retreino.caminhos_padrao()
-    retreino.treinar(**caminhos)
+    retreino.treinar(**caminhos, tres_classes=args.tres_classes)
     v = frescor.register_candidate(caminhos["saida_relatorio"], caminhos["saida_modelo"])
     print(f"{v.model}: candidata v{v.version} registrada (f1_macro={v.metrics['f1_macro']:.3f}, "
           f"recall_estragado={v.metrics['recall_estragado']:.3f})")

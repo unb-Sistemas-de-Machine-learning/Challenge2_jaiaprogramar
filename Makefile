@@ -3,7 +3,7 @@ MLFLOW ?= .venv/bin/mlflow
 
 # MODEL, VERSION, MOTIVO e CONJUNTO_NOVO vão pelo ambiente: o shell não interpreta aspas nem crase do valor.
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
-export MODEL VERSION MOTIVO CONJUNTO_NOVO TELAS
+export MODEL VERSION MOTIVO CONJUNTO_NOVO TELAS CLASSES
 
 .PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro restaurar testar-navegador docs docs-fetch docs-build docs-index docs-eval
 
@@ -58,8 +58,9 @@ registrar-frescor:
 	$(PY) -I -m zerodesperdicio.mlops registrar-frescor
 
 # Treina com a base do DVC (+ correções do app), registra a candidata e passa pelo portão.
+# CLASSES=3 treina fresco / passando / estragado (ADR 0005). O padrão são 2 classes.
 retrain:
-	$(PY) -I -m zerodesperdicio.mlops retreinar
+	$(PY) -I -m zerodesperdicio.mlops retreinar $$([ "$$CLASSES" = 3 ] && echo --tres-classes)
 
 # Precisa de ANTHROPIC_API_KEY no .env: faz 30 chamadas ao LLM.
 eval-explicacao:

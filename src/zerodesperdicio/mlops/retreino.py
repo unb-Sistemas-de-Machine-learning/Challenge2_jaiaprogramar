@@ -9,9 +9,9 @@ amostras pequenas:
 - as correções feitas no app entram **só no treino**.
 
 O relatório tem o mesmo formato de `reports/vision_eval.json`, para o registro reaproveitar.
-O classificador é uma regressão logística sobre CLIP. Quando a base tem os três estágios, são 3
-classes (fresco, passando, estragado), um para cada estado da tela; senão, 2. Regularização e pesos
-são escolhidos a cada treino numa validação separada do treino.
+O classificador é uma regressão logística sobre CLIP, com 2 classes (fresco e estragado) por padrão.
+Com `tres_classes` (`make retrain CLASSES=3`) são 3: fresco, passando e estragado, uma para cada
+estado da tela. Regularização e pesos são escolhidos a cada treino numa validação separada do treino.
 """
 from __future__ import annotations
 
@@ -180,7 +180,7 @@ def _tem_tres_classes(amostras: list[Amostra]) -> bool:
     return estagios == set(_CLASSE_DO_ESTAGIO)
 
 
-def _selecionar(treino: list[Amostra], x: np.ndarray) -> dict:
+def _selecionar(treino: list[Amostra], x: np.ndarray, tres: bool) -> dict:
     """Escolhe C (e, com 3 classes, os pesos) numa validação tirada do treino, por foto original.
 
     O teste não participa. Com 3 classes, o recall de "não fresco" na validação não pode ficar mais
@@ -191,7 +191,6 @@ def _selecionar(treino: list[Amostra], x: np.ndarray) -> dict:
     ajuste = ~na_validacao
     validacao = na_validacao & np.array([not a.aumentada for a in treino])
     y = np.array([a.rotulo for a in treino])
-    tres = _tem_tres_classes(treino)
     base = {"C": 1.0, "peso_nao_fresco": 2.0, "n_validacao": 0, "validacao": []}
     if len(set(y[ajuste])) < 2 or len(set(y[validacao])) < 2:
         return base
@@ -236,7 +235,9 @@ def treinar(
     pasta_correcoes: Path | None = None,
     pasta_amostras: Path | None = None,
     cache: Path | None = None,
+    tres_classes: bool = False,
 ) -> dict:
+    """Treina e avalia. `tres_classes` (opcional) usa fresco / passando / estragado em vez de 2 classes."""
     if extrator is None:
         from zerodesperdicio.vision.clip_zero_shot import CLIPZeroShotClassifier
         extrator = CLIPZeroShotClassifier()
@@ -245,14 +246,16 @@ def treinar(
     treino, teste = dividir(amostras)
     if len({a.rotulo for a in treino}) < 2 or len({a.rotulo for a in teste}) < 2:
         raise ValueError("Base insuficiente: treino e teste precisam ter fotos frescas e estragadas.")
-    tres = _tem_tres_classes(amostras)
+    tres = tres_classes
+    if tres and not _tem_tres_classes(amostras):
+        raise ValueError("Para 3 classes a base precisa ter os três estágios (Fresh, Semi Fresh e Rotten).")
     correcoes = ler_correcoes(pasta_correcoes, tres_classes=tres) if pasta_correcoes else []
 
     usados = treino + teste
     vetores = _embeddings([base / a.arquivo for a in usados], [a.chave for a in usados], extrator, cache)
     x_treino, x_teste = vetores[:len(treino)], vetores[len(treino):]
     y_treino = [_CLASSE_DO_ESTAGIO[a.estagio] if tres else a.rotulo for a in treino]
-    selecao = _selecionar(treino, x_treino)
+    selecao = _selecionar(treino, x_treino, tres)
     if correcoes:
         extra = _embeddings([c for c, _ in correcoes],
                             [hashlib.sha256(c.read_bytes()).hexdigest() for c, _ in correcoes], extrator, cache)
