@@ -19,6 +19,7 @@ class GateSpec:
     minimos: dict[str, float]
     maximos: dict[str, float]
     tolerancia: float
+    comparar: tuple[str, ...] = ()  # sem mínimo acordado: só não pode piorar contra a produção
 
 
 @dataclass(frozen=True)
@@ -27,7 +28,7 @@ class GateResult:
     razoes: list[str]
 
 
-_KEYS = {"minimos", "maximos", "tolerancia"}
+_KEYS = {"minimos", "maximos", "tolerancia", "comparar"}
 
 
 def _is_number(v: object) -> bool:
@@ -38,8 +39,8 @@ def _numeric_dict(model: str, key: str, raw: object) -> dict[str, float]:
     if not isinstance(raw, dict):
         raise ValueError(f"{model}: '{key}' deve ser um mapa de métrica para número")
     for name, value in raw.items():
-        if not _is_number(value):
-            raise ValueError(f"{model}: valor de '{key}.{name}' não é número: {value!r}")
+        if not _is_number(value) or not math.isfinite(value):
+            raise ValueError(f"{model}: valor de '{key}.{name}' não é número finito: {value!r}")
     return {str(k): float(v) for k, v in raw.items()}
 
 
@@ -67,13 +68,19 @@ def load_gates(path: Path | None = None) -> dict[str, GateSpec]:
             raise ValueError(f"{model}: chaves desconhecidas no portão: {sorted(map(str, unknown))}")
         if "tolerancia" not in spec:
             raise ValueError(f"{model}: falta 'tolerancia' no portão")
-        if not _is_number(spec["tolerancia"]):
-            raise ValueError(f"{model}: 'tolerancia' não é número: {spec['tolerancia']!r}")
+        tol = spec["tolerancia"]
+        if not _is_number(tol) or not math.isfinite(tol) or tol < 0:
+            raise ValueError(f"{model}: 'tolerancia' deve ser um número finito e não negativo: {tol!r}")
+        comparar = spec.get("comparar", [])
+        if (not isinstance(comparar, list) or not all(isinstance(c, str) and c.strip() for c in comparar)
+                or len(set(comparar)) != len(comparar)):
+            raise ValueError(f"{model}: 'comparar' deve ser uma lista de nomes de métricas, sem repetição")
         minimos = _numeric_dict(model, "minimos", spec.get("minimos", {}))
         maximos = _numeric_dict(model, "maximos", spec.get("maximos", {}))
         if not minimos and not maximos:
             raise ValueError(f"{model}: o portão precisa de ao menos um limite (minimos ou maximos)")
-        gates[str(model)] = GateSpec(minimos=minimos, maximos=maximos, tolerancia=float(spec["tolerancia"]))
+        gates[str(model)] = GateSpec(minimos=minimos, maximos=maximos, tolerancia=float(tol),
+                                     comparar=tuple(comparar))
     return gates
 
 
@@ -84,10 +91,16 @@ def check_gate(
     *,
     candidate_set: str,
     production_set: str | None,
+    new_set: bool = False,
 ) -> GateResult:
-    """Avalia todas as regras e lista cada falha em `razoes`."""
+    """Avalia todas as regras e lista cada falha em `razoes`.
+
+    `new_set`: o conjunto de avaliação mudou de propósito; valem só os limites absolutos.
+    """
     razoes: list[str] = []
-    limits = [*spec.minimos, *spec.maximos]
+    limits = [*spec.minimos, *spec.maximos, *spec.comparar]
+    if new_set:
+        production = None
 
     def invalid(values: dict[str, float], name: str) -> bool:
         return name in values and not math.isfinite(values[name])
@@ -114,11 +127,17 @@ def check_gate(
         elif candidate[name] > ceiling:
             razoes.append(f"{name} = {candidate[name]:.4f} acima do máximo {ceiling}")
 
+    for name in spec.comparar:
+        if name not in candidate and f"métrica {name} não é um número válido" not in razoes:
+            razoes.append(f"falta a métrica {name}")
+
     if production is not None:
-        if production_set is not None and production_set != candidate_set:
+        if production_set is None:
+            razoes.append("a versão em produção não identifica o conjunto de avaliação")
+        elif production_set != candidate_set:
             razoes.append("conjunto de avaliação diferente do da produção")
         else:
-            for name in spec.minimos:
+            for name in (*spec.minimos, *spec.comparar):
                 if name in candidate and name in production:
                     if round(candidate[name], 6) < round(production[name] - spec.tolerancia, 6):
                         razoes.append(

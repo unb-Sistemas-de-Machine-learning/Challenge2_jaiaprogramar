@@ -80,6 +80,7 @@ make registrar-frescor                                 # registra o último trei
 make status                                            # mostra a versão em produção de cada modelo
 make promote  MODEL=zd-rag-receitas VERSION=2 MOTIVO="pesos novos"   # passa pelo portão
 make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="v2 piorou"     # volta para uma versão que já esteve em produção; motivo obrigatório
+make restaurar                                         # máquina nova: recria as versões em produção (ver docs/versoes-producao.md)
 make mlflow-ui                                         # interface do MLflow (mesmo registro do CLI) em http://localhost:5000
 ```
 
@@ -93,6 +94,10 @@ make portao       # o que a CI confere: métricas dos relatórios versionados
 ```
 
 A aba "Câmera" usa o `zd-frescor` em produção. Depois de cada análise, a pessoa pode dizer como o alimento estava: a foto fica em `data/feedback/` (local, sem metadados) e entra no próximo `make retrain`. A aba "Monitoramento" avisa quando vale retreinar. **Limitação:** o que a base chama de "semi fresco" costuma aparecer como "impróprio".
+
+**Outra máquina, sem retreinar:** passos em [docs/versoes-producao.md](docs/versoes-producao.md). Roteiro da demonstração em [docs/apresentacao-mlops.md](docs/apresentacao-mlops.md).
+
+**Quando a base muda de propósito.** O portão só compara versões avaliadas nos mesmos dados. Depois de atualizar a base, use `make promote ... CONJUNTO_NOVO=1 MOTIVO="..."`: valem só os limites absolutos, o motivo é obrigatório e o log registra `promocao_conjunto_novo`. No `gates.yaml`, a chave `comparar` lista métricas sem mínimo acordado (hoje `pref_hybrid_recall_at_10` e `pref_hybrid_mrr`, a busca com preferência), que só não podem piorar.
 
 **Treino inicial do classificador.** Depois de `python -m zerodesperdicio.vision.train_classifier`, o `make registrar-frescor` guarda no MLflow o relatório (`reports/vision_eval.json`), o modelo (`models/freshness_classifier.joblib`, com o sha256 nos parâmetros) e as métricas do conjunto de teste. O conjunto de avaliação é identificado pelas fotos de teste (`fotos_teste:n=…:arquivos=<hash>`): um retreino só é comparado com a produção se usar as mesmas fotos de teste. O modelo da versão em produção pode ser baixado com `registry.artifact_file(registry.production("zd-frescor"), "freshness_classifier.joblib")`.
 

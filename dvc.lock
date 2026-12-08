@@ -95,8 +95,8 @@ stages:
       size: 2612103
     - path: src/zerodesperdicio/evaluation.py
       hash: md5
-      md5: c277996f3a2bdab4590ed39f90c57884
-      size: 6525
+      md5: e33efe5e9632adfd433745119b86830b
+      size: 7325
     - path: src/zerodesperdicio/ranking.py
       hash: md5
       md5: 383187982a6a55c8aac4c1fdf03d6863
@@ -104,5 +104,99 @@ stages:
     outs:
     - path: reports/retrieval_eval.json
       hash: md5
-      md5: b5ce2b3b9a75bdb2df1087799e8e0c25
-      size: 435
+      md5: 005e2d48e4d84abd1994f1b7d921a6ac
+      size: 548
+  baixar_documentos:
+    cmd: python -m zerodesperdicio.docs_pipeline fetch
+    deps:
+    - path: src/zerodesperdicio/docs_pipeline.py
+      hash: md5
+      md5: 1fb0d24ffca6bba86e4961fd66b52b8a
+      size: 13239
+    outs:
+    - path: data/raw/docs
+      hash: md5
+      md5: 57a4bbcf2b0431b468093d7495dc477a.dir
+      size: 84191646
+      nfiles: 3
+  preparar_documentos:
+    cmd: python -m zerodesperdicio.docs_pipeline build
+    deps:
+    - path: data/raw/docs
+      hash: md5
+      md5: 57a4bbcf2b0431b468093d7495dc477a.dir
+      size: 84191646
+      nfiles: 3
+    - path: src/zerodesperdicio/docs_pipeline.py
+      hash: md5
+      md5: 1fb0d24ffca6bba86e4961fd66b52b8a
+      size: 13239
+    outs:
+    - path: data/processed/docs_chunks.jsonl
+      hash: md5
+      md5: 74be13180727210cfd6b4e9abe90ab05
+      size: 1182131
+    - path: data/processed/docs_manifest.json
+      hash: md5
+      md5: 68c97a05bdc3f9e72ab7ff42bc34499f
+      size: 2130
+    - path: data/processed/docs_pages.jsonl
+      hash: md5
+      md5: 6aceb9a167a0e37405d2a4cc54513324
+      size: 1012403
+  indexar_documentos:
+    cmd: python -m zerodesperdicio.docs_index build
+    deps:
+    - path: data/processed/docs_chunks.jsonl
+      hash: md5
+      md5: 74be13180727210cfd6b4e9abe90ab05
+      size: 1182131
+    - path: src/zerodesperdicio/docs_index.py
+      hash: md5
+      md5: 9c7213a954ef8b6382c6c1dcc50404e8
+      size: 11607
+    outs:
+    - path: data/index_docs/docs_index_manifest.json
+      hash: md5
+      md5: 841b580be964afb5103cbf8a4585a3fa
+      size: 265
+  avaliar_documentos:
+    cmd: python -m zerodesperdicio.docs_eval --sem-llm
+    deps:
+    - path: data/index_docs/docs_index_manifest.json
+      hash: md5
+      md5: 841b580be964afb5103cbf8a4585a3fa
+      size: 265
+    - path: data/processed/docs_chunks.jsonl
+      hash: md5
+      md5: 74be13180727210cfd6b4e9abe90ab05
+      size: 1182131
+    - path: eval/docs_questions.jsonl
+      hash: md5
+      md5: 549b3ffa2683877f79c1956f6f677d3a
+      size: 7046
+    - path: eval/router_questions.jsonl
+      hash: md5
+      md5: be6df3116690e13f1b0252e9149e21ca
+      size: 5191
+    - path: src/zerodesperdicio/docs_answer.py
+      hash: md5
+      md5: a9e1769e206e36212b7fd3854acb79a2
+      size: 8218
+    - path: src/zerodesperdicio/docs_eval.py
+      hash: md5
+      md5: 6e655c732694f760a896bf9606417e58
+      size: 10127
+    - path: src/zerodesperdicio/docs_index.py
+      hash: md5
+      md5: 9c7213a954ef8b6382c6c1dcc50404e8
+      size: 11607
+    - path: src/zerodesperdicio/router.py
+      hash: md5
+      md5: cfc3d4b7c304e16f75c48c1c853daf36
+      size: 4823
+    outs:
+    - path: reports/docs_retrieval_eval.json
+      hash: md5
+      md5: 916881ada952c9fca9f2b84681118bc6
+      size: 52507

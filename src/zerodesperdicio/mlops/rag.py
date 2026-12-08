@@ -7,7 +7,7 @@ from zerodesperdicio.mlops import registry
 from zerodesperdicio.rag_config import RagConfig
 
 MODEL = "zd-rag-receitas"
-_MODES = ("semantic", "lexical", "hybrid")
+_MODES = ("semantic", "lexical", "hybrid", "pref_hybrid")
 _ARTIFACT = "rag_config.json"
 
 
@@ -17,9 +17,10 @@ def metrics_from_eval(result: dict) -> dict[str, float]:
             for mode in _MODES for k, v in result[mode].items()}
 
 
-def eval_set_id(result: dict) -> str:
-    """Identifica o conjunto de avaliação. A base fica de fora: o hash dela vai em `dados_sha256`."""
-    return f"known_item:n={result['n']}:seed={result['seed']}:keep={result['keep']}"
+def eval_set_id(result: dict, recipes_sha256: str) -> str:
+    """Identifica o conjunto de avaliação: amostra (n, semente, fração) e a base de receitas (hash curto)."""
+    return (f"known_item:n={result['n']}:seed={result['seed']}:keep={result['keep']}"
+            f":dados={recipes_sha256[:12]}")
 
 
 def register_candidate(result: dict, rag: RagConfig, recipes_sha256: str, *,
@@ -29,7 +30,7 @@ def register_candidate(result: dict, rag: RagConfig, recipes_sha256: str, *,
         params=rag.to_params() | {"dados_sha256": recipes_sha256},
         metrics=metrics_from_eval(result),
         artifacts={_ARTIFACT: rag.to_dict(), "retrieval_eval.json": result},
-        eval_set=eval_set_id(result),
+        eval_set=eval_set_id(result, recipes_sha256),
     )
 
 
@@ -44,7 +45,14 @@ class ProductionInfo:
     warning: str | None
 
 
-def production_config(index_model: str | None, *, model: str = MODEL) -> tuple[RagConfig, ProductionInfo]:
+def _short(e: Exception, limit: int = 160) -> str:
+    """Tipo da exceção + primeira linha da mensagem, em no máximo `limit` caracteres."""
+    lines = str(e).strip().splitlines()
+    text = f"{type(e).__name__}: {lines[0].strip()}" if lines else type(e).__name__
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def production_config(index_model: str | None, *, recipes_sha256: str | None = None, model: str = MODEL) -> tuple[RagConfig, ProductionInfo]:
     """Configuração da versão `producao`; qualquer problema cai no padrão do código, com aviso. Nunca lança."""
     try:
         v = registry.production(model)
@@ -55,13 +63,18 @@ def production_config(index_model: str | None, *, model: str = MODEL) -> tuple[R
             cfg = RagConfig.from_dict(registry.load_artifact(v, _ARTIFACT))
         except Exception as e:  # noqa: BLE001 - artefato ausente, ilegível ou inválido
             return RagConfig(), ProductionInfo(
-                None, f"A versão v{v.version} de {model} tem configuração inválida ({e}); "
+                None, f"A versão v{v.version} de {model} tem configuração inválida ({_short(e)}); "
                       "usando a configuração padrão do código.")
         if index_model is not None and cfg.embedding_model != index_model:
             return RagConfig(), ProductionInfo(
                 None, f"O índice foi gerado com o modelo de embeddings {index_model}, mas a versão {v.version} "
                       f"de produção usa {cfg.embedding_model}; usando a configuração padrão do código.")
+        used = v.params.get("dados_sha256")
+        if recipes_sha256 is not None and used is not None and used != recipes_sha256:
+            return cfg, ProductionInfo(
+                v.version, f"A versão v{v.version} de {model} foi avaliada com outra base de receitas; "
+                           "rode make eval e promova com CONJUNTO_NOVO=1 para atualizar.")
         return cfg, ProductionInfo(v.version, None)
     except Exception as e:  # noqa: BLE001 - o app nunca para por causa do registro
         return RagConfig(), ProductionInfo(
-            None, f"Registro do MLflow indisponível ({e}); usando a configuração padrão do código.")
+            None, f"Registro do MLflow indisponível ({_short(e)}); usando a configuração padrão do código.")

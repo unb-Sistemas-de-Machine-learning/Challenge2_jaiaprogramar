@@ -46,14 +46,12 @@ def test_maximos_with_production_and_tolerance():
     assert not r.aprovado and "pior que a produção" in r.razoes[0]
 
 
-def test_production_set_none_still_compares_metrics_without_set_refusal():
-    r = check_gate(SPEC, {"a": 0.81, "b": 0.5, "c": 0}, {"a": 0.99, "b": 0.99, "c": 0},
+def test_production_without_set_is_refused():
+    # Regra revista (spec, 26/11): sem saber em que conjunto a produção foi avaliada, não se compara.
+    r = check_gate(SPEC, {"a": 0.98, "b": 0.98, "c": 0}, {"a": 0.99, "b": 0.99, "c": 0},
                    candidate_set="s", production_set=None)
     assert not r.aprovado
-    assert not any("conjunto" in x for x in r.razoes)
-    ok = check_gate(SPEC, {"a": 0.98, "b": 0.98, "c": 0}, {"a": 0.99, "b": 0.99, "c": 0},
-                    candidate_set="s", production_set=None)
-    assert ok.aprovado
+    assert any("conjunto" in x for x in r.razoes)
 
 
 def test_production_missing_metric_not_compared():

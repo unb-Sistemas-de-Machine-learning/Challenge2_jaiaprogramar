@@ -107,7 +107,7 @@ def test_git_dirty_unknown_when_git_fails(monkeypatch):
 
 def _result(recall10):
     modo = {"recall@1": 0.3, "recall@5": 0.6, "recall@10": recall10, "mrr": 0.5}
-    return {"semantic": modo, "lexical": modo, "hybrid": modo,
+    return {"semantic": modo, "lexical": modo, "hybrid": modo, "pref_hybrid": modo,
             "n": 300, "seed": 42, "keep": 0.7, "corpus_size": 10}
 
 

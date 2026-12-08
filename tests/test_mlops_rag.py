@@ -16,6 +16,7 @@ RESULT = {"semantic": {"recall@1": .06, "recall@5": .13, "recall@10": .19, "mrr"
           "lexical": {"recall@1": .71, "recall@5": .85, "recall@10": .88, "mrr": .77},
           "hybrid": {"recall@1": .33, "recall@5": .72, "recall@10": .81, "mrr": .489},
           "n": 300, "seed": 42, "keep": 0.7, "corpus_size": 2088}
+RESULT["pref_hybrid"] = dict(RESULT["hybrid"])
 
 
 def _gates(model):
@@ -24,8 +25,8 @@ def _gates(model):
 
 def test_metrics_and_eval_set():
     m = rag.metrics_from_eval(RESULT)
-    assert m["hybrid_recall_at_10"] == .81 and m["hybrid_mrr"] == .489 and len(m) == 12
-    assert rag.eval_set_id(RESULT) == "known_item:n=300:seed=42:keep=0.7"
+    assert m["hybrid_recall_at_10"] == .81 and m["hybrid_mrr"] == .489 and len(m) == 16
+    assert rag.eval_set_id(RESULT, "abc") == "known_item:n=300:seed=42:keep=0.7:dados=abc"
 
 
 def test_production_config_roundtrip(registry_env):
