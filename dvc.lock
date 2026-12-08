@@ -115,8 +115,8 @@ stages:
     deps:
     - path: src/zerodesperdicio/docs_pipeline.py
       hash: md5
-      md5: 1fb0d24ffca6bba86e4961fd66b52b8a
-      size: 13239
+      md5: 12da16794ebd42766ac0d43842d40570
+      size: 14137
     outs:
     - path: data/raw/docs
       hash: md5
@@ -133,8 +133,8 @@ stages:
       nfiles: 3
     - path: src/zerodesperdicio/docs_pipeline.py
       hash: md5
-      md5: 1fb0d24ffca6bba86e4961fd66b52b8a
-      size: 13239
+      md5: 12da16794ebd42766ac0d43842d40570
+      size: 14137
     outs:
     - path: data/processed/docs_chunks.jsonl
       hash: md5
@@ -142,8 +142,8 @@ stages:
       size: 1182131
     - path: data/processed/docs_manifest.json
       hash: md5
-      md5: 68c97a05bdc3f9e72ab7ff42bc34499f
-      size: 2130
+      md5: 146d715f3c0cf198af4b2b0b7748ebd7
+      size: 2247
     - path: data/processed/docs_pages.jsonl
       hash: md5
       md5: 6aceb9a167a0e37405d2a4cc54513324

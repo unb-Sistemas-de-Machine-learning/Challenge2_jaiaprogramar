@@ -27,5 +27,15 @@ de 0,3% para 5,1%, e nas 79 amostras externas o F1 cai de 0,808 para 0,752. Fica
 > registradas. O PR #1 as descreve como fotos reais de bancada e geladeira, mas nomes como `*_unsplash_*` e
 > `wiki_*` indicam que ao menos parte veio da internet. Registrar fonte e licença, ou retirá-las.
 
-**Data de validade (OCR).** Comparação de motores no PR #12, em revisão: preencher aqui com o resultado final,
-lembrando que 12 fotos são poucas e que o pipeline foi ajustado nessas mesmas fotos.
+**Data de validade (OCR).** Comparação em 12 fotos de embalagens, pelo acerto exato da data (ADR 0011):
+
+| Motor | Acerto | Sem leitura | Data errada |
+|---|---|---|---|
+| RapidOCR (adotado) | 5 de 12 | 7 | 0 |
+| Tesseract | 0 de 12 | 12 | 0 |
+| Claude (visão) | não avaliado (conta sem saldo) | — | — |
+
+Ressalvas: são poucas fotos; o pipeline foi ajustado nelas mesmas (de 3 para 5 acertos), então o número é
+otimista; as fotos e o relatório da medição não estão versionados.
+
+> **Confirmar antes de entregar:** o ADR diz que as 12 fotos são do grupo, e não há registro delas no repositório.

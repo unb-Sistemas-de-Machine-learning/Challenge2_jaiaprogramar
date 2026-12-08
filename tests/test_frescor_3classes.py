@@ -177,12 +177,15 @@ def test_terminal_so_treina_3_classes_quando_pedido(monkeypatch, args, esperado)
 
 @pytest.mark.parametrize("extra,tem", [([], False), (["CLASSES=3"], True)])
 def test_make_retrain_repassa_a_escolha(extra, tem):
+    import os
     import subprocess
 
     from zerodesperdicio import config
 
-    saida = subprocess.run(["make", "-n", "retrain", *extra], cwd=config._REPO_ROOT, capture_output=True,
-                           text=True, timeout=60, check=True).stdout
+    # Rodando por `make test`, o make de dentro herdaria o de fora e imprimiria "Entering directory".
+    limpo = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MAKELEVEL", "MFLAGS", "CLASSES")}
+    saida = subprocess.run(["make", "--no-print-directory", "-n", "retrain", *extra], cwd=config._REPO_ROOT,
+                           env=limpo, capture_output=True, text=True, timeout=60, check=True).stdout
     # o shell decide pela variável; o make -n mostra a expressão, e a variável vai pelo ambiente
     assert "--tres-classes" in saida
     echo = saida.replace(".venv/bin/python -I -m zerodesperdicio.mlops", "echo")
