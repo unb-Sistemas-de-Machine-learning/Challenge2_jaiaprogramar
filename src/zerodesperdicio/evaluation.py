@@ -5,7 +5,7 @@ ingredientes de cada uma e mede se a própria receita volta entre as k primeiras
 
 Uso:
     python -m zerodesperdicio.evaluation retrieval [--n N] [--config ARQ.json] [--registrar]
-    # grava reports/retrieval_eval.json; --registrar cria a candidata no MLflow
+    # grava reports/retrieval_eval.json (com --config: retrieval_eval_config.json); --registrar cria a candidata no MLflow
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def known_item_eval(orchestrator: Orchestrator, *, n: int = 300, seed: int = 42,
     sample = rng.sample(eligible, min(n, len(eligible)))
     agent = orchestrator.recipe_agent
     depth = max(ks)
-    pos = {"semantic": [], "lexical": [], "hybrid": []}
+    pos = {"semantic": [], "lexical": [], "hybrid": [], "pref_hybrid": []}
     for r in sample:
         keys = [k for k in r.ingredient_keys if k not in STAPLES]
         chosen = rng.sample(keys, max(1, round(keep * len(keys))))
@@ -48,7 +48,12 @@ def known_item_eval(orchestrator: Orchestrator, *, n: int = 300, seed: int = 42,
         usable = assess(req.items, req.today)
         sugg, _ = agent.run(req, usable, [], [])
         hyb = [s.recipe.id for s in sugg]
-        for mode, ids in (("semantic", sem), ("lexical", lex), ("hybrid", hyb)):
+        # Mesma receita e mesmos ingredientes, agora com preferência: usa `preference_weights` (sem consumir o rng).
+        pref_req = Request(items=req.items, today=req.today, top_n=depth,
+                           preference=f"Quero uma receita com {chosen[0]}")
+        pref_sugg, _ = agent.run(pref_req, assess(pref_req.items, pref_req.today), [], [])
+        pref = [s.recipe.id for s in pref_sugg]
+        for mode, ids in (("semantic", sem), ("lexical", lex), ("hybrid", hyb), ("pref_hybrid", pref)):
             pos[mode].append(ids.index(r.id) + 1 if r.id in ids else None)
     result = {mode: _metrics(p, ks) for mode, p in pos.items()}
     result.update({"n": len(sample), "seed": seed, "keep": keep, "corpus_size": len(orchestrator.recipes)})
@@ -118,13 +123,16 @@ def main() -> None:
     args = ap.parse_args()
     rag_cfg = _load_rag_config(args.config) if args.config else RagConfig()
     manifest = read_manifest(config.index_dir())
+    if manifest is not None and "model" not in manifest:
+        raise SystemExit("O índice não registra o modelo de embeddings; gere o índice de novo.")
     if manifest is not None and manifest.get("model") != rag_cfg.embedding_model:
         raise SystemExit(f"O índice foi gerado com {manifest.get('model')}, mas a configuração pede "
                          f"{rag_cfg.embedding_model}; gere o índice de novo com o modelo da configuração.")
     orch = load_orchestrator(rag_cfg)
     res = known_item_eval(orch, n=args.n)
     res["evaluated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    out = config.reports_dir() / "retrieval_eval.json"
+    # O relatório padrão (mostrado no app) só é escrito pela configuração padrão do código.
+    out = config.reports_dir() / ("retrieval_eval_config.json" if args.config else "retrieval_eval.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(json.dumps(res, indent=2))

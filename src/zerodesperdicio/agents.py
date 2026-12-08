@@ -345,9 +345,15 @@ def check_data_ready() -> dict:
     return manifest
 
 
-def load_orchestrator(rag: RagConfig | None = None) -> Orchestrator:
-    check_data_ready()
-    rp = config.recipes_path()
-    recipes = load_recipes(rp)
-    vector = VectorIndex(config.index_dir(), FastEmbedder())
-    return Orchestrator(recipes, vector, get_llm(), rag or RagConfig())
+def load_orchestrator(rag: RagConfig | None = None, *, manifest: dict | None = None) -> Orchestrator:
+    """Monta o orquestrador. Com `manifest` (já conferido por quem chama) não refaz `check_data_ready`."""
+    rag = rag or RagConfig()
+    if manifest is None:
+        manifest = check_data_ready()
+    indexed = manifest.get("model")
+    if indexed and indexed != rag.embedding_model:
+        raise DataNotReady(f"O índice foi gerado com {indexed}, mas a configuração usa {rag.embedding_model}; "
+                           "gere o índice de novo.")
+    recipes = load_recipes(config.recipes_path())
+    vector = VectorIndex(config.index_dir(), FastEmbedder(rag.embedding_model))
+    return Orchestrator(recipes, vector, get_llm(), rag)

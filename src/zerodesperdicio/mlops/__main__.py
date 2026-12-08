@@ -61,6 +61,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", required=True, type=_positive_int)
     p.add_argument("--motivo", default="")
     p.add_argument("--por", default=None)
+    p.add_argument("--conjunto-novo", action="store_true",
+                   help="o conjunto de avaliação mudou: vale só os limites absolutos (exige --motivo)")
 
     r = sub.add_parser("rollback", help="volta a produção para outra versão, com motivo")
     r.add_argument("--model", required=True, type=_nonempty)
@@ -86,7 +88,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _promote(args: argparse.Namespace) -> int:
     result = registry.promote(
-        args.model, args.version, by=_author(args), reason=args.motivo
+        args.model, args.version, by=_author(args), reason=args.motivo, new_set=args.conjunto_novo
     )
     print("APROVADO" if result.aprovado else "RECUSADO")
     for reason in result.razoes:

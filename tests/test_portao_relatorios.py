@@ -7,7 +7,8 @@ from zerodesperdicio.mlops.__main__ import main
 
 def _grava(pasta, recall=0.81, f1=0.95):
     pasta.mkdir(parents=True, exist_ok=True)
-    (pasta / "retrieval_eval.json").write_text(json.dumps({"hybrid": {"recall@10": recall, "mrr": 0.49}}))
+    (pasta / "retrieval_eval.json").write_text(json.dumps({"hybrid": {"recall@10": recall, "mrr": 0.49},
+                                                           "pref_hybrid": {"recall@10": 0.7, "mrr": 0.4}}))
     metricas = {k: f1 for k in ("acuracia", "f1_macro", "f1_fresco", "f1_estragado", "recall_estragado")}
     (pasta / "frescor_eval.json").write_text(json.dumps({"modelos": {"v2_classificador_treinado": metricas}}))
 

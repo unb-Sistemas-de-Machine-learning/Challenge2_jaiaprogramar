@@ -16,6 +16,8 @@ _EVAL_METRICS = ("recall@1", "recall@5", "recall@10", "mrr")
 
 def production_message(info: ProductionInfo) -> tuple[str, str]:
     """Tipo ("success" ou "warning") e texto para a aba "Dados e métricas"."""
+    if info.version is not None and info.warning:
+        return "warning", f"Recuperação: {MODEL} v{info.version} (marca producao). {info.warning}"
     if info.version is not None:
         return "success", f"Recuperação: {MODEL} v{info.version} (marca producao)."
     return "warning", info.warning or "Usando a configuração padrão do código."
@@ -24,8 +26,8 @@ def production_message(info: ProductionInfo) -> tuple[str, str]:
 def build_orchestrator() -> tuple[Orchestrator, ProductionInfo]:
     """Confere os dados antes de consultar o registro; sem dados, `DataNotReady` e nada de MLflow."""
     manifest = check_data_ready()  # lança DataNotReady antes de qualquer acesso ao registro
-    rag, info = production_config(manifest.get("model"))
-    return load_orchestrator(rag), info
+    rag, info = production_config(manifest.get("model"), recipes_sha256=manifest.get("recipes_sha256"))
+    return load_orchestrator(rag, manifest=manifest), info
 
 
 def _valid_eval(ev: object) -> bool:

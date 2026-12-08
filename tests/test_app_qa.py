@@ -22,9 +22,10 @@ def test_message_with_version_has_model_and_mark():
     assert "zd-rag-receitas v12" in text and "producao" in text
 
 
-def test_message_version_wins_over_warning():
+def test_message_version_with_warning_shows_both():
+    # Regra revista (rodada 2): versão em produção com aviso (ex.: outra base) aparece como aviso.
     kind, text = app_support.production_message(ProductionInfo(2, "aviso qualquer"))
-    assert kind == "success" and "v2" in text
+    assert kind == "warning" and "v2" in text and "aviso qualquer" in text
 
 
 def test_message_fallback_shows_warning_text_verbatim():
@@ -85,9 +86,9 @@ def test_build_recipes_without_manifest_never_queries_registry(monkeypatch, tmp_
 def test_build_passes_production_rag(monkeypatch, tmp_path):
     _fake_data(tmp_path, monkeypatch, {"model": "m1"})
     cfg = RagConfig()
-    monkeypatch.setattr(app_support, "production_config", lambda m: (cfg, ProductionInfo(4, None)))
+    monkeypatch.setattr(app_support, "production_config", lambda m, recipes_sha256=None: (cfg, ProductionInfo(4, None)))
     got = {}
-    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None: got.setdefault("rag", rag) or "O")
+    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None, manifest=None: got.setdefault("rag", rag) or "O")
     orch, info = app_support.build_orchestrator()
     assert got["rag"] is cfg and info.version == 4
 
@@ -95,9 +96,9 @@ def test_build_passes_production_rag(monkeypatch, tmp_path):
 def test_build_fallback_uses_default_rag_config(monkeypatch, tmp_path):
     _fake_data(tmp_path, monkeypatch, {"model": "m1"})
     monkeypatch.setattr(app_support, "production_config",
-                        lambda m: (RagConfig(), ProductionInfo(None, "aviso")))
+                        lambda m, recipes_sha256=None: (RagConfig(), ProductionInfo(None, "aviso")))
     got = {}
-    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None: got.setdefault("rag", rag) or "O")
+    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None, manifest=None: got.setdefault("rag", rag) or "O")
     _, info = app_support.build_orchestrator()
     assert got["rag"] == RagConfig() and info.version is None and info.warning == "aviso"
 
@@ -106,8 +107,8 @@ def test_build_manifest_without_model_key_passes_none(monkeypatch, tmp_path):
     _fake_data(tmp_path, monkeypatch, {"count": 1})
     seen = []
     monkeypatch.setattr(app_support, "production_config",
-                        lambda m: seen.append(m) or (RagConfig(), ProductionInfo(None, "a")))
-    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None: "O")
+                        lambda m, recipes_sha256=None: seen.append(m) or (RagConfig(), ProductionInfo(None, "a")))
+    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None, manifest=None: "O")
     app_support.build_orchestrator()
     assert seen == [None]
 
@@ -115,7 +116,7 @@ def test_build_manifest_without_model_key_passes_none(monkeypatch, tmp_path):
 def test_build_real_registry_empty_falls_back(registry_env, monkeypatch):
     """Registro real (sqlite vazio) + dados falsos: cai no padrão com aviso, sem exceção."""
     _fake_data(Path(config.root()), monkeypatch, {"model": "m1"})
-    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None: ("O", rag))
+    monkeypatch.setattr(app_support, "load_orchestrator", lambda rag=None, manifest=None: ("O", rag))
     (orch, rag), info = app_support.build_orchestrator()
     assert rag == RagConfig() and info.version is None and info.warning
 

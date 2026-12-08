@@ -18,6 +18,7 @@ RESULT = {"semantic": {"recall@1": .06, "recall@5": .13, "recall@10": .19, "mrr"
           "lexical": {"recall@1": .71, "recall@5": .85, "recall@10": .88, "mrr": .77},
           "hybrid": {"recall@1": .33, "recall@5": .72, "recall@10": .81, "mrr": .489},
           "n": 300, "seed": 42, "keep": 0.7, "corpus_size": 2088}
+RESULT["pref_hybrid"] = dict(RESULT["hybrid"])
 WORSE = copy.deepcopy(RESULT)
 WORSE["hybrid"].update({"recall@10": .70, "mrr": .40})
 SLIGHTLY_BETTER = copy.deepcopy(RESULT)
@@ -36,7 +37,7 @@ def _promote(model, v):
 
 def _log_raw(model, artifacts):
     return registry.log_candidate(model, params={"a": "1"}, metrics=rag.metrics_from_eval(RESULT),
-                                  artifacts=artifacts, eval_set=rag.eval_set_id(RESULT))
+                                  artifacts=artifacts, eval_set=rag.eval_set_id(RESULT, "h"))
 
 
 @pytest.mark.parametrize("artifacts", [
@@ -101,9 +102,9 @@ def test_production_config_after_rollback(registry_env):
 
 def test_metrics_exact_keys_and_valid_names():
     m = rag.metrics_from_eval(RESULT)
-    expected = {f"{mode}_{k}" for mode in ("semantic", "lexical", "hybrid")
+    expected = {f"{mode}_{k}" for mode in ("semantic", "lexical", "hybrid", "pref_hybrid")
                 for k in ("recall_at_1", "recall_at_5", "recall_at_10", "mrr")}
-    assert set(m) == expected and len(m) == 12
+    assert set(m) == expected and len(m) == 16
     assert all("@" not in k and re.fullmatch(r"[A-Za-z0-9_\-. /]+", k) for k in m)
     assert all(isinstance(v, float) for v in m.values())
 
@@ -113,7 +114,7 @@ def test_metrics_ignores_extra_top_level_keys():
     assert rag.metrics_from_eval(r) == rag.metrics_from_eval(RESULT)
 
 
-@pytest.mark.parametrize("missing", ["semantic", "lexical", "hybrid"])
+@pytest.mark.parametrize("missing", ["semantic", "lexical", "hybrid", "pref_hybrid"])
 def test_metrics_missing_mode_is_clear_error(missing):
     r = {k: v for k, v in RESULT.items() if k != missing}
     # O código levanta KeyError (nome do modo); aceitável desde que não passe em silêncio.
@@ -123,20 +124,20 @@ def test_metrics_missing_mode_is_clear_error(missing):
 
 
 def test_eval_set_id_float_format_stable():
-    assert rag.eval_set_id(dict(RESULT, keep=0.7)) == "known_item:n=300:seed=42:keep=0.7"
-    assert rag.eval_set_id(dict(RESULT, keep=0.1 + 0.2)).startswith("known_item:n=300:seed=42:keep=0.3")
+    assert rag.eval_set_id(dict(RESULT, keep=0.7), "h") == "known_item:n=300:seed=42:keep=0.7:dados=h"
+    assert rag.eval_set_id(dict(RESULT, keep=0.1 + 0.2), "h").startswith("known_item:n=300:seed=42:keep=0.3")
 
 
 def test_eval_set_id_deterministic_and_discriminating():
-    assert rag.eval_set_id(RESULT) == rag.eval_set_id(copy.deepcopy(RESULT))
-    assert rag.eval_set_id(dict(RESULT, n=50)) != rag.eval_set_id(RESULT)
-    assert rag.eval_set_id(dict(RESULT, seed=1)) != rag.eval_set_id(RESULT)
-    assert rag.eval_set_id(dict(RESULT, keep=0.5)) != rag.eval_set_id(RESULT)
+    assert rag.eval_set_id(RESULT, "h") == rag.eval_set_id(copy.deepcopy(RESULT), "h")
+    assert rag.eval_set_id(dict(RESULT, n=50), "h") != rag.eval_set_id(RESULT, "h")
+    assert rag.eval_set_id(dict(RESULT, seed=1), "h") != rag.eval_set_id(RESULT, "h")
+    assert rag.eval_set_id(dict(RESULT, keep=0.5), "h") != rag.eval_set_id(RESULT, "h")
 
 
 def test_eval_set_id_ignores_corpus_and_timestamp():
     r = dict(RESULT, corpus_size=1, evaluated_at="x")
-    assert rag.eval_set_id(r) == rag.eval_set_id(RESULT)
+    assert rag.eval_set_id(r, "h") == rag.eval_set_id(RESULT, "h")
 
 
 # ---- register_candidate ----
@@ -146,7 +147,7 @@ def test_register_candidate_params_artifacts_tag(registry_env):
     v = rag.register_candidate(RESULT, cfg, "deadbeef", model=registry_env)
     assert set(v.params) == set(cfg.to_params()) | {"dados_sha256"} and len(cfg.to_params()) == 8
     assert v.params["dados_sha256"] == "deadbeef" and v.params["w_cobertura"] == "0.6"
-    assert v.tags["conjunto_avaliacao"] == rag.eval_set_id(RESULT)
+    assert v.tags["conjunto_avaliacao"] == rag.eval_set_id(RESULT, v.params["dados_sha256"])
     assert RagConfig.from_dict(registry.load_artifact(v, "rag_config.json")) == cfg
     assert registry.load_artifact(v, "retrieval_eval.json") == RESULT
     assert v.metrics == pytest.approx(rag.metrics_from_eval(RESULT))
@@ -250,7 +251,7 @@ def test_main_registrar_message_and_args(env, monkeypatch, capsys):
     _run(monkeypatch, "--registrar")
     assert capsys.readouterr().out.rstrip().endswith(
         "zd-rag-receitas: candidata v3 registrada (make promote MODEL=zd-rag-receitas VERSION=3)")
-    assert rag.eval_set_id(seen["result"]) == rag.eval_set_id(RESULT)  # evaluated_at não afeta o id
+    assert rag.eval_set_id(seen["result"], "h") == rag.eval_set_id(RESULT, "h")  # evaluated_at não afeta o id
 
 
 def test_main_registrar_real_registry(env, registry_env, monkeypatch, capsys):
@@ -259,4 +260,4 @@ def test_main_registrar_real_registry(env, registry_env, monkeypatch, capsys):
     m = re.search(r"zd-rag-receitas: candidata v(\d+) registrada", capsys.readouterr().out)
     assert m
     v = registry.get_version(rag.MODEL, int(m.group(1)))
-    assert v.params["dados_sha256"] and v.tags["conjunto_avaliacao"] == rag.eval_set_id(RESULT)
+    assert v.params["dados_sha256"] and v.tags["conjunto_avaliacao"] == rag.eval_set_id(RESULT, v.params["dados_sha256"])

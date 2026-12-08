@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 MLFLOW ?= .venv/bin/mlflow
 
-# MODEL, VERSION e MOTIVO vão pelo ambiente: o shell não interpreta aspas nem crase do valor.
+# MODEL, VERSION, MOTIVO e CONJUNTO_NOVO vão pelo ambiente: o shell não interpreta aspas nem crase do valor.
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
-export MODEL VERSION MOTIVO
+export MODEL VERSION MOTIVO CONJUNTO_NOVO
 
 .PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro docs docs-fetch docs-build docs-index docs-eval
 
@@ -45,7 +45,7 @@ test:
 	$(PY) -m pytest
 
 promote:
-	$(PY) -I -m zerodesperdicio.mlops promote --model "$$MODEL" --version "$$VERSION" --motivo "$$MOTIVO"
+	$(PY) -I -m zerodesperdicio.mlops promote --model "$$MODEL" --version "$$VERSION" --motivo "$$MOTIVO" $${CONJUNTO_NOVO:+--conjunto-novo}
 
 rollback:
 	$(PY) -I -m zerodesperdicio.mlops rollback --model "$$MODEL" --version "$$VERSION" --motivo "$$MOTIVO"
