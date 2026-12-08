@@ -12,10 +12,11 @@ import pandas as pd
 import streamlit as st
 
 from zerodesperdicio import config
-from zerodesperdicio.agents import DataNotReady, Request
+from zerodesperdicio.agents import DataNotReady, Request, alert_question
 from zerodesperdicio import telemetry
 from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
                                          registry_overview)
+from zerodesperdicio.camera_ui import render_camera_tab
 from zerodesperdicio.index import read_manifest
 from zerodesperdicio.ingredient_rules import STAPLES
 from zerodesperdicio.pantry import ExpiryStatus, PantryItem, PantryState, PantryStore, assess
@@ -102,8 +103,56 @@ with st.sidebar:
                "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
                "orientação de nutricionista.")
 
-tab_main, tab_cmp, tab_data, tab_mon = st.tabs(
-    ["Despensa e sugestões", "LLM × RAG", "Dados e métricas", "Monitoramento"])
+tab_main, tab_ask, tab_cam, tab_cmp, tab_data, tab_mon = st.tabs(
+    ["Despensa e sugestões", "Perguntas", "📷 Câmera", "LLM × RAG", "Dados e métricas", "Monitoramento"])
+
+
+def pct(v):
+    return "—" if v is None else f"{v:.0%}"
+
+
+def at_risk_items(entries) -> list[str]:
+    """Itens com alerta de frescor (câmera) ou que vencem hoje/em breve: pedem orientação já."""
+    out = []
+    for e in entries:
+        if getattr(e.item, "alerta", "") or e.status in (ExpiryStatus.TODAY, ExpiryStatus.SOON):
+            if e.item.name not in out:
+                out.append(e.item.name)
+    return out
+
+
+def show_ask(ans_res) -> None:
+    r = ans_res.route
+    st.caption(f"🧭 Roteador: **{' + '.join(r.bases)}** — {r.reason}"
+               + (f" · alimentos: {', '.join(r.foods)}" if r.foods else ""))
+    if ans_res.docs_warning:
+        st.warning(ans_res.docs_warning + " Rode `make docs` para gerar a base de documentos.")
+    a = ans_res.answer
+    with st.container(border=True):
+        st.caption("🤖 redigida pelo LLM" if a.source == "llm" else "📏 resposta por regras")
+        st.markdown(a.text)
+        if a.error:
+            st.caption(f"⚠️ {a.error}")
+    if ans_res.hits:
+        st.markdown("**Trechos consultados**")
+        for i, h in enumerate(ans_res.hits, start=1):
+            mark = " · citado" if h in a.cited else ""
+            with st.expander(f"[D{i}] {h.citation} — {h.chunk.heading or 'trecho'}{mark}"):
+                st.markdown(md_escape(h.chunk.text))
+    if ans_res.suggestions:
+        st.markdown("**Receitas para usar logo**")
+        for i, s_ in enumerate(ans_res.suggestions, start=1):
+            falta = ", ".join(md_escape(x) for x in s_.missing) or "nada 🎉"
+            st.markdown(f"[R{i}] [{md_escape(s_.recipe.title)}]({s_.recipe.url}) — falta: {falta}")
+    with st.expander("Como os agentes chegaram aqui (rastro)"):
+        st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
+                                    "ms": round(t.ms, 1)} for t in ans_res.trace]),
+                     hide_index=True, use_container_width=True)
+
+# ------------------------------------------------------------------ câmera
+# Desenhada antes da aba 1: o que a foto salvar já aparece na lista da despensa nesta execução.
+with tab_cam:
+    render_camera_tab(orch, pantry, save)
 
 # ------------------------------------------------------------------ aba 1
 with tab_main:
@@ -140,8 +189,9 @@ with tab_main:
             row = st.columns([6, 2, 2])
             when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dias"
             qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
+            alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
             row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
-                            f"<small>{when}</small>", unsafe_allow_html=True)
+                            f"<small>{when}{alerta_txt}</small>", unsafe_allow_html=True)
             idx = pantry.items.index(e.item)
             if row[1].button("Usei", key=f"used_{i}", use_container_width=True):
                 pantry.items.pop(idx)
@@ -210,6 +260,30 @@ with tab_main:
                     st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
                                                 "ms": round(t.ms, 1)} for t in res.trace]),
                                  hide_index=True, use_container_width=True)
+
+# ------------------------------------------------------------------ aba Perguntas
+with tab_ask:
+    st.subheader("Pergunte sobre conservação e aproveitamento")
+    st.markdown("O **roteador** decide onde buscar: nas **receitas** (Wikilivros), nos **documentos** "
+                "(Guia Alimentar e cartilhas, com a página citada) ou nos dois. Ex.: *o tomate está ficando "
+                "mole, o que eu faço?*")
+    risky = at_risk_items(assess(pantry.items, date.today()))
+    if risky:
+        c1, c2 = st.columns([3, 2])
+        pick = c1.selectbox("⚠️ Itens com alerta de frescor ou vencendo", risky)
+        if c2.button("O que faço com ele?", key="alert_ask", use_container_width=True):
+            with st.spinner("Buscando nas cartilhas e nas receitas…"):
+                st.session_state.ask = orch.ask(alert_question(pick), list(pantry.items), date.today(),
+                                                alert=True, assume_staples=assume_staples)
+    with st.form("ask_form"):
+        question = st.text_input("Sua pergunta", placeholder="ex.: como guardar alface para não murchar?")
+        if st.form_submit_button("Perguntar", type="primary", use_container_width=True) and question.strip():
+            with st.spinner("Os agentes estão trabalhando…"):
+                st.session_state.ask = orch.ask(question.strip(), list(pantry.items), date.today(),
+                                                assume_staples=assume_staples)
+    if st.session_state.get("ask") is not None:
+        show_ask(st.session_state.ask)
+    st.caption("O app não diz se um alimento está próprio para consumo: na dúvida, descarte.")
 
 # ------------------------------------------------------------------ aba 2
 with tab_cmp:
@@ -318,20 +392,20 @@ with tab_mon:
         "zd-rag-receitas": ["hybrid_recall_at_10", "hybrid_mrr"],
         "zd-frescor": ["f1_macro", "recall_estragado"],
         "zd-explicacao": ["citacoes_validas", "afirmacoes_seguro"],
+        "zd-rag-documentos": ["hybrid_page_recall_at_5", "roteador_acuracia", "pagina_citada_correta"],
     })), hide_index=True, use_container_width=True,
         column_config={"modelo": "Modelo", "producao": "Produção", "metricas": "Métricas do portão",
                        "desde": "Desde (UTC)"})
     st.caption("Versões e métricas do registro do MLflow (make status). Mudanças valem após reiniciar o app.")
 
     st.subheader("Explicações com LLM (LLMOps)")
-    events = telemetry.read_events()
+    all_events = telemetry.read_events()
+    events = [e for e in all_events if e.get("tipo", "explicacao") == "explicacao"]
+    questions = [e for e in all_events if e.get("tipo") == "pergunta"]
     if not events:
         st.info("Nenhuma explicação registrada ainda. Use **Sugerir receitas** na primeira aba.")
     else:
         s = telemetry.summarize(events)
-
-        def pct(v):
-            return "—" if v is None else f"{v:.0%}"
 
         c = st.columns(4)
         c[0].metric("Explicações", s["explicacoes"])
@@ -352,3 +426,20 @@ with tab_mon:
                      use_container_width=True)
         st.caption("Log local em data/telemetry/llm_calls.jsonl. Não guarda nada da despensa (nomes, "
                    "quantidades ou datas), só origem, modelo, versão do prompt, motivo e tempo.")
+
+    st.subheader("Respostas às perguntas (documentos)")
+    if not questions:
+        st.info("Nenhuma pergunta registrada ainda. Use a aba **Perguntas**.")
+    else:
+        q = telemetry.summarize(questions)
+        c = st.columns(4)
+        c[0].metric("Perguntas", q["explicacoes"])
+        c[1].metric("Chamadas ao LLM", q["chamadas_llm"])
+        c[2].metric("Barradas", f"{q['barradas_por_citacao']} ({pct(q['taxa_barradas'])})")
+        c[3].metric("Tempo p95 do LLM", "—" if q["p95_ms_llm"] is None else f"{q['p95_ms_llm'] / 1000:.1f} s")
+        st.caption("Barrada = não citou os trechos, citou um trecho que não existe ou afirmou que um alimento "
+                   "está seguro. O log não guarda o texto da pergunta.")
+        st.dataframe(pd.DataFrame(telemetry.by_prompt_version(questions)), hide_index=True,
+                     use_container_width=True,
+                     column_config={"taxa_barradas": st.column_config.NumberColumn(format="percent"),
+                                    "taxa_fallback": st.column_config.NumberColumn(format="percent")})

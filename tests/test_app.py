@@ -72,3 +72,9 @@ def test_restart_note_text():
     from zerodesperdicio.app_support import RESTART_NOTE
 
     assert RESTART_NOTE == "Promoções e voltas atrás valem após reiniciar o app."
+
+
+def test_camera_e_desenhada_antes_da_lista_da_despensa():
+    # o que a Câmera salva precisa aparecer na lista na mesma execução
+    fonte = Path(APP).read_text(encoding="utf-8")
+    assert fonte.index("render_camera_tab(orch") < fonte.index("with tab_main:")
