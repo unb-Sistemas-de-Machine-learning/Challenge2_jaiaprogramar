@@ -11,6 +11,10 @@ def _grava(pasta, recall=0.81, f1=0.95):
                                                            "pref_hybrid": {"recall@10": 0.7, "mrr": 0.4}}))
     metricas = {k: f1 for k in ("acuracia", "f1_macro", "f1_fresco", "f1_estragado", "recall_estragado")}
     (pasta / "frescor_eval.json").write_text(json.dumps({"modelos": {"v2_classificador_treinado": metricas}}))
+    (pasta / "docs_retrieval_eval.json").write_text(json.dumps({
+        "hybrid": {"page_recall@5": 0.87, "mrr": 0.74}, "router": {"acuracia": 0.96, "eval_set": "r"},
+        "answers": {"metrics": {"citacoes_validas": 1.0, "pagina_citada_correta": 0.77,
+                                "afirmacoes_seguro": 0.0}}, "eval_set": "d"}))
 
 
 def test_relatorios_bons_passam(tmp_path):

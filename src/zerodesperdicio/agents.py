@@ -231,6 +231,8 @@ class Orchestrator:
         self.rag = rag
         self._docs = docs  # índice de documentos; aberto só no primeiro uso
         self._docs_error: str | None = None
+        self.docs_weights: dict[str, float] | None = None  # pesos da versão em produção; None = do código
+        self.docs_k: int | None = None                     # trechos por resposta, idem
         self._vision = vision  # Agente de Visão; criado só no primeiro uso (carrega o CLIP)
         self.vision_model_path = None  # classificador da versão em produção; None = o do repositório
         self.recipes = recipes
@@ -275,6 +277,9 @@ class Orchestrator:
                 self._docs = open_index(self.recipe_agent.vector.embedder)
             except Exception as e:  # noqa: BLE001 - sem base de documentos o app segue com receitas
                 self._docs_error = str(e)
+        pesos = getattr(self, "docs_weights", None)
+        if self._docs is not None and pesos:
+            self._docs.weights = pesos
         return self._docs
 
     @property
@@ -282,10 +287,11 @@ class Orchestrator:
         return self._docs_error
 
     def ask(self, question: str, items: list[PantryItem] = (), today: date | None = None, *,
-            alert: bool = False, k: int = 4, top_n: int = 3, restrictions: list[str] = (),
+            alert: bool = False, k: int | None = None, top_n: int = 3, restrictions: list[str] = (),
             assume_staples: bool = True) -> AskResult:
         """Pergunta livre (ou alerta de frescor): o roteador escolhe as bases e a resposta cita a página."""
         today = today or date.today()
+        k = k or getattr(self, "docs_k", None) or 4
         trace: list[TraceStep] = []
         r = self.router_agent.run(question, trace, alert=alert)
         hits, warning = [], None

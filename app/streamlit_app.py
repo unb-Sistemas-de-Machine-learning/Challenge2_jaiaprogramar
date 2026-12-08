@@ -14,7 +14,7 @@ import streamlit as st
 from zerodesperdicio import config
 from zerodesperdicio.agents import DataNotReady, Request, alert_question
 from zerodesperdicio import feedback, telemetry
-from zerodesperdicio.mlops import frescor
+from zerodesperdicio.mlops import documentos, frescor
 from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
                                          registry_overview)
 from zerodesperdicio.camera_ui import render_camera_tab
@@ -92,6 +92,16 @@ def get_vision_model(root: str):
 vision_model = get_vision_model(str(config.root()))
 orch.vision_model_path, orch.vision_version = vision_model.caminho, vision_model.versao
 orch.vision_notice = vision_model.aviso
+
+
+@st.cache_resource(show_spinner=False)
+def get_docs_config(root: str):
+    return documentos.config_de_producao()
+
+
+# idem para a busca nos documentos (pesos e número de trechos)
+docs_config = get_docs_config(str(config.root()))
+orch.docs_weights, orch.docs_k = docs_config.pesos, docs_config.k
 
 data_manifest = json.loads(config.manifest_path().read_text(encoding="utf-8"))
 index_manifest = read_manifest(config.index_dir()) or {}
