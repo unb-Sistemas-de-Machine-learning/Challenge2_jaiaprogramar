@@ -155,6 +155,7 @@ class ExplanationAgent:
                 "origem": exp.source, "modelo": self.llm.name if self.llm else None,
                 "prompt_versao": PROMPT_VERSION, "prompt_hash": prompt_hash(),
                 "motivo": exp.reason, "erro": exp.error, "ms": round(t.ms, 1), "n_sugestoes": len(suggestions),
+                **(getattr(self.llm, "last_usage", None) or {}),
             })
         detail = f"redigida por {'LLM (' + self.llm.name + ')' if exp.source == 'llm' else 'regras'}"
         if exp.error:
@@ -231,6 +232,7 @@ class Orchestrator:
         self._docs = docs  # índice de documentos; aberto só no primeiro uso
         self._docs_error: str | None = None
         self._vision = vision  # Agente de Visão; criado só no primeiro uso (carrega o CLIP)
+        self.vision_model_path = None  # classificador da versão em produção; None = o do repositório
         self.recipes = recipes
         self.lexical = LexicalIndex(recipes)
         self.llm = llm
@@ -259,7 +261,9 @@ class Orchestrator:
         """Foto de fruta ou hortaliça -> (VisionResult, rastro). Só avalia aparência; não atesta segurança."""
         if self._vision is None:
             from .vision.agent import VisionAgent  # import tardio: evita carregar o CLIP sem necessidade
-            self._vision = VisionAgent()
+            from .vision.train_classifier import FreshnessClassifierService
+            caminho = getattr(self, "vision_model_path", None)
+            self._vision = VisionAgent(FreshnessClassifierService(model_path=caminho) if caminho else None)
         trace: list = []
         return self._vision.run_trace(imagem, trace, nome, hoje), trace
 

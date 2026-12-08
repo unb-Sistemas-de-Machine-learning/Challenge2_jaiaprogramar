@@ -25,7 +25,7 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [ ] Base de frescor baixada, licença confirmada, versionada no DVC (Eduardo)
 - [ ] Linha de base zero-shot e primeiro classificador treinado (Vitor) — ADR 0005
 - [x] PDFs divididos em trechos com página, busca híbrida e 30 perguntas de avaliação (Gabriel) — ADRs 0006 e 0009
-- [~] Parcial: registro, marca `producao`, portão e volta atrás feitos (zd-rag-receitas); DVC no pipeline pendente (Pedro) — ADR 0007
+- [x] Registro, marca `producao`, portão, volta atrás e pipeline DVC (Pedro) — ADR 0007
 
 ## Semana 5 — 23 a 29/11: integração completa
 
@@ -36,12 +36,12 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 - [ ] Ingestão dos PDFs com manifesto; mutirão de fotos rotuladas (Eduardo + todos)
 - [ ] Classificador melhorado e testado nas fotos do grupo; comparação de motores de OCR (Vitor)
 - [x] Roteador entre as duas bases, resposta com citação de página, avaliação (roteador, citações, fidelidade) e registro `zd-rag-documentos` no MLflow (Gabriel) — ADR 0010
-- [ ] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas); monitoramento e gatilho de retreino; Docker (Pedro)
+- [x] CI com portão de métricas; LLMOps (versão do prompt, log de chamadas, tokens); monitoramento e gatilho de retreino; Docker (Pedro)
 
 ## Semana 6 — 30/11 a 06/12: testes e relatório
 
 - [ ] Teste com usuários (2 pessoas por integrante)
-- [ ] Avaliação final e congelamento das versões de produção (Pedro)
+- [~] Avaliação final e versões congeladas em `docs/versoes-producao.md`; falta avaliar o `zd-explicacao` com chave de API (Pedro)
 - [ ] Relatório (cada pessoa escreve a seção da sua parte) e ensaio da apresentação
 
 ## Combinados

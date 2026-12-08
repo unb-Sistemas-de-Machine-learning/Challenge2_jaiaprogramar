@@ -36,11 +36,13 @@ class ClaudeLLM:
         self.client = client or anthropic.Anthropic(timeout=90.0, max_retries=2)
         self.model = model or os.environ.get("ZD_LLM_MODEL", DEFAULT_MODEL)
         self.name = self.model
+        self.last_usage: dict[str, int] | None = None  # tokens da última chamada (monitoramento)
 
     def complete(self, system: str, user: str) -> str:
         kwargs = dict(model=self.model, max_tokens=16000, system=system,
                       messages=[{"role": "user", "content": user}],
                       output_config={"effort": "low"})
+        self.last_usage = None
         try:
             if self.model in FALLBACK_MODELS:
                 resp = self.client.beta.messages.create(
@@ -59,6 +61,9 @@ class ClaudeLLM:
             raise LLMError(f"A API respondeu com erro {e.status_code}.") from e
         except anthropic.APIConnectionError as e:
             raise LLMError("Sem conexão com a API do LLM (verifique a rede).") from e
+        usage = getattr(resp, "usage", None)
+        if usage is not None:
+            self.last_usage = {"tokens_entrada": usage.input_tokens, "tokens_saida": usage.output_tokens}
         if resp.stop_reason == "refusal":
             raise LLMRefusal("O modelo recusou o pedido.")
         text = "".join(b.text for b in resp.content if b.type == "text").strip()

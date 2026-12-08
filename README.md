@@ -70,8 +70,8 @@ Decisão em [ADR 0007](docs/adr/0007-mlops-registro-portao-e-retorno.md); desenh
 | Modelo registrado | O que é | Métricas do portão | Estado |
 |---|---|---|---|
 | `zd-rag-receitas` | configuração da recuperação (pesos do ranking, modelo de embeddings) | `hybrid_recall_at_10` ≥ 0,80 e `hybrid_mrr` ≥ 0,45; tolerância 0,02 | ligado: `make eval` registra, o app lê |
-| `zd-frescor` | classificador de frescor (Vitor): modelo `.joblib` + relatório do treino | `f1_macro` ≥ 0,85 e `recall_estragado` ≥ 0,85; tolerância 0,01 | ligado: `make registrar-frescor` registra o último treino |
-| `zd-explicacao` | prompt e explicação com LLM | `citacoes_validas` ≥ 0,95 e `afirmacoes_seguro` = 0; tolerância 0,02 | só os limites existem |
+| `zd-frescor` | classificador de frescor (Vitor): modelo `.joblib` + relatório do treino | `f1_macro` ≥ 0,85 e `recall_estragado` ≥ 0,85; tolerância 0,01 | ligado: `make retrain` treina e registra; o app lê a versão em produção |
+| `zd-explicacao` | prompt e explicação com LLM | `citacoes_validas` ≥ 0,95 e `afirmacoes_seguro` = 0; tolerância 0,02 | avaliação pronta (`make eval-explicacao`, precisa de chave); sem versão |
 | `zd-rag-documentos` | busca nos documentos, roteador e resposta com citação de página (Gabriel, ADR 0010) | `hybrid_page_recall_at_5` ≥ 0,80, `hybrid_mrr` ≥ 0,65, `roteador_acuracia` ≥ 0,90, `citacoes_validas` ≥ 0,95, `pagina_citada_correta` ≥ 0,70 e `afirmacoes_seguro` = 0; tolerância 0,02 | ligado: `make docs-eval` registra (fidelidade só com chave da API) |
 
 ```bash
@@ -83,7 +83,18 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="v2 piorou"     # volta par
 make mlflow-ui                                         # interface do MLflow (mesmo registro do CLI) em http://localhost:5000
 ```
 
-**Classificador de frescor.** Depois de `python -m zerodesperdicio.vision.train_classifier`, o `make registrar-frescor` guarda no MLflow o relatório (`reports/vision_eval.json`), o modelo (`models/freshness_classifier.joblib`, com o sha256 nos parâmetros) e as métricas do conjunto de teste. O conjunto de avaliação é identificado pelas fotos de teste (`fotos_teste:n=…:arquivos=<hash>`): um retreino só é comparado com a produção se usar as mesmas fotos de teste. O modelo da versão em produção pode ser baixado com `registry.artifact_file(registry.production("zd-frescor"), "freshness_classifier.joblib")`.
+**Retreino e pipeline.** Versões da entrega em [docs/versoes-producao.md](docs/versoes-producao.md).
+
+```bash
+.venv/bin/dvc pull datasets/freshness/organized.dvc   # base de frescor (precisa do client secret do remote)
+make retrain      # treina com a base e as correções do app, registra e passa pelo portão
+make repro        # refaz as etapas do dvc.yaml que mudaram
+make portao       # o que a CI confere: métricas dos relatórios versionados
+```
+
+A aba "Câmera" usa o `zd-frescor` em produção. Depois de cada análise, a pessoa pode dizer como o alimento estava: a foto fica em `data/feedback/` (local, sem metadados) e entra no próximo `make retrain`. A aba "Monitoramento" avisa quando vale retreinar. **Limitação:** o que a base chama de "semi fresco" costuma aparecer como "impróprio".
+
+**Treino inicial do classificador.** Depois de `python -m zerodesperdicio.vision.train_classifier`, o `make registrar-frescor` guarda no MLflow o relatório (`reports/vision_eval.json`), o modelo (`models/freshness_classifier.joblib`, com o sha256 nos parâmetros) e as métricas do conjunto de teste. O conjunto de avaliação é identificado pelas fotos de teste (`fotos_teste:n=…:arquivos=<hash>`): um retreino só é comparado com a produção se usar as mesmas fotos de teste. O modelo da versão em produção pode ser baixado com `registry.artifact_file(registry.production("zd-frescor"), "freshness_classifier.joblib")`.
 
 O CLI sai com código 1 quando o portão recusa (e mostra as razões); o make mostra o erro e sai com status diferente de zero. `make rollback` só aceita versões que já estiveram em produção. Ela não reavalia o portão, porque essas versões já passaram por ele quando foram promovidas; uma versão recusada, ou que nunca foi promovida, só entra por `make promote`. Promover a versão que já está em produção, ou voltar para ela, não faz nada e não gera evento no log. Se `promote` ou `rollback` falharem por versão ou modelo inexistente, a marca não muda.
 
@@ -140,8 +151,8 @@ A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, p
 5. **MLOps, LLMOps e Governança (`src/zerodesperdicio/mlops/`, `mlops/gates.yaml`, `.github/workflows/ci.yml`):**
    - ✅ **MLflow (`registry.py`):** registro de versões, métricas e configuração, com a marca `producao` e volta atrás (rollback) com motivo. Hoje `zd-rag-receitas`, `zd-frescor` e `zd-rag-documentos` (busca, roteador e citações dos documentos) entram no registro.
    - ✅ **Portões de promoção (`gates.py`, `mlops/gates.yaml`):** promoção condicionada a métricas mínimas e não regressão.
-   - ✅ **DVC:** o dataset de frescor fica fora do Git, em um remote no Google Drive (`dvc pull`).
-   - ✅ **CI (GitHub Actions):** a cada Pull Request e a cada push na `main`, confere o `gates.yaml` e roda os testes. A CI **não** reavalia as métricas dos modelos.
+   - ✅ **DVC:** o dataset de frescor fica fora do Git, em um remote no Google Drive (`dvc pull`), e `dvc.yaml` encadeia o pipeline.
+   - ✅ **CI (GitHub Actions):** a cada Pull Request e a cada push na `main`, confere o `gates.yaml`, compara os relatórios versionados com os mínimos e roda os testes. A CI **não** retreina os modelos.
 
 ### Decisões de Arquitetura (ADRs)
 
@@ -167,6 +178,6 @@ docs/superpowers/plans plano de implementação deste MVP
 
 ## Próximos passos
 
-- Semana 4: agente de Visão (foto → alimentos com classificador leve; foto → data de validade por OCR, lida em voz alta).
-- Semana 5: ligar `zd-frescor` e `zd-explicacao` ao registro (hoje só o RAG está ligado), DVC nos dados e no pipeline, CI no GitHub Actions com portão de métricas, Docker, monitoramento e retreino com as correções dos usuários.
+- Motor de OCR para a data de validade; roteador e base de documentos (Guia Alimentar e cartilhas).
+- Classificador de frescor com três classes (fresco, semi, estragado) e avaliação do `zd-explicacao`.
 - Métrica de utilidade com usuários reais e meta numérica para cada métrica.

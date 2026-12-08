@@ -13,7 +13,8 @@ import streamlit as st
 
 from zerodesperdicio import config
 from zerodesperdicio.agents import DataNotReady, Request, alert_question
-from zerodesperdicio import telemetry
+from zerodesperdicio import feedback, telemetry
+from zerodesperdicio.mlops import frescor
 from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
                                          registry_overview)
 from zerodesperdicio.camera_ui import render_camera_tab
@@ -79,6 +80,18 @@ except DataNotReady as exc:
             ".venv/bin/python -I -m zerodesperdicio.index build      # gera o índice vetorial",
             language="bash")
     st.stop()
+
+
+
+@st.cache_resource(show_spinner=False)
+def get_vision_model(root: str):
+    return frescor.modelo_de_producao()
+
+
+# o classificador de frescor também vem do registro (marca `producao`); mudanças valem ao reiniciar
+vision_model = get_vision_model(str(config.root()))
+orch.vision_model_path, orch.vision_version = vision_model.caminho, vision_model.versao
+orch.vision_notice = vision_model.aviso
 
 data_manifest = json.loads(config.manifest_path().read_text(encoding="utf-8"))
 index_manifest = read_manifest(config.index_dir()) or {}
@@ -398,6 +411,19 @@ with tab_mon:
                        "desde": "Desde (UTC)"})
     st.caption("Versões e métricas do registro do MLflow (make status). Mudanças valem após reiniciar o app.")
 
+    st.subheader("Frescor por foto: correções e retreino")
+    situacao = feedback.situacao(vision_model.treinado_em)
+    c = st.columns(4)
+    c[0].metric("Análises", situacao["analises"])
+    c[1].metric("Respostas das pessoas", situacao["correcoes"])
+    c[2].metric("O app errou", situacao["erradas"])
+    c[3].metric("Erros nas últimas 30", "—" if situacao["taxa_correcao_30"] is None
+                else f"{situacao['taxa_correcao_30']:.0%}")
+    if situacao["retreinar"]:
+        st.warning(f"**Hora de retreinar:** {situacao['motivo']}. Rode `make retrain`.")
+    st.caption(f"O aviso de retreino aparece com {feedback.CORRECOES_PARA_RETREINAR} erros novos ou mais de "
+               f"{feedback.TAXA_PARA_RETREINAR:.0%} de erro nas últimas {feedback.JANELA} análises.")
+
     st.subheader("Explicações com LLM (LLMOps)")
     all_events = telemetry.read_events()
     events = [e for e in all_events if e.get("tipo", "explicacao") == "explicacao"]
@@ -416,6 +442,7 @@ with tab_mon:
                    f"erros: {s['erros']} · caíram para regras: {pct(s['taxa_fallback'])} das chamadas. "
                    "Uma resposta é barrada quando não cita as receitas recuperadas ou cita uma que não existe "
                    "(sinal de alucinação); a pessoa vê a explicação por regras.")
+        st.caption(f"Tokens enviados ao LLM: {s['tokens_entrada']} · recebidos: {s['tokens_saida']}.")
         st.markdown("**Por versão do prompt**")
         st.dataframe(pd.DataFrame(telemetry.by_prompt_version(events)), hide_index=True, use_container_width=True,
                      column_config={"taxa_barradas": st.column_config.NumberColumn(format="percent"),
