@@ -79,7 +79,8 @@ class VisionAgent:
         # Regra de Incerteza (Active Learning conservadora):
         # Se a probabilidade de deterioração estiver na faixa de ambiguidade (entre 25% e 70%),
         # mas nao for improprio (>= THRESHOLD_IMPROPRIO), marca para revisão humana
-        margem_incerteza = 0.25 <= pred.prob_estragar < THRESHOLD_IMPROPRIO
+        incerto = getattr(pred, "incerto", None)  # modelo de 3 classes já diz se está em dúvida
+        margem_incerteza = 0.25 <= pred.prob_estragar < THRESHOLD_IMPROPRIO if incerto is None else incerto
 
         if pred.status == "improprio_para_consumo":
             # Deterioracao severa: nao adicionar na despensa
@@ -87,8 +88,8 @@ class VisionAgent:
             data_estimada = today
             apto_para_consumo = False
             alerta = (
-                f"ATENCAO: {default_item_name} com deterioracao severa ou mofo detectado. "
-                "NAO CONSUMIR! Descarte adequadamente ou utilize para compostagem."
+                f"ATENÇÃO: {default_item_name} com deterioração severa ou mofo detectado. "
+                "NÃO CONSUMIR! Descarte adequadamente ou utilize para compostagem."
             )
         elif pred.sobe_prioridade:
             # Consumo urgente (perda de frescor mas ainda apto)
@@ -96,8 +97,8 @@ class VisionAgent:
             data_estimada = today + timedelta(days=dias_recomendados)
             apto_para_consumo = True
             alerta = (
-                f"Atencao: {default_item_name} apresenta perda de frescor. "
-                "Prioridade alta — consumir hoje ou amanha!"
+                f"Atenção: {default_item_name} apresenta perda de frescor. "
+                "Prioridade alta — consumir hoje ou amanhã!"
             )
         else:
             # Fresco
@@ -106,11 +107,11 @@ class VisionAgent:
             apto_para_consumo = True
             alerta = (
                 f"{default_item_name} aparenta estar fresco. "
-                "Lembre-se: o app nao garante seguranca alimentar; confira cheiro e textura."
+                "Lembre-se: o app não garante segurança alimentar; confira cheiro e textura."
             )
 
         if margem_incerteza:
-            alerta += " (Classificacao incerta: favor confirmar o estado do alimento na tela)."
+            alerta += " (Classificação incerta: favor confirmar o estado do alimento na tela)."
 
         # Item para a despensa: somente se apto para consumo
         if apto_para_consumo:

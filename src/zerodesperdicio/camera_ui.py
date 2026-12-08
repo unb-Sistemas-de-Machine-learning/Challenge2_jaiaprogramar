@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 from datetime import date
 
 import pandas as pd
@@ -123,11 +124,13 @@ def _correcao(foto: bytes, r: dict, status: str) -> None:
         return
     st.markdown("**Como o alimento estava de verdade?** (opcional)")
     st.caption("Ao responder, a foto fica guardada neste computador, em data/feedback/, para retreinar o modelo.")
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns(3)
     rotulo = None
     if c1.button("Estava fresco", key="cam_fb_fresco", use_container_width=True):
         rotulo = "fresco"
-    if c2.button("Estava estragando", key="cam_fb_estragado", use_container_width=True):
+    if c2.button("Passando: usar logo", key="cam_fb_semi", use_container_width=True):
+        rotulo = "semi"
+    if c3.button("Estava estragado", key="cam_fb_estragado", use_container_width=True):
         rotulo = "estragado"
     if rotulo:
         try:
@@ -140,8 +143,10 @@ def _correcao(foto: bytes, r: dict, status: str) -> None:
 
 
 def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
+    if os.environ.get("ZD_OCR", "").strip().lower() == "claude":
+        st.caption("Com `ZD_OCR=claude`, a foto da embalagem é enviada para a API da Anthropic para leitura do texto.")
     if st.button("Ler data de validade", key="cam_ler", type="primary"):
-        with st.spinner("Lendo o texto da embalagem…"):
+        with st.spinner("Lendo o texto da embalagem… (pode levar alguns segundos se precisar girar ou realçar a foto)"):
             texto, motor = ocr_texto(foto)
         st.session_state.cam_ocr = {"hash": h, "texto": texto, "motor": motor,
                                     "res": escolher_validade(texto) if texto else None}

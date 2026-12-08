@@ -31,9 +31,47 @@ stages:
           cache: false
   treinar_frescor:
     cmd: python -c "from zerodesperdicio.mlops import retreino as r; r.treinar(**r.caminhos_padrao())"
-    deps: [datasets/freshness/organized, src/zerodesperdicio/mlops/retreino.py]
+    deps:
+      - datasets/freshness/organized
+      - src/zerodesperdicio/mlops/retreino.py
+      - src/zerodesperdicio/vision/train_classifier.py
     outs:
       - models/frescor/classificador.joblib
     metrics:
       - reports/frescor_eval.json:
+          cache: false
+  baixar_documentos:
+    cmd: python -m zerodesperdicio.docs_pipeline fetch
+    deps: [src/zerodesperdicio/docs_pipeline.py]
+    outs:
+      - data/raw/docs:
+          persist: true
+  preparar_documentos:
+    cmd: python -m zerodesperdicio.docs_pipeline build
+    deps: [data/raw/docs, src/zerodesperdicio/docs_pipeline.py]
+    outs:
+      - data/processed/docs_pages.jsonl
+      - data/processed/docs_chunks.jsonl
+      - data/processed/docs_manifest.json:
+          cache: false
+  indexar_documentos:
+    cmd: python -m zerodesperdicio.docs_index build
+    deps: [data/processed/docs_chunks.jsonl, src/zerodesperdicio/docs_index.py]
+    outs:
+      - data/index_docs/docs_index_manifest.json:
+          cache: false
+  avaliar_documentos:
+    # sem LLM: determinístico e sem custo. `make docs-eval` avalia com LLM, se houver chave.
+    cmd: python -m zerodesperdicio.docs_eval --sem-llm
+    deps:
+      - data/processed/docs_chunks.jsonl
+      - data/index_docs/docs_index_manifest.json
+      - src/zerodesperdicio/docs_eval.py
+      - src/zerodesperdicio/docs_index.py
+      - src/zerodesperdicio/router.py
+      - src/zerodesperdicio/docs_answer.py
+      - eval/docs_questions.jsonl
+      - eval/router_questions.jsonl
+    metrics:
+      - reports/docs_retrieval_eval.json:
           cache: false

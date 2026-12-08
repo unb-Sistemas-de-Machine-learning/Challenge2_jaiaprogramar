@@ -213,7 +213,7 @@ def test_load_orchestrator_passes_rag(monkeypatch, parts):
     monkeypatch.setattr(agents.config, "recipes_path", lambda: P())
     monkeypatch.setattr(agents, "read_manifest", lambda d: {"recipes_sha256": hashlib.sha256(b"x").hexdigest()})
     monkeypatch.setattr(agents, "load_recipes", lambda p: recipes)
-    monkeypatch.setattr(agents, "FastEmbedder", lambda: FakeEmbedder())
+    monkeypatch.setattr(agents, "FastEmbedder", lambda nome=None: FakeEmbedder())  # recebe o modelo da configuração
     monkeypatch.setattr(agents, "VectorIndex", lambda d, e: vec)
     monkeypatch.setattr(agents, "get_llm", lambda: None)
     rag = RagConfig(candidates_per_source=5)

@@ -71,7 +71,7 @@ def rule_based(suggestions: list[Suggestion], entries: list[PantryEntry]) -> str
         falta = f" (falta: {', '.join(s.missing)})" if s.missing else " (você tem tudo)"
         parts.append(f"- {s.recipe.title}{falta}")
     if any(e.status in (ExpiryStatus.TODAY, ExpiryStatus.SOON) for e in entries):
-        parts.append("Antes de usar o que está vencendo, confira cheiro, aspecto e como foi guardado.")
+        parts.append("\nAntes de usar o que está vencendo, confira cheiro, aspecto e como foi guardado.")
     return "\n".join(parts)
 
 

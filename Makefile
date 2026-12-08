@@ -1,11 +1,11 @@
 PY := .venv/bin/python
 MLFLOW ?= .venv/bin/mlflow
 
-# MODEL, VERSION e MOTIVO vão pelo ambiente: o shell não interpreta aspas nem crase do valor.
+# MODEL, VERSION, MOTIVO e CONJUNTO_NOVO vão pelo ambiente: o shell não interpreta aspas nem crase do valor.
 # O próprio make expande '$' em valores da linha de comando: escreva '$$' para um '$' literal.
-export MODEL VERSION MOTIVO
+export MODEL VERSION MOTIVO CONJUNTO_NOVO TELAS CLASSES
 
-.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro docs docs-fetch docs-build docs-index docs-eval
+.PHONY: setup data fetch build index eval app test promote rollback status mlflow-ui registrar-frescor retrain eval-explicacao portao repro restaurar testar-navegador docs docs-fetch docs-build docs-index docs-eval
 
 setup:
 	uv sync --extra dev
@@ -45,7 +45,7 @@ test:
 	$(PY) -m pytest
 
 promote:
-	$(PY) -I -m zerodesperdicio.mlops promote --model "$$MODEL" --version "$$VERSION" --motivo "$$MOTIVO"
+	$(PY) -I -m zerodesperdicio.mlops promote --model "$$MODEL" --version "$$VERSION" --motivo "$$MOTIVO" $${CONJUNTO_NOVO:+--conjunto-novo}
 
 rollback:
 	$(PY) -I -m zerodesperdicio.mlops rollback --model "$$MODEL" --version "$$VERSION" --motivo "$$MOTIVO"
@@ -58,8 +58,9 @@ registrar-frescor:
 	$(PY) -I -m zerodesperdicio.mlops registrar-frescor
 
 # Treina com a base do DVC (+ correções do app), registra a candidata e passa pelo portão.
+# CLASSES=3 treina fresco / passando / estragado (ADR 0005). O padrão são 2 classes.
 retrain:
-	$(PY) -I -m zerodesperdicio.mlops retreinar
+	$(PY) -I -m zerodesperdicio.mlops retreinar $$([ "$$CLASSES" = 3 ] && echo --tres-classes)
 
 # Precisa de ANTHROPIC_API_KEY no .env: faz 30 chamadas ao LLM.
 eval-explicacao:
@@ -67,6 +68,15 @@ eval-explicacao:
 
 portao:
 	$(PY) -I -m zerodesperdicio.mlops conferir-relatorios
+
+# Máquina nova: depois de `dvc pull` e dos índices, recria as versões em produção sem retreinar.
+restaurar:
+	$(PY) -I -m zerodesperdicio.mlops restaurar
+
+# Abre o app num navegador sem interface, com webcam simulada. TELAS=pasta salva as capturas.
+testar-navegador:
+	uv run --with playwright playwright install chromium-headless-shell
+	uv run --with playwright python scripts/testar_navegador.py $${TELAS:+--telas "$$TELAS"}
 
 repro:
 	PATH="$(CURDIR)/.venv/bin:$$PATH" .venv/bin/dvc repro

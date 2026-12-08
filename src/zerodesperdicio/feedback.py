@@ -70,14 +70,15 @@ def registrar_analise(foto: str, status: str, confianca: float, versao: int | No
 
 
 def registrar_correcao(imagem: bytes, status_previsto: str, rotulo_certo: str) -> None:
-    """`rotulo_certo`: "fresco" ou "estragado" (inclui o que está começando a estragar)."""
+    """`rotulo_certo`: "fresco", "semi" (passando, usar logo) ou "estragado"."""
+    esperado = {"fresco": "fresco", "semi": "consumir_urgente", "estragado": "improprio_para_consumo"}
     ident = foto_id(imagem)
     destino = pasta()
     destino.mkdir(parents=True, exist_ok=True)
     Image.open(io.BytesIO(imagem)).convert("RGB").save(destino / f"{ident}.jpg", format="JPEG", quality=92)
     _anexar(destino / "correcoes.jsonl", {
         "quando": _agora(), "foto": ident, "imagem": f"{ident}.jpg", "status_previsto": status_previsto,
-        "rotulo_certo": rotulo_certo, "acertou": (status_previsto == "fresco") == (rotulo_certo == "fresco"),
+        "rotulo_certo": rotulo_certo, "acertou": status_previsto == esperado[rotulo_certo],
     })
 
 

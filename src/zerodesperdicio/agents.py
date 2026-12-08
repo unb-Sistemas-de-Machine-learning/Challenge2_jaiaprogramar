@@ -141,6 +141,12 @@ class RecipeAgent:
         return suggestions, removed
 
 
+def _zerar_uso(llm) -> None:
+    """Se esta resposta não chamar o LLM, não pode herdar os tokens da anterior."""
+    if llm is not None and hasattr(llm, "last_usage"):
+        llm.last_usage = None
+
+
 class ExplanationAgent:
     name = "Explicação"
 
@@ -148,6 +154,7 @@ class ExplanationAgent:
         self.llm = llm
 
     def run(self, suggestions, entries, trace) -> Explanation:
+        _zerar_uso(self.llm)
         with _Timer() as t:
             exp = explain(suggestions, entries, self.llm)
         if suggestions:  # LLMOps: um evento por explicação, sem dados da despensa
@@ -210,6 +217,7 @@ class AnswerAgent:
         self.llm = llm
 
     def run(self, question: str, hits: list, suggestions: list[Suggestion], trace: list[TraceStep]) -> Answer:
+        _zerar_uso(self.llm)
         with _Timer() as t:
             ans = docs_answer.answer(question, hits, suggestions, self.llm)
         telemetry.log_event({  # LLMOps: uma linha por pergunta, sem o texto da pergunta
@@ -217,6 +225,7 @@ class AnswerAgent:
             "prompt_versao": docs_answer.PROMPT_VERSION, "prompt_hash": docs_answer.prompt_hash(),
             "motivo": ans.reason, "erro": ans.error, "ms": round(t.ms, 1), "n_trechos": len(hits),
             "n_sugestoes": len(suggestions),
+            **(getattr(self.llm, "last_usage", None) or {}),
         })
         detail = f"redigida por {'LLM (' + self.llm.name + ')' if ans.source == 'llm' else 'regras'}"
         if ans.error:
@@ -231,6 +240,8 @@ class Orchestrator:
         self.rag = rag
         self._docs = docs  # índice de documentos; aberto só no primeiro uso
         self._docs_error: str | None = None
+        self.docs_weights: dict[str, float] | None = None  # pesos da versão em produção; None = do código
+        self.docs_k: int | None = None                     # trechos por resposta, idem
         self._vision = vision  # Agente de Visão; criado só no primeiro uso (carrega o CLIP)
         self.vision_model_path = None  # classificador da versão em produção; None = o do repositório
         self.recipes = recipes
@@ -275,6 +286,9 @@ class Orchestrator:
                 self._docs = open_index(self.recipe_agent.vector.embedder)
             except Exception as e:  # noqa: BLE001 - sem base de documentos o app segue com receitas
                 self._docs_error = str(e)
+        pesos = getattr(self, "docs_weights", None)
+        if self._docs is not None and pesos:
+            self._docs.weights = pesos
         return self._docs
 
     @property
@@ -282,10 +296,11 @@ class Orchestrator:
         return self._docs_error
 
     def ask(self, question: str, items: list[PantryItem] = (), today: date | None = None, *,
-            alert: bool = False, k: int = 4, top_n: int = 3, restrictions: list[str] = (),
+            alert: bool = False, k: int | None = None, top_n: int = 3, restrictions: list[str] = (),
             assume_staples: bool = True) -> AskResult:
         """Pergunta livre (ou alerta de frescor): o roteador escolhe as bases e a resposta cita a página."""
         today = today or date.today()
+        k = k or getattr(self, "docs_k", None) or 4
         trace: list[TraceStep] = []
         r = self.router_agent.run(question, trace, alert=alert)
         hits, warning = [], None
@@ -345,9 +360,15 @@ def check_data_ready() -> dict:
     return manifest
 
 
-def load_orchestrator(rag: RagConfig | None = None) -> Orchestrator:
-    check_data_ready()
-    rp = config.recipes_path()
-    recipes = load_recipes(rp)
-    vector = VectorIndex(config.index_dir(), FastEmbedder())
-    return Orchestrator(recipes, vector, get_llm(), rag or RagConfig())
+def load_orchestrator(rag: RagConfig | None = None, *, manifest: dict | None = None) -> Orchestrator:
+    """Monta o orquestrador. Com `manifest` (já conferido por quem chama) não refaz `check_data_ready`."""
+    rag = rag or RagConfig()
+    if manifest is None:
+        manifest = check_data_ready()
+    indexed = manifest.get("model")
+    if indexed and indexed != rag.embedding_model:
+        raise DataNotReady(f"O índice foi gerado com {indexed}, mas a configuração usa {rag.embedding_model}; "
+                           "gere o índice de novo.")
+    recipes = load_recipes(config.recipes_path())
+    vector = VectorIndex(config.index_dir(), FastEmbedder(rag.embedding_model))
+    return Orchestrator(recipes, vector, get_llm(), rag)

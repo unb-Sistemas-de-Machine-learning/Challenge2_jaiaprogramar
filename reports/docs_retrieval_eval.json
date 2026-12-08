@@ -240,7 +240,7 @@
           "cozinha_flv:p10",
           "alimentos_regionais:p201",
           "alimentos_regionais:p22",
-          "cozinha_flv:p12"
+          "guia_alimentar:p51"
         ]
       }
     },
@@ -647,8 +647,8 @@
           "cozinha_flv:p14",
           "cozinha_flv:p10",
           "alimentos_regionais:p137",
-          "cozinha_flv:p19",
-          "cozinha_flv:p20"
+          "cozinha_flv:p12",
+          "cozinha_flv:p15"
         ]
       }
     },
@@ -1458,5 +1458,5 @@
       }
     ]
   },
-  "run_at": "2026-12-07T12:57:17+00:00"
+  "run_at": "2026-12-08T02:03:26+00:00"
 }

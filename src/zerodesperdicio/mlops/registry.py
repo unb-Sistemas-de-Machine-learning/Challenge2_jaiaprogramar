@@ -88,10 +88,12 @@ def _git_commit() -> str:
 
 
 def _git_dirty() -> str:
-    """"sim" se arquivos versionados têm alterações não commitadas; "nao"; ou "desconhecido"."""
+    """"sim" se arquivos versionados têm alterações não commitadas (relatórios são saída e não contam);
+    "nao"; ou "desconhecido"."""
     try:
         out = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"], cwd=config._REPO_ROOT,
+            ["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)reports"],
+            cwd=config._REPO_ROOT,
             capture_output=True, text=True, timeout=5, check=True,
         )
         return "sim" if out.stdout.strip() else "nao"
@@ -144,6 +146,7 @@ def log_candidate(
 
     client = _client()
     exp_id = _experiment_id(client, model)
+    run_id = None
     try:
         run = client.create_run(exp_id)
         run_id = run.info.run_id
@@ -169,8 +172,15 @@ def log_candidate(
         run = client.get_run(run_id)
         mv = client.create_model_version(model, source=f"{run.info.artifact_uri}/config", run_id=run_id)
         return _to_version(client, mv)
-    except MlflowException as e:
-        raise RegistryError(f"Não foi possível registrar a candidata de {model}: {e}") from e
+    except Exception as e:
+        if run_id is not None:
+            try:
+                client.set_terminated(run_id, "FAILED")  # não deixa o run parecendo em andamento
+            except Exception:
+                pass
+        if isinstance(e, MlflowException):
+            raise RegistryError(f"Não foi possível registrar a candidata de {model}: {e}") from e
+        raise
 
 
 def get_version(model: str, version: int) -> Version:
@@ -249,8 +259,37 @@ def _restore_alias(client, model: str, previous: int | None) -> None:
         client.set_registered_model_alias(model, ALIAS, str(previous))
 
 
-def _log_or_undo(client, model: str, previous: int | None, entry: dict) -> None:
-    """Grava o evento; se falhar, desfaz a mudança da marca e avisa."""
+def _restore_tags(client, model: str, version: int, before: dict[str, str | None]) -> None:
+    """Devolve cada tag ao valor anterior (ou apaga a que não existia)."""
+    for key, old in before.items():
+        try:
+            if old is None:
+                client.delete_model_version_tag(model, str(version), key)
+            else:
+                client.set_model_version_tag(model, str(version), key, old)
+        except Exception:  # melhor esforço: a falha original é a que importa
+            pass
+
+
+def _set_alias(client, model: str, version: int, tags: dict[str, str]) -> dict[str, str | None]:
+    """Grava as tags e só então move a marca. Devolve o valor anterior das tags, para desfazer."""
+    MlflowException = _mlflow_exception()
+    before: dict[str, str | None] = {}
+    try:
+        current = client.get_model_version(model, str(version)).tags or {}
+        for k, v in tags.items():
+            before[k] = current.get(k)
+            client.set_model_version_tag(model, str(version), k, v)
+        client.set_registered_model_alias(model, ALIAS, str(version))
+    except MlflowException as e:
+        _restore_tags(client, model, version, before)
+        raise RegistryError(f"Não foi possível mover a marca {ALIAS}: {e}") from e
+    return before
+
+
+def _log_or_undo(client, model: str, previous: int | None, entry: dict,
+                 before: dict[str, str | None]) -> None:
+    """Grava o evento; se falhar, desfaz a mudança da marca e das tags e avisa."""
     try:
         _append_log(entry)
     except OSError as e:
@@ -259,18 +298,8 @@ def _log_or_undo(client, model: str, previous: int | None, entry: dict) -> None:
             undone = "A marca foi restaurada."
         except Exception:
             undone = "ATENÇÃO: não foi possível restaurar a marca anterior."
+        _restore_tags(client, model, entry["para"], before)
         raise RegistryError(f"Não foi possível gravar o log de promoções ({e}). {undone}") from e
-
-
-def _set_alias(client, model: str, version: int, tags: dict[str, str]) -> None:
-    MlflowException = _mlflow_exception()
-
-    try:
-        client.set_registered_model_alias(model, ALIAS, str(version))
-        for k, v in tags.items():
-            client.set_model_version_tag(model, str(version), k, v)
-    except MlflowException as e:
-        raise RegistryError(f"Não foi possível mover a marca {ALIAS}: {e}") from e
 
 
 def promote(
@@ -280,8 +309,15 @@ def promote(
     by: str,
     reason: str = "",
     gates: dict[str, GateSpec] | None = None,
+    new_set: bool = False,
 ) -> GateResult:
-    """Promove a versão para produção se passar no portão. Registra a decisão no log."""
+    """Promove a versão para produção se passar no portão. Registra a decisão no log.
+
+    `new_set`: o conjunto de avaliação mudou (outra base, por exemplo). Não compara com a produção,
+    só com os limites absolutos, e exige um motivo.
+    """
+    if new_set and not reason.strip():
+        raise RegistryError("Informe o motivo da promoção com conjunto novo.")
     if gates is None:
         gates = gates_mod.load_gates()
     if model not in gates:
@@ -297,15 +333,17 @@ def promote(
         current.metrics if current else None,
         candidate_set=candidate.tags.get("conjunto_avaliacao", ""),
         production_set=current.tags.get("conjunto_avaliacao") if current else None,
+        new_set=new_set,
     )
     client = _client()
+    before: dict[str, str | None] = {}
     if result.aprovado:
-        _set_alias(client, model, version,
-                   {"promovida_em": _now(), "promovida_por": by, "motivo": reason})
+        before = _set_alias(client, model, version,
+                            {"promovida_em": _now(), "promovida_por": by, "motivo": reason})
     entry = {
         "quando": _now(),
         "modelo": model,
-        "acao": "promocao" if result.aprovado else "promocao_recusada",
+        "acao": ("promocao_conjunto_novo" if new_set else "promocao") if result.aprovado else "promocao_recusada",
         "de": current.version if current else None,
         "para": version,
         "por": by,
@@ -314,9 +352,12 @@ def promote(
         "metricas": candidate.metrics,
     }
     if result.aprovado:
-        _log_or_undo(client, model, current.version if current else None, entry)
+        _log_or_undo(client, model, current.version if current else None, entry, before)
     else:
-        _append_log(entry)
+        try:
+            _append_log(entry)
+        except OSError as e:
+            result = GateResult(False, [*result.razoes, f"não foi possível gravar o log: {e}"])
     return result
 
 
@@ -340,8 +381,8 @@ def rollback(model: str, version: int, *, by: str, reason: str) -> None:
             f"A versão {version} de {model} nunca esteve em produção; a volta atrás só vale para versões "
             "que já estiveram. Para colocá-la em produção, use make promote (passa pelo portão).")
     client = _client()
-    _set_alias(client, model, version,
-               {"retorno_em": _now(), "retorno_por": by, "motivo": reason})
+    before = _set_alias(client, model, version,
+                        {"retorno_em": _now(), "retorno_por": by, "motivo": reason})
     _log_or_undo(client, model, current.version if current else None, {
         "quando": _now(),
         "modelo": model,
@@ -352,5 +393,4 @@ def rollback(model: str, version: int, *, by: str, reason: str) -> None:
         "motivo": reason,
         "razoes": [],
         "metricas": target.metrics,
-    }
-)
+    }, before)

@@ -1,0 +1,6 @@
+{
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "weights": {"coverage": 0.0, "urgency": 0.0, "semantic": 1.0},
+  "preference_weights": {"coverage": 0.0, "urgency": 0.0, "semantic": 1.0},
+  "candidates_per_source": 40
+}

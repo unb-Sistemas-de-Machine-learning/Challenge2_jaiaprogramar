@@ -61,6 +61,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", required=True, type=_positive_int)
     p.add_argument("--motivo", default="")
     p.add_argument("--por", default=None)
+    p.add_argument("--conjunto-novo", action="store_true",
+                   help="o conjunto de avaliação mudou: vale só os limites absolutos (exige --motivo)")
 
     r = sub.add_parser("rollback", help="volta a produção para outra versão, com motivo")
     r.add_argument("--model", required=True, type=_nonempty)
@@ -77,16 +79,20 @@ def _build_parser() -> argparse.ArgumentParser:
 
     t = sub.add_parser("retreinar", help="treina o frescor com a base do DVC, registra e tenta promover")
     t.add_argument("--so-registrar", action="store_true", help="registra a candidata sem tentar promover")
+    t.add_argument("--tres-classes", action="store_true",
+                   help="treina fresco / passando / estragado (o padrão são 2 classes)")
     t.add_argument("--por", default=None)
 
     sub.add_parser("avaliar-explicacao", help="avalia o LLM nas despensas fixas e registra a candidata")
+    rs = sub.add_parser("restaurar", help="recria as versões em produção a partir dos relatórios e do dvc pull")
+    rs.add_argument("--por", default=None)
     sub.add_parser("conferir-relatorios", help="portão de métricas sobre os relatórios versionados (CI)")
     return parser
 
 
 def _promote(args: argparse.Namespace) -> int:
     result = registry.promote(
-        args.model, args.version, by=_author(args), reason=args.motivo
+        args.model, args.version, by=_author(args), reason=args.motivo, new_set=args.conjunto_novo
     )
     print("APROVADO" if result.aprovado else "RECUSADO")
     for reason in result.razoes:
@@ -134,7 +140,7 @@ def _retreinar(args: argparse.Namespace) -> int:
     from zerodesperdicio.mlops import retreino  # sklearn só quando for treinar
 
     caminhos = retreino.caminhos_padrao()
-    retreino.treinar(**caminhos)
+    retreino.treinar(**caminhos, tres_classes=args.tres_classes)
     v = frescor.register_candidate(caminhos["saida_relatorio"], caminhos["saida_modelo"])
     print(f"{v.model}: candidata v{v.version} registrada (f1_macro={v.metrics['f1_macro']:.3f}, "
           f"recall_estragado={v.metrics['recall_estragado']:.3f})")
@@ -168,7 +174,16 @@ def _conferir_relatorios(_args: argparse.Namespace) -> int:
     return 0 if all(r.aprovado for r in resultados.values()) else 1
 
 
-_COMMANDS = {"promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri,
+def _restaurar(args: argparse.Namespace) -> int:
+    from zerodesperdicio.mlops import restaurar
+
+    resultado = restaurar.restaurar(by=_author(args))
+    for modelo, texto in resultado.items():
+        print(f"{modelo}: {texto}")
+    return 0 if all(t.startswith(("produção", "já tem")) for t in resultado.values()) else 1
+
+
+_COMMANDS = {"restaurar": _restaurar, "promote": _promote, "rollback": _rollback, "status": _status, "uri": _uri,
              "registrar-frescor": _registrar_frescor, "retreinar": _retreinar,
              "avaliar-explicacao": _avaliar_explicacao, "conferir-relatorios": _conferir_relatorios}
 

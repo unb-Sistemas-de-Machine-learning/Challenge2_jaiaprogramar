@@ -5,13 +5,15 @@ import json
 from pathlib import Path
 
 from zerodesperdicio import config
-from zerodesperdicio.mlops import frescor
+from zerodesperdicio.mlops import documentos, frescor
 from zerodesperdicio.mlops.gates import GateResult, check_gate, load_gates
 
 _FONTES = {
     "zd-rag-receitas": ("retrieval_eval.json", lambda r: {
-        "hybrid_recall_at_10": float(r["hybrid"]["recall@10"]), "hybrid_mrr": float(r["hybrid"]["mrr"])}),
+        f"{modo}_{nome}": float(r[modo][chave]) for modo in ("hybrid", "pref_hybrid")
+        for chave, nome in (("recall@10", "recall_at_10"), ("mrr", "mrr"))}),
     "zd-frescor": ("frescor_eval.json", frescor.metrics_from_report),
+    "zd-rag-documentos": ("docs_retrieval_eval.json", documentos.metrics_from_eval),
 }
 
 

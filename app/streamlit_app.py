@@ -14,7 +14,7 @@ import streamlit as st
 from zerodesperdicio import config
 from zerodesperdicio.agents import DataNotReady, Request, alert_question
 from zerodesperdicio import feedback, telemetry
-from zerodesperdicio.mlops import frescor
+from zerodesperdicio.mlops import documentos, frescor
 from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
                                          registry_overview)
 from zerodesperdicio.camera_ui import render_camera_tab
@@ -92,6 +92,16 @@ def get_vision_model(root: str):
 vision_model = get_vision_model(str(config.root()))
 orch.vision_model_path, orch.vision_version = vision_model.caminho, vision_model.versao
 orch.vision_notice = vision_model.aviso
+
+
+@st.cache_resource(show_spinner=False)
+def get_docs_config(root: str):
+    return documentos.config_de_producao()
+
+
+# idem para a busca nos documentos (pesos e número de trechos)
+docs_config = get_docs_config(str(config.root()))
+orch.docs_weights, orch.docs_k = docs_config.pesos, docs_config.k
 
 data_manifest = json.loads(config.manifest_path().read_text(encoding="utf-8"))
 index_manifest = read_manifest(config.index_dir()) or {}
@@ -199,8 +209,9 @@ with tab_main:
         if not entries:
             st.info("A despensa está vazia. Adicione alimentos ou clique em **Carregar exemplo**.")
         for i, e in enumerate(entries):
-            row = st.columns([6, 2, 2])
-            when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dias"
+            row = st.columns([4, 3, 4], gap="small")  # os dois botões precisam caber sem cortar o texto
+            plural = "" if e.days_left == 1 else "s"
+            when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dia{plural}"
             qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
             alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
             row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
@@ -453,6 +464,11 @@ with tab_mon:
                      use_container_width=True)
         st.caption("Log local em data/telemetry/llm_calls.jsonl. Não guarda nada da despensa (nomes, "
                    "quantidades ou datas), só origem, modelo, versão do prompt, motivo e tempo.")
+
+    custo = telemetry.custo_estimado(all_events)
+    if custo["usd"] is not None:
+        st.caption(f"Custo estimado do LLM (explicações e perguntas): US$ {custo['usd']:.4f} em "
+                   f"{custo['chamadas']} chamadas, pelo preço de tabela.")
 
     st.subheader("Respostas às perguntas (documentos)")
     if not questions:

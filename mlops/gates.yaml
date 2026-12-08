@@ -1,7 +1,9 @@
 # Portão de promoção (ADR 0007). Mudar um limite exige ADR.
 # minimos: maior é melhor; maximos: menor é melhor; tolerancia: quanto pode piorar contra a producao.
+# comparar: metricas sem minimo acordado; so nao podem piorar contra a producao (maior e melhor).
 zd-rag-receitas:
   minimos: {hybrid_recall_at_10: 0.80, hybrid_mrr: 0.45}
+  comparar: [pref_hybrid_recall_at_10, pref_hybrid_mrr]
   tolerancia: 0.02
 zd-frescor:
   minimos: {f1_macro: 0.85, recall_estragado: 0.85}

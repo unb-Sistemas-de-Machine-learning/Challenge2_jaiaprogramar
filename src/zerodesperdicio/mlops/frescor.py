@@ -36,7 +36,8 @@ def modelo_de_producao(*, model: str | None = None) -> ModeloFrescor:
         v = registry.production(model or MODEL)
         if v is None:
             return ModeloFrescor(None, None, None, f"Sem versão de frescor em produção: {padrao}")
-        caminho = registry.artifact_file(v, v.params.get("arquivo_modelo") or "freshness_classifier.joblib")
+        nome = v.params.get("arquivo_modelo_3classes") or v.params.get("arquivo_modelo")
+        caminho = registry.artifact_file(v, nome or "freshness_classifier.joblib")
         if not caminho.is_file():
             raise FileNotFoundError(caminho)
     except Exception:  # registro fora do ar, artefato apagado etc.
@@ -52,6 +53,8 @@ def metrics_from_report(report: dict) -> dict[str, float]:
         raise ValueError(f"Relatório sem as métricas {', '.join(missing)}: rode o treino de novo "
                          "(versão que calcula recall_estragado e separa treino e teste por foto).")
     metrics = {k: float(trained[k]) for k in _METRICS}
+    if "f1_macro_3_estados" in trained:
+        metrics["f1_macro_3_estados"] = float(trained["f1_macro_3_estados"])
     baseline = report["modelos"].get(_BASELINE, {})
     if "f1_macro" in baseline:
         metrics["baseline_f1_macro"] = float(baseline["f1_macro"])
@@ -89,9 +92,14 @@ def register_candidate(report_path: Path, model_path: Path, *, model: str | None
         "n_teste": str(ds.get("total_teste", "")),
         "files_hash": str(ds.get("files_hash", "")),
         "modelo_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
-        "arquivo_modelo": model_path.name,
         "treinado_em": str(ds.get("treinado_em", "")),
     }
+    if len(report.get("classes", [])) == 3:
+        # Nome de parâmetro diferente de propósito: o código antigo não acha o arquivo e usa o modelo do
+        # repositório, em vez de ler um modelo de 3 classes como se fosse de 2 (mostraria podre como fresco).
+        params |= {"formato_modelo": "3classes", "arquivo_modelo_3classes": model_path.name}
+    else:
+        params["arquivo_modelo"] = model_path.name
     return registry.log_candidate(
         model or MODEL, params=params, metrics=metrics, artifacts={_REPORT: report},
         eval_set=eval_set, files=[model_path],

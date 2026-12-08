@@ -6,7 +6,7 @@
   "total_treino_augmentado": 11352,
   "total_teste": 1051,
   "n_correcoes": 0,
-  "treinado_em": "2026-12-07T13:47:31+00:00",
+  "treinado_em": "2026-12-08T18:29:28+00:00",
   "files_hash": "1a2667774cd3a368",
   "test_files": [
    "produto_estragado/banana_4_7/0008924e61914569.jpg",
@@ -1062,9 +1062,14 @@
    "produto_fresco/tomato_1_10/ff3af0e3a4fca531.jpg"
   ]
  },
+ "classes": [
+  "fresco",
+  "estragado"
+ ],
  "selecao": {
   "pesos": "fresco 1, estragado 2",
   "C": 300.0,
+  "peso_nao_fresco": 2.0,
   "n_validacao": 995,
   "validacao": [
    {
@@ -1143,7 +1148,7 @@
   }
  },
  "fora_do_dominio": {
-  "descricao": "fotos do grupo (data/freshness_samples)",
+  "descricao": "amostras externas de data/freshness_samples (origem não registrada)",
   "n": 79,
   "acuracia": 0.810126582278481,
   "f1_macro": 0.8081593006313744,
