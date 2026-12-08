@@ -141,7 +141,7 @@ A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, p
 2. **Camada de Visão e Agente de Visão (`src/zerodesperdicio/vision/`):**
    - ✅ **Fruta ou hortaliça:** embeddings **CLIP (ONNX, em CPU)** associados a um classificador leve (`vision/agent.py`, `vision/train_classifier.py`). Hoje o classificador devolve três estados: `fresco`, `consumir_urgente` e `improprio_para_consumo`. O sistema nunca atesta segurança alimentar: só mostra alerta para conferência e uso prioritário.
    - ✅ **Produto industrializado, regras e confirmação:** `validade.py` acha a validade no texto lido (separando fabricação e lote) e a tela pede **confirmação humana** antes de gravar. Sem motor de OCR instalado, a mesma tela aceita a data digitada.
-   - 🔜 **Motor de OCR:** a escolha entre RapidOCR, Tesseract e Claude (visão) depende da comparação do Vitor. Enquanto isso, `camera_support.ocr_texto` usa RapidOCR ou Tesseract se estiverem instalados (`pip install rapidocr-onnxruntime`; `ZD_OCR=rapidocr|tesseract` força um).
+   - ✅ **Motor de OCR:** RapidOCR por padrão, escolhido por comparação medida (ADR 0011). Acertou a data em 5 de 12 fotos e não sugeriu data errada nas demais, então a digitação continua disponível. `ZD_OCR=tesseract|claude` troca o motor; com `claude`, a foto é enviada à API.
 
 3. **Despensa e Priorização (`src/zerodesperdicio/pantry.py`, `ranking.py`, `pipeline.py`):**
    - ✅ A validade e a urgência de cada item vêm de regras fixas, e itens vencidos nunca entram nas sugestões.
@@ -184,6 +184,6 @@ docs/superpowers/plans plano de implementação deste MVP
 
 ## Próximos passos
 
-- Motor de OCR para a data de validade; roteador e base de documentos (Guia Alimentar e cartilhas).
+- Melhorar a leitura da data de validade, medindo em fotos novas.
 - Rever o classificador de três classes (`make retrain CLASSES=3`) com fotos reais e avaliar o `zd-explicacao`.
 - Métrica de utilidade com usuários reais e meta numérica para cada métrica.

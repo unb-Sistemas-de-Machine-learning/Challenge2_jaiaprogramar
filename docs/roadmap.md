@@ -30,7 +30,7 @@ Papéis segundo Kreuzberger, Kühl e Hirschl (2023). Em equipe pequena, cada pes
 ## Semana 5 — 23 a 29/11: integração completa
 
 - [x] Alerta de frescor aumenta a prioridade na despensa (Ricardo) — ADR 0008
-- [~] Data lida pela câmera preenche o item: tela de confirmação e regras de leitura prontas; falta ligar o motor de OCR escolhido pelo Vitor (Ricardo + Vitor)
+- [x] Data lida pela câmera preenche o item, com confirmação da pessoa; motor RapidOCR (Ricardo + Vitor) — ADR 0011
 - [x] Busca de conservação (base 2) a partir do alerta: atalho na aba Perguntas (Ricardo + Gabriel) — ADR 0010
 - [ ] Protótipo no Figma das telas principais (Ricardo)
 - [x] Ingestão dos PDFs com manifesto: fonte, licença, data de download e hash (Eduardo + Gabriel) — `docs/datasets/docs-sources.md`

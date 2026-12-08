@@ -1,4 +1,4 @@
-# ADR 0009 — Escolha do motor de OCR para leitura de validade (RapidOCR)
+# ADR 0011 — Escolha do motor de OCR para leitura de validade (RapidOCR)
 
 **Status:** Aceito · 07/12/2026
 
