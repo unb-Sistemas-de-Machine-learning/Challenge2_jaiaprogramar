@@ -21,6 +21,7 @@ dependencies = [
   "matplotlib>=3.8",
   "mlflow>=3.18,<4",
   "pyyaml>=6",
+  "rapidocr-onnxruntime>=1.4",
 ]
 
 [project.optional-dependencies]

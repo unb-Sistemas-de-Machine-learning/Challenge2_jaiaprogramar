@@ -86,3 +86,27 @@ def test_motor_de_ocr_que_quebra_nao_derruba_a_tela(monkeypatch):
 
     texto, motor = ocr_texto(b"x")
     assert texto is None and "RapidOCR" in motor
+
+
+def test_ocr_tenta_rotacao_quando_original_nao_tem_data(monkeypatch):
+    import io
+    import types
+    from zerodesperdicio.camera_support import ocr_texto
+
+    buf = io.BytesIO()
+    Image.new("RGB", (20, 10), color=(255, 255, 255)).save(buf, format="PNG")
+    chamadas = []
+
+    class Rotacionado:
+        def __call__(self, img_bytes):
+            im = Image.open(io.BytesIO(img_bytes))
+            chamadas.append(im.size)
+            if im.size == (10, 20):  # após rotação de 90 graus
+                return ([([[0, 0]], "VAL 10/10/2027", 0.99)], 0.0)
+            return ([], 0.0)
+
+    monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", types.SimpleNamespace(RapidOCR=Rotacionado))
+    texto, motor = ocr_texto(buf.getvalue(), motor="rapidocr")
+    assert motor == "RapidOCR"
+    assert "VAL 10/10/2027" in texto
+    assert chamadas == [(20, 10), (10, 20)]

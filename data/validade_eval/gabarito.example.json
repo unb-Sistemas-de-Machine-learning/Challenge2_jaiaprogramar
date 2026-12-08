@@ -1,0 +1,12 @@
+[
+  {
+    "arquivo": "leite_01.jpg",
+    "validade": "2027-06-30",
+    "observacao": "Exemplo com apenas mes/ano (VAL 06/2027 -> ultimo dia do mes)"
+  },
+  {
+    "arquivo": "iogurte_02.jpg",
+    "validade": "15/12/2026",
+    "observacao": "Exemplo aceito tambem em DD/MM/YYYY"
+  }
+]
