@@ -18,5 +18,6 @@ SHA-256, produto e situação de cada imagem.
 imagens vêm de 5.206 fotos originais). Dividir treino e teste ao acaso colocaria cópias nos dois lados; a divisão
 é feita por foto original.
 
-> A completar: o mutirão de fotos rotuladas do grupo e a revisão de licença pendente em
+> A completar: o mutirão de fotos rotuladas do grupo (não realizado até agora); a origem e a licença das 79 imagens
+> de `data/freshness_samples/`, que não estão registradas; e a revisão de licença pendente em
 > `docs/datasets/freshness-sources.md`.

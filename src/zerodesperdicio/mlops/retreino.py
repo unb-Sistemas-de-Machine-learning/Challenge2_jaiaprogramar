@@ -307,7 +307,7 @@ def treinar(
         zero = np.array(linha_de_base(extrator, [base / a for a in arquivos_teste]))
         relatorio["modelos"]["v1_clip_zero_shot"] = {"descricao": "CLIP sem treino", **_metricas(y_teste, zero)}
 
-    # Teste de fora do domínio: as fotos do grupo, que não entram neste treino.
+    # Teste de fora do domínio: amostras de outra fonte, que não entram neste treino (origem não registrada).
     fora = []
     for rotulo, pasta in ((0, "fresco"), (1, "estragado")):
         raiz = Path(pasta_amostras) / pasta if pasta_amostras else None
@@ -319,7 +319,7 @@ def treinar(
                         extrator, cache)
         y = np.array([r for _, r in fora])
         relatorio["fora_do_dominio"] = {
-            "descricao": "fotos do grupo (data/freshness_samples)", "n": len(fora),
+            "descricao": "amostras externas de data/freshness_samples (origem não registrada)", "n": len(fora),
             **_metricas(y, _nao_fresco(_estados_previstos(modelo, x)) if tres else modelo.predict(x)),
             "frescas_vistas_como": _fracoes(_estados_previstos(modelo, x[y == 0])),
         }

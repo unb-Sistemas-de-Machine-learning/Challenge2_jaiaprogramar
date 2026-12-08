@@ -52,7 +52,7 @@ No retreino, a base tem cópias aumentadas (8.929 de 14.120 imagens), então div
 | CLIP sem treino (linha de base) | 0,684 | 0,892 | — |
 | **v2 em produção** | **0,888** | **0,953** | **13%** |
 
-Fora do domínio do treino (79 fotos do grupo), a v2 teve F1 0,808 e recall 0,947, mas ainda mostrou "impróprio" para 27% das frescas.
+Fora do domínio do treino (79 amostras externas, de origem não registrada), a v2 teve F1 0,808 e recall 0,947, mas ainda mostrou "impróprio" para 27% das frescas.
 
 **Reprodutibilidade.** `dvc repro` refez o treino com métricas e conjunto de teste idênticos. Num clone novo, `dvc pull`, índices e `make restaurar` levaram cerca de 5 minutos até o app rodar com as três versões.
 
@@ -77,6 +77,7 @@ Não adotamos feature store, Kubernetes nem servidor de inferência: não se jus
 - **"Semi fresco" aparece como "impróprio" em 84% dos casos** na versão em produção (v2). A candidata de três classes reduz para 8%, ao custo de mais podres mostrados como "consumir urgente" (0,3% para 5,1%); o portão aprovaria, e a promoção aguarda decisão da equipe.
 - **Erro varia por produto:** frescas mostradas como "impróprio" vão de 0% (pepino e melão-de-são-caetano) a 29% (berinjela); tomate 17%, banana 9%.
 - **Domínio:** a base tem 8 produtos fotografados em condições controladas.
+- **Fotos do grupo:** não foram feitas. As 79 amostras usadas como teste externo não têm origem nem licença registradas, e os nomes de parte delas indicam bancos de imagens.
 - **O prompt e o modelo do LLM** não voltam pela marca `producao`: voltar neles é voltar o código.
 - **`zd-explicacao`** tem avaliação pronta, mas nenhuma versão: faltou chave de API. A checagem de "afirmação de segurança" usa padrões de texto e não pega toda formulação.
 - **Registro local por máquina**; a marca `producao` não é compartilhada.

@@ -24,3 +24,5 @@ exigindo recall de não fresco no máximo 1 ponto abaixo do modelo de 2 classes.
 fresco. Números e perdas em `docs/relatorio/4-visao.md`. O código anterior não carrega esse formato (usa o modelo do
 repositório), para não ler estragado como fresco.
 
+As fotos do grupo previstas acima não foram feitas. O teste externo usa as 79 amostras de `data/freshness_samples/`,
+de origem e licença ainda não registradas.

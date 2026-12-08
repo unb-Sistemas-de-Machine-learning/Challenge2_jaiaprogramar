@@ -6,7 +6,7 @@
   "total_treino_augmentado": 11352,
   "total_teste": 1051,
   "n_correcoes": 0,
-  "treinado_em": "2026-12-08T16:39:34+00:00",
+  "treinado_em": "2026-12-08T17:19:44+00:00",
   "files_hash": "1a2667774cd3a368",
   "test_files": [
    "produto_estragado/banana_4_7/0008924e61914569.jpg",
@@ -1248,7 +1248,7 @@
   }
  },
  "fora_do_dominio": {
-  "descricao": "fotos do grupo (data/freshness_samples)",
+  "descricao": "amostras externas de data/freshness_samples (origem não registrada)",
   "n": 79,
   "acuracia": 0.759493670886076,
   "f1_macro": 0.7516956162117452,

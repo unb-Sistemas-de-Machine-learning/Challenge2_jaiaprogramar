@@ -17,10 +17,14 @@ mesmo CLIP sem treino.
 | v3: 3 classes (**candidata**) | 0,903 | 0,956 | 8% |
 
 **A decidir: promover a v3?** A favor: cada estado da tela vira uma classe; frescas mostradas como "impróprio" caem
-de 13,5% para 2,6%. Contra: podres mostrados como "consumir urgente" sobem de 0,3% para 5,1%, e nas 79 fotos do
-grupo o F1 cai de 0,808 para 0,752.
+de 13,5% para 2,6%. Contra: podres mostrados como "consumir urgente" sobem de 0,3% para 5,1%, e nas 79 amostras externas o F1
+cai de 0,808 para 0,752.
 
 **Limites.** Oito produtos fotografados em condições controladas; o app nunca diz que um alimento é seguro.
+
+> **Confirmar antes de entregar:** as 79 imagens de `data/freshness_samples/` não têm origem nem licença
+> registradas. O PR #1 as descreve como fotos reais de bancada e geladeira, mas nomes como `*_unsplash_*` e
+> `wiki_*` indicam que ao menos parte veio da internet. Registrar fonte e licença, ou retirá-las.
 
 **Data de validade (OCR).** Comparação de motores no PR #12, em revisão: preencher aqui com o resultado final,
 lembrando que 12 fotos são poucas e que o pipeline foi ajustado nessas mesmas fotos.
