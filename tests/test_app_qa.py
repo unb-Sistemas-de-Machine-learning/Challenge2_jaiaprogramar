@@ -148,7 +148,10 @@ def _app_with_fake_data(monkeypatch, tmp_path, info):
         "source": "s", "license": "l", "policy": "p", "built_at": "hoje", "stats": stats}), encoding="utf-8")
     fake = SimpleNamespace(recipes=[], llm=None)
     monkeypatch.setattr(app_support, "build_orchestrator", lambda: (fake, info))
-    return AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.toggle(key="advanced_mode").set_value(True).run()
+    at.button(key="nav_Dados e métricas").click().run()
+    return at
 
 
 def test_app_data_tab_shows_success_with_version(monkeypatch, tmp_path):

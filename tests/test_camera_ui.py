@@ -71,7 +71,7 @@ def test_descarte_conta_uma_vez_por_foto_e_avisa_que_a_foto_pode_errar(monkeypat
 
 def test_a_camera_so_liga_quando_a_pessoa_escolhe():
     at = AppTest.from_function(_app_camera, default_timeout=30).run()
-    assert at.radio(key="cam_origem").value == "📁 Enviar arquivo"
+    assert at.radio(key="cam_origem").value == "Enviar arquivo"
     assert not at.get("camera_input")
 
 

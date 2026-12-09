@@ -77,4 +77,4 @@ def test_restart_note_text():
 def test_camera_e_desenhada_antes_da_lista_da_despensa():
     # o que a Câmera salva precisa aparecer na lista na mesma execução
     fonte = Path(APP).read_text(encoding="utf-8")
-    assert fonte.index("render_camera_tab(orch") < fonte.index("with tab_main:")
+    assert fonte.index("render_camera_tab(orch") < fonte.rindex("render_pantry_section()")
