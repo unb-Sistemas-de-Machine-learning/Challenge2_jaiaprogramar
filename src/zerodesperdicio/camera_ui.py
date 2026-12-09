@@ -92,15 +92,15 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
             acao, item = aplicar_foto_na_despensa(pantry.items, r["nome"], res, qtd or "1 un")
             save()
             if acao == "adicionado":
-                st.success(f"{md_escape(item.name)} entrou na despensa. Vá em **Despensa e sugestões** "
-                           "e clique em *Sugerir receitas*.")
+                st.success(f"{md_escape(item.name)} entrou na despensa. Vá em **Despensa** "
+                           "e toque em *Sugerir receitas*.")
             elif acao == "prioridade_aumentada":
                 st.success(f"{md_escape(item.name)} agora vence antes na despensa e entra primeiro nas sugestões.")
             elif res.sobe_prioridade:
                 st.info("A despensa já tem este item com data igual ou mais próxima; nada mudou.")
             else:
                 st.info("A despensa já tem este item e a foto não indicou urgência, então nada mudou. "
-                        "Para registrar outra compra, adicione pela aba **Despensa e sugestões**.")
+                        "Para registrar outra compra, adicione pela seção **Despensa**.")
     else:
         st.caption("A análise por foto pode errar: confira o alimento antes de jogar fora. Se ele já está na "
                    "despensa, use **Descartei** na lista, para o descarte não ser contado duas vezes.")
@@ -192,7 +192,6 @@ def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
 
 def render_camera_tab(orch, pantry, save) -> None:
     hoje = date.today()
-    st.subheader("Câmera")
     st.caption(AVISO_SEGURANCA)
     if getattr(orch, "vision_version", None):
         st.caption(f"Classificador: zd-frescor v{orch.vision_version} (produção).")

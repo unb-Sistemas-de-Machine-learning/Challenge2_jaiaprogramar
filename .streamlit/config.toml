@@ -4,5 +4,11 @@ headless = true
 [browser]
 gatherUsageStats = false
 
+# Paleta do ADR 0012: verde e branco claro. Tema só claro.
 [theme]
-primaryColor = "#2E6B47"
+base = "light"
+primaryColor = "#1E4D32"
+backgroundColor = "#F3F7F3"
+secondaryBackgroundColor = "#FCFEFC"
+textColor = "#1E4D32"
+font = "sans serif"

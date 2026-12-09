@@ -137,7 +137,7 @@ def test_app_no_data_any_registry_state(monkeypatch, tmp_path, uri):
 
 
 # ------------------------------------------------------------ AppTest com dados falsos
-def _app_with_fake_data(monkeypatch, tmp_path, info):
+def _app_with_fake_data(monkeypatch, tmp_path, info, secao="dados"):
     monkeypatch.setenv("ZD_HOME", str(tmp_path))
     monkeypatch.setenv("ZD_PANTRY_FILE", str(tmp_path / "pantry.json"))
     config.manifest_path().parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +148,10 @@ def _app_with_fake_data(monkeypatch, tmp_path, info):
         "source": "s", "license": "l", "policy": "p", "built_at": "hoje", "stats": stats}), encoding="utf-8")
     fake = SimpleNamespace(recipes=[], llm=None)
     monkeypatch.setattr(app_support, "build_orchestrator", lambda: (fake, info))
-    return AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.session_state["secao"] = secao
+    at.session_state["modo_avancado"] = True  # Dados e Monitoramento só existem com o modo avançado ligado
+    return at.run()
 
 
 def test_app_data_tab_shows_success_with_version(monkeypatch, tmp_path):
@@ -176,3 +179,52 @@ def test_app_data_tab_shows_restart_note(monkeypatch, tmp_path, info):
     at = _app_with_fake_data(monkeypatch, tmp_path, info)
     assert not at.exception
     assert any(c.value == app_support.RESTART_NOTE for c in at.caption)
+
+
+# ------------------------------------------------------------ navegação (ADR 0012)
+def test_app_abre_no_inicio_sem_secoes_avancadas(monkeypatch, tmp_path):
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None), secao="inicio")
+    at.session_state["modo_avancado"] = False
+    at.run()
+    assert not at.exception
+    chaves = {b.key for b in at.button}
+    assert {"nav_inicio", "nav_despensa", "nav_perguntas", "nav_camera", "home_avancado"} <= chaves
+    assert not chaves & {"nav_avancado", "home_rag", "home_dados", "home_monitor"}
+
+
+def test_botao_da_barra_troca_de_secao(monkeypatch, tmp_path):
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None), secao="inicio")
+    at.button(key="nav_despensa").click().run()
+    assert not at.exception
+    assert at.session_state["secao"] == "despensa"
+    assert "load_example" in {b.key for b in at.button}
+
+
+def test_secao_avancada_com_modo_desligado_volta_ao_inicio(monkeypatch, tmp_path):
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None), secao="dados")
+    at.session_state["modo_avancado"] = False
+    at.run()
+    assert not at.exception
+    assert at.session_state["secao"] == "inicio"
+
+
+def test_pote_modo_avancado_liga_as_secoes_extras(monkeypatch, tmp_path):
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None), secao="inicio")
+    at.session_state["modo_avancado"] = False
+    at.run()
+    at.button(key="home_avancado").click().run()
+    assert not at.exception
+    assert at.session_state["modo_avancado"] is True
+    assert {"home_rag", "home_dados", "home_monitor", "nav_avancado"} <= {b.key for b in at.button}
+
+
+def test_item_salvo_pela_camera_aparece_na_despensa(monkeypatch, tmp_path):
+    from datetime import date
+
+    from zerodesperdicio.pantry import PantryItem
+
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None), secao="camera")
+    at.session_state["pantry"].items.append(PantryItem("manga", "2 unidades", date.today()))
+    at.button(key="nav_despensa").click().run()
+    assert not at.exception
+    assert any("manga" in m.value for m in at.markdown)

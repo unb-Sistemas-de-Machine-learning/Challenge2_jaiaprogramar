@@ -30,7 +30,9 @@ def test_app_with_real_data_suggests(monkeypatch, tmp_path):
     monkeypatch.setenv("ZD_PANTRY_FILE", str(tmp_path / "pantry.json"))
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
-    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = AppTest.from_file(APP, default_timeout=120)
+    at.session_state["secao"] = "despensa"  # a interface abre no Início; a despensa é uma seção
+    at.run()
     assert not at.exception
     at.button(key="load_example").click().run()
     assert not at.exception
@@ -74,7 +76,9 @@ def test_restart_note_text():
     assert RESTART_NOTE == "Promoções e voltas atrás valem após reiniciar o app."
 
 
-def test_camera_e_desenhada_antes_da_lista_da_despensa():
-    # o que a Câmera salva precisa aparecer na lista na mesma execução
+def test_despensa_e_camera_compartilham_a_mesma_lista():
+    # as seções nunca aparecem juntas: o que a Câmera salva vive em st.session_state.pantry
+    # (carregado uma vez) e a Despensa lê dali ao abrir
     fonte = Path(APP).read_text(encoding="utf-8")
-    assert fonte.index("render_camera_tab(orch") < fonte.index("with tab_main:")
+    assert fonte.count("store.load()") == 1
+    assert "render_camera_tab(orch, pantry, save)" in fonte

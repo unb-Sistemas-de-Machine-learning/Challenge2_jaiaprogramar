@@ -22,18 +22,14 @@ from zerodesperdicio.index import read_manifest
 from zerodesperdicio.ingredient_rules import STAPLES
 from zerodesperdicio.pantry import ExpiryStatus, PantryItem, PantryState, PantryStore, assess
 from zerodesperdicio.textutil import md_escape
+from zerodesperdicio.ui_components import STATUS_ICON, chave_pote, pote_html
+from zerodesperdicio.ui_theme import VERDE, aplicar_secao, aplicar_tema
 
-CHART_COLOR = "#3D8B5E"  # validado (dataviz) contra superfície clara e escura
-STATUS_ICON = {
-    ExpiryStatus.EXPIRED: "⛔",
-    ExpiryStatus.TODAY: "🔴",
-    ExpiryStatus.SOON: "🟠",
-    ExpiryStatus.OK: "🟢",
-    ExpiryStatus.UNKNOWN: "⚪",
-}
+CHART_COLOR = VERDE  # verde do tema sobre fundo branco claro (gráfico pede 3:1); o tema é só claro (ADR 0012)
 RESTRICTION_OPTIONS = ["lactose", "glúten", "frutos do mar", "carne", "amendoim", "ovo"]
 
 st.set_page_config(page_title="ZeroDesperdício", page_icon="🥕", layout="wide")
+aplicar_tema()
 
 
 @st.cache_resource(show_spinner="Carregando base de receitas e modelo de embeddings…")
@@ -66,8 +62,12 @@ def save():
     store.save(st.session_state.pantry)
 
 
-st.title("🥕 ZeroDesperdício")
-st.caption("Assistente de IA para aproveitar os alimentos que já estão em casa — Challenge 2 · Qualidade de Vida")
+st.session_state.setdefault("secao", "inicio")
+st.session_state.setdefault("modo_avancado", False)
+
+# o topo é um container com chave: a marca entra agora e o botão Ajustes entra depois que o orquestrador existe
+topo = st.container(key="topo", horizontal=True, vertical_alignment="center")
+topo.markdown('<div class="zd-marca">ZeroDesperdício</div>', unsafe_allow_html=True)
 
 try:
     orch, prod_info = get_orchestrator(str(config.root()))
@@ -106,28 +106,43 @@ orch.docs_weights, orch.docs_k = docs_config.pesos, docs_config.k
 data_manifest = json.loads(config.manifest_path().read_text(encoding="utf-8"))
 index_manifest = read_manifest(config.index_dir()) or {}
 
-# ------------------------------------------------------------------ barra lateral
-with st.sidebar:
-    st.subheader("Estado do sistema")
-    st.markdown(f"📚 **Base:** {len(orch.recipes):,} receitas".replace(",", "."))
-    st.caption(f"{data_manifest['source']} · {data_manifest['license']}")
-    st.markdown(f"🧭 **Índice:** {index_manifest.get('count', 0):,} vetores".replace(",", "."))
-    st.caption(index_manifest.get("model", ""))
-    if orch.llm is not None:
-        st.markdown(f"🤖 **LLM:** ligado ({orch.llm.name})")
-    else:
-        st.markdown("🤖 **LLM:** desligado — explicação por regras")
-        st.caption("Para ligar: copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.")
-    st.divider()
-    top_n = st.slider("Quantas sugestões", 3, 10, 5)
-    assume_staples = st.checkbox("Considerar que tenho água, sal, açúcar, óleo e pimenta", value=True)
-    st.divider()
-    st.caption("**Limites:** o app não diz se um alimento está próprio para consumo; datas e prioridades "
-               "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
-               "orientação de nutricionista.")
+# ------------------------------------------------------------------ ajustes (antiga barra lateral)
+with topo:
+    with st.popover("Ajustes", icon=":material/tune:"):
+        st.toggle("Modo avançado", key="modo_avancado",
+                  help="Mostra LLM × RAG, Dados e métricas e Monitoramento.")
+        top_n = st.slider("Quantas sugestões", 3, 10, 5)
+        assume_staples = st.checkbox("Considerar que tenho água, sal, açúcar, óleo e pimenta", value=True)
+        if st.session_state.modo_avancado:
+            st.divider()
+            st.subheader("Estado do sistema")
+            st.markdown(f"📚 **Base:** {len(orch.recipes):,} receitas".replace(",", "."))
+            st.caption(f"{data_manifest['source']} · {data_manifest['license']}")
+            st.markdown(f"🧭 **Índice:** {index_manifest.get('count', 0):,} vetores".replace(",", "."))
+            st.caption(index_manifest.get("model", ""))
+            if orch.llm is not None:
+                st.markdown(f"🤖 **LLM:** ligado ({orch.llm.name})")
+            else:
+                st.markdown("🤖 **LLM:** desligado — explicação por regras")
+                st.caption("Para ligar: copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.")
+        st.divider()
+        st.caption("**Limites:** o app não diz se um alimento está próprio para consumo; datas e prioridades "
+                   "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
+                   "orientação de nutricionista.")
 
-tab_main, tab_ask, tab_cam, tab_cmp, tab_data, tab_mon = st.tabs(
-    ["Despensa e sugestões", "Perguntas", "📷 Câmera", "LLM × RAG", "Dados e métricas", "Monitoramento"])
+# Seções (antes, abas). Só a seção ativa roda; a barra inferior e o Início trocam `st.session_state.secao`.
+SECOES_PRIMARIAS = (("inicio", "Início", ":material/home:"),
+                    ("despensa", "Despensa", ":material/shelves:"),
+                    ("perguntas", "Perguntas", ":material/forum:"),
+                    ("camera", "Câmera", ":material/photo_camera:"))
+SECOES_AVANCADAS = (("rag", "LLM × RAG", ":material/compare_arrows:"),
+                    ("dados", "Dados e métricas", ":material/bar_chart:"),
+                    ("monitor", "Monitoramento", ":material/monitor_heart:"))
+IDS_AVANCADAS = {sid for sid, _, _ in SECOES_AVANCADAS}
+
+
+def ir_para(secao: str) -> None:
+    st.session_state.secao = secao
 
 
 def pct(v):
@@ -173,73 +188,73 @@ def show_ask(ans_res) -> None:
                      hide_index=True, use_container_width=True)
 
 # ------------------------------------------------------------------ câmera
-# Desenhada antes da aba 1: o que a foto salvar já aparece na lista da despensa nesta execução.
-with tab_cam:
+def secao_camera() -> None:
     render_camera_tab(orch, pantry, save)
 
-# ------------------------------------------------------------------ aba 1
-with tab_main:
+
+# ------------------------------------------------------------------ despensa e sugestões
+def secao_despensa() -> None:
     if st.session_state.get("pantry_warning"):
         st.warning(st.session_state.pantry_warning)
     today = date.today()
-    left, right = st.columns([5, 7], gap="large")
+    esquerda, direita = st.columns([5, 7], gap="large")
 
-    with left:
+    with esquerda:
         st.subheader("Minha despensa")
-        with st.form("add_item", clear_on_submit=True):
-            c1, c2 = st.columns([3, 2])
-            name = c1.text_input("Alimento", placeholder="ex.: tomate")
-            qty = c2.text_input("Quantidade", placeholder="ex.: 3 unidades")
-            exp = st.date_input("Validade (deixe vazio se não souber)", value=None, format="DD/MM/YYYY")
-            if st.form_submit_button("Adicionar", use_container_width=True):
-                if name.strip():
-                    pantry.items.append(PantryItem(name.strip(), qty.strip(), exp))
-                    save()
-                else:
-                    st.warning("Escreva o nome do alimento.")
-        b1, b2 = st.columns(2)
-        if b1.button("Carregar exemplo", key="load_example", use_container_width=True):
-            pantry.items = example_items(today)
-            save()
-        if b2.button("Limpar despensa", key="clear", use_container_width=True):
-            pantry.items = []
-            save()
+        with st.expander("Adicionar alimento", icon=":material/add_circle:"):
+            with st.form("add_item", clear_on_submit=True):
+                c1, c2 = st.columns([3, 2])
+                name = c1.text_input("Alimento", placeholder="ex.: tomate")
+                qty = c2.text_input("Quantidade", placeholder="ex.: 3 unidades")
+                exp = st.date_input("Validade (deixe vazio se não souber)", value=None, format="DD/MM/YYYY")
+                if st.form_submit_button("Adicionar", use_container_width=True):
+                    if name.strip():
+                        pantry.items.append(PantryItem(name.strip(), qty.strip(), exp))
+                        save()
+                    else:
+                        st.warning("Escreva o nome do alimento.")
 
         entries = assess(pantry.items, today)
         if not entries:
-            st.info("A despensa está vazia. Adicione alimentos ou clique em **Carregar exemplo**.")
-        for i, e in enumerate(entries):
-            row = st.columns([4, 3, 4], gap="small")  # os dois botões precisam caber sem cortar o texto
-            plural = "" if e.days_left == 1 else "s"
-            when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dia{plural}"
-            qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
-            alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
-            row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
-                            f"<small>{when}{alerta_txt}</small>", unsafe_allow_html=True)
-            idx = pantry.items.index(e.item)
-            if row[1].button("Usei", key=f"used_{i}", use_container_width=True):
-                pantry.items.pop(idx)
-                pantry.used += 1
-                save()
-                st.rerun()
-            if row[2].button("Descartei", key=f"disc_{i}", use_container_width=True):
-                pantry.items.pop(idx)
-                pantry.discarded += 1
-                save()
-                st.rerun()
+            st.info("A despensa está vazia. Adicione alimentos ou toque em **Carregar exemplo**.")
+        with st.container(key="prateleira"):
+            for i, e in enumerate(entries):
+                with st.container(key=chave_pote(e, i)):
+                    st.markdown(pote_html(e), unsafe_allow_html=True)
+                    with st.container(key=f"acoes_{i}", horizontal=True):
+                        idx = pantry.items.index(e.item)
+                        if st.button("Usei", key=f"used_{i}", use_container_width=True):
+                            pantry.items.pop(idx)
+                            pantry.used += 1
+                            save()
+                            st.rerun()
+                        if st.button("Descartei", key=f"disc_{i}", use_container_width=True):
+                            pantry.items.pop(idx)
+                            pantry.discarded += 1
+                            save()
+                            st.rerun()
         expired = [e for e in entries if e.status == ExpiryStatus.EXPIRED]
         if expired:
             st.warning("⛔ Vencidos (ficam fora das sugestões): "
                        + ", ".join(md_escape(e.item.name) for e in expired))
         if pantry.used or pantry.discarded:
             st.caption(f"Histórico: {pantry.used} aproveitados · {pantry.discarded} descartados")
+        with st.container(key="acoes_despensa", horizontal=True):
+            if st.button("Carregar exemplo", key="load_example", use_container_width=True):
+                pantry.items = example_items(today)
+                save()
+                st.rerun()
+            if st.button("Limpar despensa", key="clear", use_container_width=True):
+                pantry.items = []
+                save()
+                st.rerun()
 
-    with right:
+    with direita:
         st.subheader("O que fazer com isso?")
-        pref = st.text_input("Vontade ou ocasião (opcional)", placeholder="ex.: sobremesa, algo rápido para o jantar")
-        c1, c2 = st.columns([3, 2])
-        chosen = c1.multiselect("Restrições", RESTRICTION_OPTIONS)
-        extra = c2.text_input("Outras restrições", placeholder="separe por vírgula")
+        with st.expander("Ocasião e restrições (opcional)", icon=":material/tune:"):
+            pref = st.text_input("Vontade ou ocasião (opcional)", placeholder="ex.: sobremesa, algo rápido para o jantar")
+            chosen = st.multiselect("Restrições", RESTRICTION_OPTIONS)
+            extra = st.text_input("Outras restrições", placeholder="separe por vírgula")
         restrictions = chosen + [r.strip() for r in extra.split(",") if r.strip()]
         if st.button("Sugerir receitas", key="suggest", type="primary", use_container_width=True):
             with st.spinner("Os agentes estão trabalhando…"):
@@ -264,12 +279,12 @@ with tab_main:
                     st.caption(f"{res.removed_by_restrictions} receita(s) candidatas removidas pelas restrições.")
                 for n, s in enumerate(res.suggestions, start=1):
                     r = s.recipe
-                    with st.container(border=True):
+                    with st.container(border=True, key=f"receita_{n}"):
                         st.markdown(f"**[R{n}] {md_escape(r.title)}**  ·  pontuação {s.score:.2f}")
-                        m1, m2, m3 = st.columns(3)
-                        m1.metric("Você já tem", f"{s.coverage:.0%}")
-                        m2.metric("Urgência aproveitada", f"{s.urgency_share:.0%}")
-                        m3.metric("Similaridade", f"{s.semantic:.2f}")
+                        with st.container(key=f"metricas_{n}", horizontal=True):  # três números lado a lado, até no celular
+                            st.metric("Você já tem", f"{s.coverage:.0%}")
+                            st.metric("Urgência aproveitada", f"{s.urgency_share:.0%}")
+                            st.metric("Similaridade", f"{s.semantic:.2f}")
                         used = ", ".join(f"{STATUS_ICON[e.status]} {md_escape(e.item.name)}" for e in s.used)
                         st.markdown(f"**Usa da despensa:** {used}")
                         if s.staples:
@@ -285,8 +300,8 @@ with tab_main:
                                                 "ms": round(t.ms, 1)} for t in res.trace]),
                                  hide_index=True, use_container_width=True)
 
-# ------------------------------------------------------------------ aba Perguntas
-with tab_ask:
+# ------------------------------------------------------------------ perguntas
+def secao_perguntas() -> None:
     st.subheader("Pergunte sobre conservação e aproveitamento")
     st.markdown("O **roteador** decide onde buscar: nas **receitas** (Wikilivros), nos **documentos** "
                 "(Guia Alimentar e cartilhas, com a página citada) ou nos dois. Ex.: *o tomate está ficando "
@@ -309,13 +324,13 @@ with tab_ask:
         show_ask(st.session_state.ask)
     st.caption("O app não diz se um alimento está próprio para consumo: na dúvida, descarte.")
 
-# ------------------------------------------------------------------ aba 2
-with tab_cmp:
+# ------------------------------------------------------------------ LLM × RAG
+def secao_rag() -> None:
     st.subheader("LLM sozinho × recuperação (RAG)")
     st.markdown("Mesma despensa, duas abordagens. Medimos **quanto de cada receita a pessoa não tem** "
                 "(fora da despensa e dos itens básicos) e se a receita tem **fonte verificável**.")
     if orch.llm is None:
-        st.info("A comparação precisa do LLM ligado (veja a barra lateral). As sugestões do RAG continuam "
+        st.info("A comparação precisa do LLM ligado (ligue em Ajustes). As sugestões do RAG continuam "
                 "funcionando sem ele.")
     elif not pantry.items:
         st.info("Cadastre itens na despensa primeiro.")
@@ -352,8 +367,8 @@ with tab_cmp:
                          column_config={"fora da despensa": st.column_config.NumberColumn(
                              "média fora da despensa", format="percent")})
 
-# ------------------------------------------------------------------ aba 3
-with tab_data:
+# ------------------------------------------------------------------ dados e métricas
+def secao_dados() -> None:
     s = data_manifest["stats"]
     st.subheader("Pipeline de dados")
     c = st.columns(4)
@@ -409,8 +424,8 @@ with tab_data:
     else:
         st.info(f"{origem} Rode `make eval` para medir a recuperação.")
 
-# ------------------------------------------------------------------ aba 4
-with tab_mon:
+# ------------------------------------------------------------------ monitoramento
+def secao_monitor() -> None:
     st.subheader("Modelos em produção")
     st.dataframe(pd.DataFrame(registry_overview({
         "zd-rag-receitas": ["hybrid_recall_at_10", "hybrid_mrr"],
@@ -440,7 +455,7 @@ with tab_mon:
     events = [e for e in all_events if e.get("tipo", "explicacao") == "explicacao"]
     questions = [e for e in all_events if e.get("tipo") == "pergunta"]
     if not events:
-        st.info("Nenhuma explicação registrada ainda. Use **Sugerir receitas** na primeira aba.")
+        st.info("Nenhuma explicação registrada ainda. Use **Sugerir receitas** na seção **Despensa**.")
     else:
         s = telemetry.summarize(events)
 
@@ -472,7 +487,7 @@ with tab_mon:
 
     st.subheader("Respostas às perguntas (documentos)")
     if not questions:
-        st.info("Nenhuma pergunta registrada ainda. Use a aba **Perguntas**.")
+        st.info("Nenhuma pergunta registrada ainda. Use a seção **Perguntas**.")
     else:
         q = telemetry.summarize(questions)
         c = st.columns(4)
@@ -486,3 +501,49 @@ with tab_mon:
                      use_container_width=True,
                      column_config={"taxa_barradas": st.column_config.NumberColumn(format="percent"),
                                     "taxa_fallback": st.column_config.NumberColumn(format="percent")})
+
+
+# ------------------------------------------------------------------ Início, subnavegação e barra inferior
+def secao_inicio() -> None:
+    with st.container(key="inicio_grid"):
+        for sid, nome, icone in SECOES_PRIMARIAS[1:]:
+            st.button(nome, key=f"home_{sid}", icon=icone, on_click=ir_para, args=(sid,), use_container_width=True)
+        if st.session_state.modo_avancado:
+            for sid, nome, icone in SECOES_AVANCADAS:
+                st.button(nome, key=f"home_{sid}", icon=icone, on_click=ir_para, args=(sid,),
+                          use_container_width=True)
+        else:
+            st.button("Modo avançado", key="home_avancado", icon=":material/lock:", use_container_width=True,
+                      on_click=lambda: st.session_state.update(modo_avancado=True))
+
+
+def subnavegacao_avancada(atual: str) -> None:
+    with st.container(key="subnav", horizontal=True):
+        for sid, nome, icone in SECOES_AVANCADAS:
+            st.button(nome, key=f"sub_{sid}", icon=icone, type="primary" if sid == atual else "secondary",
+                      on_click=ir_para, args=(sid,))
+
+
+def barra_inferior(atual: str) -> None:
+    itens = list(SECOES_PRIMARIAS)
+    if st.session_state.modo_avancado:
+        itens.append(("avancado", "Avançado", ":material/analytics:"))
+    ativa = "avancado" if atual in IDS_AVANCADAS else atual
+    with st.container(key="nav", horizontal=True):
+        for sid, nome, icone in itens:
+            destino = (atual if atual in IDS_AVANCADAS else "rag") if sid == "avancado" else sid
+            st.button(nome, key=f"nav_{sid}", icon=icone, type="primary" if sid == ativa else "secondary",
+                      on_click=ir_para, args=(destino,))
+
+
+SECOES = {"inicio": secao_inicio, "despensa": secao_despensa, "perguntas": secao_perguntas,
+          "camera": secao_camera, "rag": secao_rag, "dados": secao_dados, "monitor": secao_monitor}
+secao = st.session_state.secao if st.session_state.secao in SECOES else "inicio"
+if secao in IDS_AVANCADAS and not st.session_state.modo_avancado:
+    secao = st.session_state.secao = "inicio"  # modo avançado desligado: as seções avançadas ficam fora
+
+aplicar_secao(secao)  # cor de destaque e faixa do título da seção
+if secao in IDS_AVANCADAS:
+    subnavegacao_avancada(secao)
+SECOES[secao]()
+barra_inferior(secao)
