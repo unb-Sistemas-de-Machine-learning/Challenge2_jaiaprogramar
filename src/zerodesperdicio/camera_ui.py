@@ -23,15 +23,15 @@ from .textutil import md_escape
 from .validade import escolher_validade
 
 _TIPOS = {"validade": "validade", "fabricacao": "fabricação", "lote": "lote", "indefinida": "sem rótulo"}
-_CONFIANCA = {"alta": "🟢 alta", "media": "🟠 média", "baixa": "🔴 baixa", "nenhuma": "⚪ nenhuma"}
+_CONFIANCA = {"alta": ":green[alta]", "media": ":orange[média]", "baixa": ":red[baixa]", "nenhuma": "nenhuma"}
 
 
-_ARQUIVO, _CAMERA = "📁 Enviar arquivo", "📷 Tirar foto"
+_ARQUIVO, _CAMERA = "Enviar arquivo", "Tirar foto"
 
 
 def _foto() -> bytes | None:
     # Um widget por vez: `st.camera_input` liga a webcam assim que é desenhado, mesmo numa aba escondida.
-    origem = st.radio("Origem da foto", [_ARQUIVO, _CAMERA], horizontal=True, key="cam_origem")
+    origem = st.radio("Como você quer enviar a foto?", [_ARQUIVO, _CAMERA], horizontal=True, key="cam_origem")
     if origem == _CAMERA:
         escolhida = st.camera_input("Aponte para o alimento ou para a data na embalagem", key="cam_photo")
     else:
@@ -48,7 +48,7 @@ def _imagem_valida(foto: bytes) -> bool:
     return True
 
 
-def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
+def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date, tecnico: bool) -> None:
     c1, c2 = st.columns([3, 2])
     nome = c1.text_input("Qual é o alimento?", key="cam_nome", placeholder="ex.: tomate")
     qtd = c2.text_input("Quantidade", key="cam_qtd", placeholder="ex.: 3 unidades")
@@ -62,10 +62,12 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
                                            sum(t.ms for t in trace))
             except FileNotFoundError as exc:
                 st.session_state.pop("cam_resultado", None)
-                st.error(f"Modelo de frescor não encontrado. {exc}")
+                st.error(f"Modelo de frescor não encontrado. {exc}" if tecnico
+                         else "A análise por foto não está disponível agora.")
             except Exception as exc:  # CLIP indisponível, imagem inválida etc.: o app não pode cair
                 st.session_state.pop("cam_resultado", None)
-                st.error(f"Não consegui analisar esta foto ({exc.__class__.__name__}). Tente outra imagem.")
+                detalhe = f" ({exc.__class__.__name__})" if tecnico else ""
+                st.error(f"Não consegui analisar esta foto{detalhe}. Tente outra imagem.")
 
     r = st.session_state.get("cam_resultado")
     if not r or r["hash"] != h:
@@ -77,9 +79,9 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
     elif res.sobe_prioridade:
         st.warning(texto)
     else:
-        st.info(texto)
+        st.success(texto)
     m1, m2 = st.columns(2)
-    m1.metric("Confiança do classificador", f"{res.confianca:.0%}")
+    m1.metric("Certeza da análise", f"{res.confianca:.0%}")
     m2.metric("Consumir até (estimativa)", res.data_estimada.strftime("%d/%m/%Y"))
     st.caption(f"Estimativa da aparência, não é a validade impressa. {AVISO_SEGURANCA}")
     if res.precisa_revisao_humana:
@@ -92,15 +94,15 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
             acao, item = aplicar_foto_na_despensa(pantry.items, r["nome"], res, qtd or "1 un")
             save()
             if acao == "adicionado":
-                st.success(f"{md_escape(item.name)} entrou na despensa. Vá em **Despensa e sugestões** "
-                           "e clique em *Sugerir receitas*.")
+                st.success(f"{md_escape(item.name)} entrou na despensa. Vá em **Receitas** "
+                           "para ver o que fazer.")
             elif acao == "prioridade_aumentada":
                 st.success(f"{md_escape(item.name)} agora vence antes na despensa e entra primeiro nas sugestões.")
             elif res.sobe_prioridade:
                 st.info("A despensa já tem este item com data igual ou mais próxima; nada mudou.")
             else:
                 st.info("A despensa já tem este item e a foto não indicou urgência, então nada mudou. "
-                        "Para registrar outra compra, adicione pela aba **Despensa e sugestões**.")
+                        "Para registrar outra compra, adicione pela aba **Despensa**.")
     else:
         st.caption("A análise por foto pode errar: confira o alimento antes de jogar fora. Se ele já está na "
                    "despensa, use **Descartei** na lista, para o descarte não ser contado duas vezes.")
@@ -112,18 +114,20 @@ def _hortifruti(orch, pantry, save, foto: bytes, h: str, hoje: date) -> None:
             r["descartado"] = True
             st.rerun()
     _correcao(foto, r, res.status)
-    with st.expander("Rastro do Agente de Visão"):
-        st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail, "ms": round(t.ms, 1)}
-                                   for t in r["trace"]]), hide_index=True, use_container_width=True)
+    if tecnico:
+        with st.expander("Rastro do Agente de Visão"):
+            st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
+                                        "ms": round(t.ms, 1)} for t in r["trace"]]),
+                         hide_index=True, use_container_width=True)
 
 
 def _correcao(foto: bytes, r: dict, status: str) -> None:
     """A pessoa diz como o alimento estava; vira dado rotulado para o próximo retreino."""
     if r.get("avaliado"):
-        st.caption("Obrigado: sua resposta foi registrada para o próximo treino.")
+        st.caption("Obrigado: sua resposta foi registrada.")
         return
     st.markdown("**Como o alimento estava de verdade?** (opcional)")
-    st.caption("Ao responder, a foto fica guardada neste computador, em data/feedback/, para retreinar o modelo.")
+    st.caption("Ao responder, sua foto fica guardada pelo app para melhorar as próximas análises.")
     c1, c2, c3 = st.columns(3)
     rotulo = None
     if c1.button("Estava fresco", key="cam_fb_fresco", use_container_width=True):
@@ -142,9 +146,9 @@ def _correcao(foto: bytes, r: dict, status: str) -> None:
         st.rerun()
 
 
-def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
+def _industrializado(pantry, save, foto: bytes, h: str, hoje: date, tecnico: bool) -> None:
     if os.environ.get("ZD_OCR", "").strip().lower() == "claude":
-        st.caption("Com `ZD_OCR=claude`, a foto da embalagem é enviada para a API da Anthropic para leitura do texto.")
+        st.caption("A foto da embalagem é enviada à API da Anthropic para a leitura do texto.")
     if st.button("Ler data de validade", key="cam_ler", type="primary"):
         with st.spinner("Lendo o texto da embalagem… (pode levar alguns segundos se precisar girar ou realçar a foto)"):
             texto, motor = ocr_texto(foto)
@@ -156,18 +160,21 @@ def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
     sugerida = None
     if ocr is not None:
         if ocr["texto"] is None:
-            st.info(f"Não consegui ler o texto ({ocr['motor']}). Digite a data abaixo.")
+            motor = f" ({ocr['motor']})" if tecnico else ""
+            st.info(f"Não consegui ler o texto{motor}. Digite a data abaixo.")
         else:
             res = ocr["res"]
             sugerida = res.sugerida
-            st.markdown(f"**Leitura ({ocr['motor']}):** {md_escape(res.motivo)}  \n"
-                        f"**Confiança:** {_CONFIANCA[res.confianca]}")
-            if res.candidatas:
-                st.dataframe(pd.DataFrame([{"tipo": _TIPOS[c.tipo], "data": c.valor.strftime("%d/%m/%Y"),
-                                            "trecho lido": c.texto} for c in res.candidatas]),
-                             hide_index=True, use_container_width=True)
-            with st.expander("Texto lido na embalagem"):
-                st.text(ocr["texto"] or "(vazio)")
+            leitura = f"Leitura ({ocr['motor']})" if tecnico else "O que encontrei"
+            st.markdown(f"**{leitura}:** {md_escape(res.motivo)}  \n"
+                        f"**Certeza:** {_CONFIANCA[res.confianca]}")
+            if res.candidatas and (tecnico or len(res.candidatas) > 1):
+                linhas = [{"tipo": _TIPOS[c.tipo], "data": c.valor.strftime("%d/%m/%Y"),
+                           **({"trecho lido": c.texto} if tecnico else {})} for c in res.candidatas]
+                st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)
+            if tecnico:
+                with st.expander("Texto lido na embalagem"):
+                    st.text(ocr["texto"] or "(vazio)")
 
     st.markdown("**Confirme antes de salvar** — a leitura pode errar.")
     with st.form(f"cam_confirma_{h[:8] if ocr else 'manual'}", clear_on_submit=True):
@@ -190,13 +197,13 @@ def _industrializado(pantry, save, foto: bytes, h: str, hoje: date) -> None:
                     st.success(msg)
 
 
-def render_camera_tab(orch, pantry, save) -> None:
+def render_camera_tab(orch, pantry, save, tecnico: bool = False) -> None:
     hoje = date.today()
-    st.subheader("Câmera")
+    st.subheader("Fotografe o alimento")
     st.caption(AVISO_SEGURANCA)
-    if getattr(orch, "vision_version", None):
+    if tecnico and getattr(orch, "vision_version", None):
         st.caption(f"Classificador: zd-frescor v{orch.vision_version} (produção).")
-    elif getattr(orch, "vision_notice", None):
+    elif tecnico and getattr(orch, "vision_notice", None):
         st.caption(f"⚠️ {orch.vision_notice}")
     modo = st.radio("O que você vai fotografar?", [MODO_HORTIFRUTI, MODO_INDUSTRIALIZADO],
                     horizontal=True, key="cam_modo")
@@ -210,6 +217,6 @@ def render_camera_tab(orch, pantry, save) -> None:
     h = hashlib.sha256(foto).hexdigest()
     st.image(foto, width=280)
     if modo == MODO_HORTIFRUTI:
-        _hortifruti(orch, pantry, save, foto, h, hoje)
+        _hortifruti(orch, pantry, save, foto, h, hoje, tecnico)
     else:
-        _industrializado(pantry, save, foto, h, hoje)
+        _industrializado(pantry, save, foto, h, hoje, tecnico)

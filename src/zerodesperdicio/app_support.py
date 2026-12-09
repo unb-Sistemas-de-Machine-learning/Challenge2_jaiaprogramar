@@ -1,6 +1,8 @@
 """Apoio ao app Streamlit: orquestrador com a configuração da versão `producao` do registro."""
 from __future__ import annotations
 
+import re
+
 import json
 
 from zerodesperdicio import config
@@ -83,3 +85,20 @@ def registry_overview(models: dict[str, list[str]]) -> list[dict]:
         since = (v.tags.get("retorno_em") or v.tags.get("promovida_em") or "")[:16].replace("T", " ")
         rows.append({"modelo": model, "producao": f"v{v.version}", "metricas": metrics, "desde": since})
     return rows
+
+
+_MARCADOR = re.compile(r"[ \t]*\[([DR])(\d+)\]")
+
+
+def sem_marcadores(texto: str, trechos=()) -> str:
+    """Tira os marcadores [D1]/[R1] do texto mostrado à pessoa. Um [D#] sem a fonte escrita logo
+    depois vira "(documento, p. N)", para a página citada não se perder."""
+    def troca(m):
+        n = int(m.group(2))
+        if m.group(1) == "D" and 1 <= n <= len(trechos):
+            fonte = f"({trechos[n - 1].citation})"
+            if not m.string[m.end():].lstrip().startswith(fonte):
+                return f" {fonte}"
+        return ""
+
+    return _MARCADOR.sub(troca, texto)

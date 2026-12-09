@@ -33,7 +33,7 @@ tail -3 reports/promocoes.jsonl                                       # quem, qu
 
 ## 4. Monitoramento no app (1 min)
 Aba **Câmera**: analisar uma foto testada antes e responder "Como o alimento estava de verdade?".
-Aba **Monitoramento**: versões em produção, erros apontados, aviso de retreino, respostas do LLM barradas e custo.
+Abrir o app com `?tecnico=1` no fim do endereço (sem isso a aba não aparece). Aba **Monitoramento**: versões em produção, erros apontados, aviso de retreino, respostas do LLM barradas e custo.
 Falar: a resposta da pessoa vira dado de treino para `make retrain`, que passa pelo mesmo portão.
 
 ## 5. Uma história para contar (30 s)

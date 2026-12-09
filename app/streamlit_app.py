@@ -1,6 +1,10 @@
-"""ZeroDesperdício — interface Streamlit (MVP de demonstração).
+"""ZeroDesperdício — interface Streamlit.
 
 Rodar:  make app   (ou  .venv/bin/streamlit run app/streamlit_app.py)
+
+Quem usa o app vê Despensa, Receitas, Câmera e Dúvidas. Acrescente `?tecnico=1` ao endereço para
+ver também o estado do sistema, as comparações, as métricas, o monitoramento e o rastro dos agentes.
+Isso só organiza a tela; não é controle de acesso.
 """
 from __future__ import annotations
 
@@ -16,7 +20,7 @@ from zerodesperdicio.agents import DataNotReady, Request, alert_question
 from zerodesperdicio import feedback, telemetry
 from zerodesperdicio.mlops import documentos, frescor
 from zerodesperdicio.app_support import (RESTART_NOTE, build_orchestrator, panel_eval, production_message,
-                                         registry_overview)
+                                         registry_overview, sem_marcadores)
 from zerodesperdicio.camera_ui import render_camera_tab
 from zerodesperdicio.index import read_manifest
 from zerodesperdicio.ingredient_rules import STAPLES
@@ -24,19 +28,14 @@ from zerodesperdicio.pantry import ExpiryStatus, PantryItem, PantryState, Pantry
 from zerodesperdicio.textutil import md_escape
 
 CHART_COLOR = "#3D8B5E"  # validado (dataviz) contra superfície clara e escura
-STATUS_ICON = {
-    ExpiryStatus.EXPIRED: "⛔",
-    ExpiryStatus.TODAY: "🔴",
-    ExpiryStatus.SOON: "🟠",
-    ExpiryStatus.OK: "🟢",
-    ExpiryStatus.UNKNOWN: "⚪",
-}
 RESTRICTION_OPTIONS = ["lactose", "glúten", "frutos do mar", "carne", "amendoim", "ovo"]
 
-st.set_page_config(page_title="ZeroDesperdício", page_icon="🥕", layout="wide")
+tecnico = st.query_params.get("tecnico") == "1"
+st.set_page_config(page_title="ZeroDesperdício", page_icon="🥕", layout="wide" if tecnico else "centered",
+                   initial_sidebar_state="expanded" if tecnico else "collapsed")
 
 
-@st.cache_resource(show_spinner="Carregando base de receitas e modelo de embeddings…")
+@st.cache_resource(show_spinner="Preparando as receitas…")
 def get_orchestrator(root: str):
     return build_orchestrator()
 
@@ -66,8 +65,8 @@ def save():
     store.save(st.session_state.pantry)
 
 
-st.title("🥕 ZeroDesperdício")
-st.caption("Assistente de IA para aproveitar os alimentos que já estão em casa — Challenge 2 · Qualidade de Vida")
+st.header(":green[:material/eco:] ZeroDesperdício")
+st.caption("Use o que você já tem em casa antes que estrague.")
 
 try:
     orch, prod_info = get_orchestrator(str(config.root()))
@@ -106,28 +105,26 @@ orch.docs_weights, orch.docs_k = docs_config.pesos, docs_config.k
 data_manifest = json.loads(config.manifest_path().read_text(encoding="utf-8"))
 index_manifest = read_manifest(config.index_dir()) or {}
 
-# ------------------------------------------------------------------ barra lateral
-with st.sidebar:
-    st.subheader("Estado do sistema")
-    st.markdown(f"📚 **Base:** {len(orch.recipes):,} receitas".replace(",", "."))
-    st.caption(f"{data_manifest['source']} · {data_manifest['license']}")
-    st.markdown(f"🧭 **Índice:** {index_manifest.get('count', 0):,} vetores".replace(",", "."))
-    st.caption(index_manifest.get("model", ""))
-    if orch.llm is not None:
-        st.markdown(f"🤖 **LLM:** ligado ({orch.llm.name})")
-    else:
-        st.markdown("🤖 **LLM:** desligado — explicação por regras")
-        st.caption("Para ligar: copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.")
-    st.divider()
-    top_n = st.slider("Quantas sugestões", 3, 10, 5)
-    assume_staples = st.checkbox("Considerar que tenho água, sal, açúcar, óleo e pimenta", value=True)
-    st.divider()
-    st.caption("**Limites:** o app não diz se um alimento está próprio para consumo; datas e prioridades "
-               "são regras fixas; as receitas vêm do Wikilivros e podem ter erros; não substitui "
-               "orientação de nutricionista.")
+# ------------------------------------------------------------------ barra lateral (só no modo técnico)
+if tecnico:
+    with st.sidebar:
+        st.subheader("Estado do sistema")
+        st.markdown(f"📚 **Base:** {len(orch.recipes):,} receitas".replace(",", "."))
+        st.caption(f"{data_manifest['source']} · {data_manifest['license']}")
+        st.markdown(f"🧭 **Índice:** {index_manifest.get('count', 0):,} vetores".replace(",", "."))
+        st.caption(index_manifest.get("model", ""))
+        if orch.llm is not None:
+            st.markdown(f"🤖 **LLM:** ligado ({orch.llm.name})")
+        else:
+            st.markdown("🤖 **LLM:** desligado — explicação por regras")
+            st.caption("Para ligar: copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.")
 
-tab_main, tab_ask, tab_cam, tab_cmp, tab_data, tab_mon = st.tabs(
-    ["Despensa e sugestões", "Perguntas", "📷 Câmera", "LLM × RAG", "Dados e métricas", "Monitoramento"])
+nomes = [":material/kitchen: Despensa", ":material/restaurant: Receitas", ":material/photo_camera: Câmera",
+         ":material/help: Dúvidas"]
+if tecnico:
+    nomes += ["LLM × RAG", "Dados e métricas", "Monitoramento"]
+abas = st.tabs(nomes)
+tab_main, tab_rec, tab_cam, tab_ask = abas[:4]
 
 
 def pct(v):
@@ -144,170 +141,238 @@ def at_risk_items(entries) -> list[str]:
     return out
 
 
+def situacao_do_item(e) -> tuple[str, str]:
+    """Texto e cor do selo de validade."""
+    if e.status == ExpiryStatus.EXPIRED:
+        return "Vencido", "red"
+    if e.status == ExpiryStatus.UNKNOWN or e.days_left is None:
+        return "Sem data", "gray"
+    if e.days_left == 0:
+        return "Vence hoje", "red"
+    plural = "" if e.days_left == 1 else "s"
+    return f"Vence em {e.days_left} dia{plural}", "orange" if e.status == ExpiryStatus.SOON else "green"
+
+
+def show_trace(trace) -> None:
+    with st.expander("Como os agentes chegaram aqui (rastro)"):
+        st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
+                                    "ms": round(t.ms, 1)} for t in trace]),
+                     hide_index=True, use_container_width=True)
+
+
 def show_ask(ans_res) -> None:
     r = ans_res.route
-    st.caption(f"🧭 Roteador: **{' + '.join(r.bases)}** — {r.reason}"
-               + (f" · alimentos: {', '.join(r.foods)}" if r.foods else ""))
+    if tecnico:
+        st.caption(f"🧭 Roteador: **{' + '.join(r.bases)}** — {r.reason}"
+                   + (f" · alimentos: {', '.join(r.foods)}" if r.foods else ""))
     if ans_res.docs_warning:
-        st.warning(ans_res.docs_warning + " Rode `make docs` para gerar a base de documentos.")
+        st.warning(ans_res.docs_warning + " Rode `make docs` para gerar a base de documentos." if tecnico
+                   else "As cartilhas não estão disponíveis agora.")
     a = ans_res.answer
     with st.container(border=True):
-        st.caption("🤖 redigida pelo LLM" if a.source == "llm" else "📏 resposta por regras")
-        st.markdown(a.text)
-        if a.error:
-            st.caption(f"⚠️ {a.error}")
-    if ans_res.hits:
-        st.markdown("**Trechos consultados**")
-        for i, h in enumerate(ans_res.hits, start=1):
-            mark = " · citado" if h in a.cited else ""
-            with st.expander(f"[D{i}] {h.citation} — {h.chunk.heading or 'trecho'}{mark}"):
-                st.markdown(md_escape(h.chunk.text))
+        if tecnico:
+            st.caption("🤖 redigida pelo LLM" if a.source == "llm" else "📏 resposta por regras")
+            st.markdown(a.text)
+            if a.error:
+                st.caption(f"⚠️ {a.error}")
+        else:
+            st.markdown(sem_marcadores(a.text, ans_res.hits))
+            if a.source == "llm":
+                st.caption("Texto escrito por inteligência artificial: confira nas fontes abaixo.")
     if ans_res.suggestions:
         st.markdown("**Receitas para usar logo**")
         for i, s_ in enumerate(ans_res.suggestions, start=1):
             falta = ", ".join(md_escape(x) for x in s_.missing) or "nada 🎉"
-            st.markdown(f"[R{i}] [{md_escape(s_.recipe.title)}]({s_.recipe.url}) — falta: {falta}")
-    with st.expander("Como os agentes chegaram aqui (rastro)"):
-        st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
-                                    "ms": round(t.ms, 1)} for t in ans_res.trace]),
-                     hide_index=True, use_container_width=True)
+            marca = f"[R{i}] " if tecnico else "- "
+            st.markdown(f"{marca}[{md_escape(s_.recipe.title)}]({s_.recipe.url}) — falta: {falta}")
+    if ans_res.hits:
+        st.markdown("**Trechos consultados**" if tecnico else "**De onde veio a resposta**")
+        trechos = ans_res.hits if tecnico else ([h for h in ans_res.hits if h in a.cited] or ans_res.hits)
+        for i, h in enumerate(trechos, start=1):
+            marca = f"[D{i}] " if tecnico else ""
+            citado = " · citado" if tecnico and h in a.cited else ""
+            with st.expander(f"{marca}{h.citation} — {h.chunk.heading or 'trecho'}{citado}"):
+                st.markdown(md_escape(h.chunk.text))
+    if tecnico:
+        show_trace(ans_res.trace)
 
 # ------------------------------------------------------------------ câmera
 # Desenhada antes da aba 1: o que a foto salvar já aparece na lista da despensa nesta execução.
 with tab_cam:
-    render_camera_tab(orch, pantry, save)
+    render_camera_tab(orch, pantry, save, tecnico)
 
-# ------------------------------------------------------------------ aba 1
+# ------------------------------------------------------------------ aba Despensa
 with tab_main:
     if st.session_state.get("pantry_warning"):
         st.warning(st.session_state.pantry_warning)
     today = date.today()
-    left, right = st.columns([5, 7], gap="large")
 
-    with left:
-        st.subheader("Minha despensa")
-        with st.form("add_item", clear_on_submit=True):
-            c1, c2 = st.columns([3, 2])
-            name = c1.text_input("Alimento", placeholder="ex.: tomate")
-            qty = c2.text_input("Quantidade", placeholder="ex.: 3 unidades")
-            exp = st.date_input("Validade (deixe vazio se não souber)", value=None, format="DD/MM/YYYY")
-            if st.form_submit_button("Adicionar", use_container_width=True):
-                if name.strip():
-                    pantry.items.append(PantryItem(name.strip(), qty.strip(), exp))
-                    save()
-                else:
-                    st.warning("Escreva o nome do alimento.")
-        b1, b2 = st.columns(2)
-        if b1.button("Carregar exemplo", key="load_example", use_container_width=True):
+    with st.form("add_item", clear_on_submit=True):
+        st.markdown("**Adicionar alimento**")
+        c1, c2, c3 = st.columns([4, 3, 3])
+        name = c1.text_input("Alimento", placeholder="ex.: tomate")
+        qty = c2.text_input("Quantidade", placeholder="ex.: 3 unidades")
+        exp = c3.date_input("Validade", value=None, format="DD/MM/YYYY", help="Deixe vazio se não souber.")
+        if st.form_submit_button("Adicionar", type="primary", use_container_width=True):
+            if name.strip():
+                pantry.items.append(PantryItem(name.strip(), qty.strip(), exp))
+                save()
+            else:
+                st.warning("Escreva o nome do alimento.")
+
+    if not pantry.items:
+        st.info("Sua despensa está vazia. Adicione o que você tem em casa ou veja um exemplo.")
+        if st.button("Carregar exemplo", key="load_example", use_container_width=True):
             pantry.items = example_items(today)
             save()
-        if b2.button("Limpar despensa", key="clear", use_container_width=True):
-            pantry.items = []
-            save()
+            st.rerun()
 
-        entries = assess(pantry.items, today)
-        if not entries:
-            st.info("A despensa está vazia. Adicione alimentos ou clique em **Carregar exemplo**.")
-        for i, e in enumerate(entries):
-            row = st.columns([4, 3, 4], gap="small")  # os dois botões precisam caber sem cortar o texto
-            plural = "" if e.days_left == 1 else "s"
-            when = e.status.value if e.days_left is None or e.days_left <= 0 else f"vence em {e.days_left} dia{plural}"
-            qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
-            alerta_txt = f" · 📷 {md_escape(e.item.alerta)}" if e.item.alerta else ""
-            row[0].markdown(f"{STATUS_ICON[e.status]} **{md_escape(e.item.name)}**{qty_txt}  \n"
-                            f"<small>{when}{alerta_txt}</small>", unsafe_allow_html=True)
+    entries = assess(pantry.items, today)
+    if entries:
+        urgentes = sum(e.status in (ExpiryStatus.TODAY, ExpiryStatus.SOON) for e in entries)
+        vencidos = sum(e.status == ExpiryStatus.EXPIRED for e in entries)
+        with st.container(horizontal=True):
+            st.badge(f"{len(entries)} na despensa", color="green")
+            if urgentes:
+                st.badge(f"{urgentes} para usar logo", color="orange")
+            if vencidos:
+                st.badge(f"{vencidos} vencido{'s' if vencidos > 1 else ''}", color="red")
+    for i, e in enumerate(entries):
+        with st.container(border=True):
+            info, botoes = st.columns([3, 2], vertical_alignment="center")
+            with info:
+                qty_txt = f" · {md_escape(e.item.quantity)}" if e.item.quantity else ""
+                st.markdown(f"**{md_escape(e.item.name)}**{qty_txt}")
+                texto, cor = situacao_do_item(e)
+                st.badge(texto, color=cor)
+                if e.item.alerta:
+                    st.caption(f"📷 {md_escape(e.item.alerta)}")
             idx = pantry.items.index(e.item)
-            if row[1].button("Usei", key=f"used_{i}", use_container_width=True):
-                pantry.items.pop(idx)
-                pantry.used += 1
-                save()
-                st.rerun()
-            if row[2].button("Descartei", key=f"disc_{i}", use_container_width=True):
-                pantry.items.pop(idx)
-                pantry.discarded += 1
-                save()
-                st.rerun()
-        expired = [e for e in entries if e.status == ExpiryStatus.EXPIRED]
-        if expired:
-            st.warning("⛔ Vencidos (ficam fora das sugestões): "
-                       + ", ".join(md_escape(e.item.name) for e in expired))
-        if pantry.used or pantry.discarded:
-            st.caption(f"Histórico: {pantry.used} aproveitados · {pantry.discarded} descartados")
+            with botoes.container(horizontal=True, horizontal_alignment="right"):
+                if st.button("Usei", key=f"used_{i}"):
+                    pantry.items.pop(idx)
+                    pantry.used += 1
+                    save()
+                    st.rerun()
+                if st.button("Descartei", key=f"disc_{i}"):
+                    pantry.items.pop(idx)
+                    pantry.discarded += 1
+                    save()
+                    st.rerun()
+    if any(e.status == ExpiryStatus.EXPIRED for e in entries):
+        st.caption("Itens vencidos não entram nas sugestões de receita.")
+    if pantry.used or pantry.discarded:
+        st.caption(f"Até agora: {pantry.used} aproveitados · {pantry.discarded} descartados")
+    if entries:
+        with st.expander("Mais opções"):
+            with st.container(horizontal=True):
+                if st.button("Carregar exemplo", key="load_example"):
+                    pantry.items = example_items(today)
+                    save()
+                    st.rerun()
+                if st.button("Limpar despensa", key="clear"):
+                    pantry.items = []
+                    save()
+                    st.rerun()
 
-    with right:
-        st.subheader("O que fazer com isso?")
-        pref = st.text_input("Vontade ou ocasião (opcional)", placeholder="ex.: sobremesa, algo rápido para o jantar")
-        c1, c2 = st.columns([3, 2])
-        chosen = c1.multiselect("Restrições", RESTRICTION_OPTIONS)
-        extra = c2.text_input("Outras restrições", placeholder="separe por vírgula")
-        restrictions = chosen + [r.strip() for r in extra.split(",") if r.strip()]
-        if st.button("Sugerir receitas", key="suggest", type="primary", use_container_width=True):
-            with st.spinner("Os agentes estão trabalhando…"):
+# ------------------------------------------------------------------ aba Receitas
+with tab_rec:
+    st.subheader("O que cozinhar hoje?")
+    st.caption("As sugestões começam pelo que vence primeiro na sua despensa.")
+    pref = st.text_input("Está com vontade de quê? (opcional)", placeholder="ex.: sobremesa, jantar rápido")
+    with st.expander("Preferências e restrições"):
+        chosen = st.multiselect("Não posso comer", RESTRICTION_OPTIONS, placeholder="Escolha")
+        extra = st.text_input("Outra coisa que não posso comer", placeholder="separe por vírgula")
+        top_n = st.slider("Quantas sugestões", 3, 10, 5)
+        assume_staples = st.checkbox("Tenho o básico: água, sal, açúcar, óleo e pimenta", value=True)
+    restrictions = chosen + [r.strip() for r in extra.split(",") if r.strip()]
+    if st.button("Sugerir receitas", key="suggest", type="primary", use_container_width=True):
+        if not pantry.items:
+            st.session_state.pop("result", None)
+            st.info("Adicione alimentos na aba **Despensa** para receber sugestões.")
+        else:
+            with st.spinner("Procurando receitas…"):
                 st.session_state.result = orch.handle(Request(
-                    items=list(pantry.items), today=today, restrictions=restrictions,
+                    items=list(pantry.items), today=date.today(), restrictions=restrictions,
                     preference=pref, assume_staples=assume_staples, top_n=top_n))
 
-        res = st.session_state.get("result")
-        if res is not None:
-            if res.unknown:
-                st.info("Sem receitas na base para: " + ", ".join(md_escape(u) for u in res.unknown))
-            if res.message and not res.suggestions:
-                st.warning(res.message)
-            else:
+    res = st.session_state.get("result")
+    if res is not None:
+        if res.unknown:
+            st.info("Não achei receitas com: " + ", ".join(md_escape(u) for u in res.unknown))
+        if res.message and not res.suggestions:
+            st.warning(res.message)
+        else:
+            if tecnico:
                 badge = "🤖 redigida pelo LLM" if res.explanation.source == "llm" else "📏 explicação por regras"
                 with st.container(border=True):
                     st.caption(badge)
                     st.markdown(res.explanation.text)
                     if res.explanation.error:
                         st.caption(f"⚠️ {res.explanation.error}")
-                if res.removed_by_restrictions:
-                    st.caption(f"{res.removed_by_restrictions} receita(s) candidatas removidas pelas restrições.")
-                for n, s in enumerate(res.suggestions, start=1):
-                    r = s.recipe
-                    with st.container(border=True):
-                        st.markdown(f"**[R{n}] {md_escape(r.title)}**  ·  pontuação {s.score:.2f}")
-                        m1, m2, m3 = st.columns(3)
-                        m1.metric("Você já tem", f"{s.coverage:.0%}")
-                        m2.metric("Urgência aproveitada", f"{s.urgency_share:.0%}")
-                        m3.metric("Similaridade", f"{s.semantic:.2f}")
-                        used = ", ".join(f"{STATUS_ICON[e.status]} {md_escape(e.item.name)}" for e in s.used)
-                        st.markdown(f"**Usa da despensa:** {used}")
-                        if s.staples:
-                            st.markdown("**Itens básicos:** " + ", ".join(md_escape(x) for x in s.staples))
-                        st.markdown("**Falta:** " + (", ".join(md_escape(x) for x in s.missing) or "nada 🎉"))
-                        with st.expander("Ingredientes e modo de preparo"):
-                            st.markdown("\n".join(f"- {md_escape(x)}" for x in r.ingredients))
-                            st.markdown("\n".join(f"{i}. {md_escape(x)}" for i, x in enumerate(r.steps, 1)))
-                        st.markdown(f"<small>Fonte: [{md_escape(r.source)}]({r.url}) · revisão de "
-                                    f"{r.revision_date} · {r.license}</small>", unsafe_allow_html=True)
-                with st.expander("Como os agentes chegaram aqui (rastro)"):
-                    st.dataframe(pd.DataFrame([{"agente": t.agent, "ação": t.action, "detalhe": t.detail,
-                                                "ms": round(t.ms, 1)} for t in res.trace]),
-                                 hide_index=True, use_container_width=True)
+            elif res.explanation.source == "llm":
+                with st.container(border=True):
+                    st.markdown(sem_marcadores(res.explanation.text))
+                    st.caption("Texto escrito por inteligência artificial: confira a receita.")
+            if any(e.status in (ExpiryStatus.TODAY, ExpiryStatus.SOON) for s in res.suggestions for e in s.used):
+                st.caption("Antes de usar o que está vencendo, confira cheiro, aspecto e como foi guardado.")
+            if res.removed_by_restrictions:
+                st.caption(f"{res.removed_by_restrictions} receita(s) ficaram de fora por causa das restrições.")
+            for n, s in enumerate(res.suggestions, start=1):
+                r = s.recipe
+                with st.container(border=True):
+                    titulo = f"[R{n}] {md_escape(r.title)}" if tecnico else md_escape(r.title)
+                    st.markdown(f"#### {titulo}")
+                    with st.container(horizontal=True):
+                        if not s.missing:
+                            st.badge("Você tem tudo", color="green")
+                        if any(e.status in (ExpiryStatus.TODAY, ExpiryStatus.SOON) for e in s.used):
+                            st.badge("Usa o que vence logo", color="orange")
+                    st.markdown("**Da sua despensa:** " + ", ".join(md_escape(e.item.name) for e in s.used))
+                    if s.missing:
+                        st.markdown("**Falta:** " + ", ".join(md_escape(x) for x in s.missing))
+                    if tecnico:
+                        st.caption(f"pontuação {s.score:.2f} · já tem {s.coverage:.0%} · urgência aproveitada "
+                                   f"{s.urgency_share:.0%} · similaridade {s.semantic:.2f}"
+                                   + (f" · básicos: {', '.join(s.staples)}" if s.staples else ""))
+                    with st.expander("Ver receita"):
+                        st.markdown("**Ingredientes**")
+                        st.markdown("\n".join(f"- {md_escape(x)}" for x in r.ingredients))
+                        st.markdown("**Modo de preparo**")
+                        st.markdown("\n".join(f"{i}. {md_escape(x)}" for i, x in enumerate(r.steps, 1)))
+                    st.markdown(f"<small>Fonte: [{md_escape(r.source)}]({r.url}) · revisão de "
+                                f"{r.revision_date} · {r.license}</small>", unsafe_allow_html=True)
+            if tecnico:
+                show_trace(res.trace)
 
-# ------------------------------------------------------------------ aba Perguntas
+# ------------------------------------------------------------------ aba Dúvidas
 with tab_ask:
-    st.subheader("Pergunte sobre conservação e aproveitamento")
-    st.markdown("O **roteador** decide onde buscar: nas **receitas** (Wikilivros), nos **documentos** "
-                "(Guia Alimentar e cartilhas, com a página citada) ou nos dois. Ex.: *o tomate está ficando "
-                "mole, o que eu faço?*")
+    st.subheader("Como guardar e aproveitar melhor?")
+    st.caption("As respostas vêm do Guia Alimentar e de cartilhas, com a página indicada, e das receitas.")
     risky = at_risk_items(assess(pantry.items, date.today()))
     if risky:
-        c1, c2 = st.columns([3, 2])
-        pick = c1.selectbox("⚠️ Itens com alerta de frescor ou vencendo", risky)
+        c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
+        pick = c1.selectbox("Precisa usar logo", risky)
         if c2.button("O que faço com ele?", key="alert_ask", use_container_width=True):
-            with st.spinner("Buscando nas cartilhas e nas receitas…"):
+            with st.spinner("Procurando a resposta…"):
                 st.session_state.ask = orch.ask(alert_question(pick), list(pantry.items), date.today(),
                                                 alert=True, assume_staples=assume_staples)
     with st.form("ask_form"):
         question = st.text_input("Sua pergunta", placeholder="ex.: como guardar alface para não murchar?")
         if st.form_submit_button("Perguntar", type="primary", use_container_width=True) and question.strip():
-            with st.spinner("Os agentes estão trabalhando…"):
+            with st.spinner("Procurando a resposta…"):
                 st.session_state.ask = orch.ask(question.strip(), list(pantry.items), date.today(),
                                                 assume_staples=assume_staples)
     if st.session_state.get("ask") is not None:
         show_ask(st.session_state.ask)
-    st.caption("O app não diz se um alimento está próprio para consumo: na dúvida, descarte.")
+
+st.divider()
+st.caption("O app não garante que um alimento esteja próprio para consumo: na dúvida, descarte. Não substitui "
+           "orientação de nutricionista. Receitas do Wikilivros (CC BY-SA 4.0), que podem ter erros.")
+
+if not tecnico:
+    st.stop()
+tab_cmp, tab_data, tab_mon = abas[4:]
 
 # ------------------------------------------------------------------ aba 2
 with tab_cmp:
@@ -440,7 +505,7 @@ with tab_mon:
     events = [e for e in all_events if e.get("tipo", "explicacao") == "explicacao"]
     questions = [e for e in all_events if e.get("tipo") == "pergunta"]
     if not events:
-        st.info("Nenhuma explicação registrada ainda. Use **Sugerir receitas** na primeira aba.")
+        st.info("Nenhuma explicação registrada ainda. Use **Sugerir receitas** na aba Receitas.")
     else:
         s = telemetry.summarize(events)
 
@@ -472,7 +537,7 @@ with tab_mon:
 
     st.subheader("Respostas às perguntas (documentos)")
     if not questions:
-        st.info("Nenhuma pergunta registrada ainda. Use a aba **Perguntas**.")
+        st.info("Nenhuma pergunta registrada ainda. Use a aba **Dúvidas**.")
     else:
         q = telemetry.summarize(questions)
         c = st.columns(4)

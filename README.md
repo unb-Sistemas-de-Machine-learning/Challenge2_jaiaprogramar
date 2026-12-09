@@ -94,7 +94,7 @@ make repro        # refaz as etapas do dvc.yaml que mudaram
 make portao       # o que a CI confere: métricas dos relatórios versionados
 ```
 
-A aba "Câmera" usa o `zd-frescor` em produção. Depois de cada análise, a pessoa pode dizer como o alimento estava: a foto fica em `data/feedback/` (local, sem metadados) e entra no próximo `make retrain`. A aba "Monitoramento" avisa quando vale retreinar. **Limitação:** o que a base chama de "semi fresco" costuma aparecer como "impróprio".
+A aba "Câmera" usa o `zd-frescor` em produção. Depois de cada análise, a pessoa pode dizer como o alimento estava: a foto fica em `data/feedback/` (local, sem metadados) e entra no próximo `make retrain`. A aba "Monitoramento" (modo técnico, `?tecnico=1`) avisa quando vale retreinar. **Limitação:** o que a base chama de "semi fresco" costuma aparecer como "impróprio".
 
 **Outra máquina, sem retreinar:** passos em [docs/versoes-producao.md](docs/versoes-producao.md). Roteiro da demonstração em [docs/apresentacao-mlops.md](docs/apresentacao-mlops.md).
 
@@ -120,9 +120,9 @@ make rollback MODEL=zd-rag-receitas VERSION=1 MOTIVO="queda de qualidade"
 - `reports/promocoes.jsonl`: uma linha por promoção, recusa ou volta atrás (quando, modelo, ação, de/para, quem, motivo, razões, métricas). Não vai para o git (está no `.gitignore`): o log é local por máquina enquanto o armazenamento compartilhado estiver em aberto.
 - `MLFLOW_TRACKING_URI`: aponta para outro servidor do MLflow em vez do SQLite local. Nesse caso, `make mlflow-ui` só mostra o endereço do servidor.
 
-**No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas". Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
+**No app.** O app carrega a configuração do `zd-rag-receitas` marcada como `producao` e mostra a versão na aba "Dados e métricas" do modo técnico (acrescente `?tecnico=1` ao endereço; quem usa o app vê só Despensa, Receitas, Câmera e Dúvidas). Se o registro estiver vazio, sem a marca, fora do ar ou incompatível, o app **não para**: usa a configuração padrão do código e mostra um aviso. A tabela "Qualidade da recuperação" mostra a avaliação registrada com a versão em produção (e não a última rodada local, que pode ser de uma candidata recusada); sem versão em produção, mostra a última avaliação local, com aviso. Promoções e voltas atrás só valem depois de reiniciar o app.
 
-**Monitoramento (LLMOps).** Cada explicação e cada pergunta da aba Perguntas gera uma linha em `data/telemetry/llm_calls.jsonl` (local, fora do git, sem dados da despensa): se veio do LLM ou das regras, modelo, versão e hash do prompt (`explain.PROMPT_VERSION`), motivo de cair para regras e tempo. A aba "Monitoramento" mostra a versão em produção de cada modelo e, para as explicações, quantas respostas do LLM foram **barradas** (não citaram as receitas recuperadas ou citaram uma que não existe: sinal de alucinação), recusas, erros e o tempo p95, inclusive por versão do prompt. Ao mudar o prompt, suba a `PROMPT_VERSION` para poder comparar. As perguntas aparecem em um bloco separado (`tipo: pergunta`, prompt `docs_answer.PROMPT_VERSION`), sem o texto da pergunta.
+**Monitoramento (LLMOps).** Cada explicação e cada pergunta da aba Dúvidas gera uma linha em `data/telemetry/llm_calls.jsonl` (local, fora do git, sem dados da despensa): se veio do LLM ou das regras, modelo, versão e hash do prompt (`explain.PROMPT_VERSION`), motivo de cair para regras e tempo. A aba "Monitoramento" mostra a versão em produção de cada modelo e, para as explicações, quantas respostas do LLM foram **barradas** (não citaram as receitas recuperadas ou citaram uma que não existe: sinal de alucinação), recusas, erros e o tempo p95, inclusive por versão do prompt. Ao mudar o prompt, suba a `PROMPT_VERSION` para poder comparar. As perguntas aparecem em um bloco separado (`tipo: pergunta`, prompt `docs_answer.PROMPT_VERSION`), sem o texto da pergunta.
 
 ## Arquitetura do Sistema
 
@@ -146,7 +146,7 @@ A arquitetura do **ZeroDesperdício** integra captura de imagens no Streamlit, p
 3. **Despensa e Priorização (`src/zerodesperdicio/pantry.py`, `ranking.py`, `pipeline.py`):**
    - ✅ A validade e a urgência de cada item vêm de regras fixas, e itens vencidos nunca entram nas sugestões.
    - ✅ O alerta de frescor antecipa a data do item na despensa (nunca a estende) e guarda a origem do alerta; a data confirmada na câmera preenche o item (ADR 0008). O Agente de Visão entra no orquestrador por `Orchestrator.analisar_foto`.
-   - ✅ Itens com alerta de frescor (ou perto de vencer) têm atalho na aba **Perguntas**: o roteador consulta os documentos de conservação e as receitas do alimento (ADR 0010).
+   - ✅ Itens com alerta de frescor (ou perto de vencer) têm atalho na aba **Dúvidas**: o roteador consulta os documentos de conservação e as receitas do alimento (ADR 0010).
 
 4. **Orquestrador, Roteador e Fontes de Conhecimento (`src/zerodesperdicio/agents.py`, `index.py`, `rag_config.py`):**
    - ✅ **Base de Receitas:** 2.088 receitas extraídas do Wikilivros, com recuperação híbrida, ranking e explicação com citações.

@@ -137,7 +137,7 @@ def test_app_no_data_any_registry_state(monkeypatch, tmp_path, uri):
 
 
 # ------------------------------------------------------------ AppTest com dados falsos
-def _app_with_fake_data(monkeypatch, tmp_path, info):
+def _app_with_fake_data(monkeypatch, tmp_path, info, tecnico=True):
     monkeypatch.setenv("ZD_HOME", str(tmp_path))
     monkeypatch.setenv("ZD_PANTRY_FILE", str(tmp_path / "pantry.json"))
     config.manifest_path().parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +148,33 @@ def _app_with_fake_data(monkeypatch, tmp_path, info):
         "source": "s", "license": "l", "policy": "p", "built_at": "hoje", "stats": stats}), encoding="utf-8")
     fake = SimpleNamespace(recipes=[], llm=None)
     monkeypatch.setattr(app_support, "build_orchestrator", lambda: (fake, info))
-    return AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=60)
+    if tecnico:
+        at.query_params["tecnico"] = "1"
+    return at.run()
+
+
+def _tudo_na_tela(at) -> str:
+    elementos = [*at.markdown, *at.caption, *at.success, *at.warning, *at.info, *at.subheader]
+    return " ".join(str(e.value) for e in elementos)
+
+
+def test_visitante_comum_ve_quatro_abas_e_nada_tecnico(monkeypatch, tmp_path):
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None), tecnico=False)
+    assert not at.exception
+    assert [t.label.split()[-1] for t in at.tabs] == ["Despensa", "Receitas", "Câmera", "Dúvidas"]
+    assert not at.sidebar.children
+    tela = _tudo_na_tela(at)
+    for termo in ("LLM", "RAG", "zd-", "vetores", "embeddings", "Roteador", "ANTHROPIC"):
+        assert termo not in tela, termo
+    assert "não garante" in tela  # o aviso de segurança continua para todo mundo
+
+
+def test_modo_tecnico_mantem_o_que_a_banca_precisa_ver(monkeypatch, tmp_path):
+    at = _app_with_fake_data(monkeypatch, tmp_path, ProductionInfo(5, None))
+    assert not at.exception
+    assert {"LLM × RAG", "Dados e métricas", "Monitoramento"} <= {t.label for t in at.tabs}
+    assert any("LLM" in m.value for m in at.sidebar.markdown)
 
 
 def test_app_data_tab_shows_success_with_version(monkeypatch, tmp_path):

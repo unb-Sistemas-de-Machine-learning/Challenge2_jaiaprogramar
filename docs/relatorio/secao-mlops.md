@@ -19,7 +19,7 @@ O ZeroDesperdício tem componentes que mudam com o tempo: um **modelo treinado**
 | Retreino | Base do DVC mais as correções das pessoas; registra e passa pelo portão | `make retrain` |
 | Integração contínua | A cada PR: testes e portão sobre os relatórios versionados | `.github/workflows/ci.yml` |
 | LLMOps | Versão e hash do prompt; por chamada: origem, motivo de cair para regras, tempo, tokens e custo estimado, sem dados da despensa nem o texto da pergunta | `telemetry.py` |
-| Monitoramento e retorno | Aba "Monitoramento"; a pessoa diz como o alimento estava; aviso de retreino com 50 erros novos ou mais de 20% nas últimas 30 análises | `feedback.py` |
+| Monitoramento e retorno | Aba "Monitoramento" (modo técnico, `?tecnico=1`); a pessoa diz como o alimento estava; aviso de retreino com 50 erros novos ou mais de 20% nas últimas 30 análises | `feedback.py` |
 | Empacotamento | `docker compose up`: app e interface do MLflow | `Dockerfile` |
 
 ### Modelos registrados e portões
