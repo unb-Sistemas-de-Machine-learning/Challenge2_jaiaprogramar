@@ -79,27 +79,29 @@ def passos(pg, telas: Path | None):
         espera(pg)
 
     pg.goto(URL, wait_until="networkidle", timeout=180_000)
-    pg.get_by_role("tab", name="Despensa e sugestões").wait_for(timeout=180_000)
+    pg.get_by_role("tab", name="Despensa").wait_for(timeout=180_000)
     espera(pg)
     yield "o app abre", sem_excecao()
 
     pg.get_by_role("button", name="Carregar exemplo").click()
     espera(pg)
-    pg.get_by_role("button", name="Sugerir receitas").click()
-    espera(pg)
-    captura("1-despensa-e-sugestoes")
-    yield "sugestões com fonte", sem_excecao() and pg.locator("a[href*='wikibooks']").count() > 0
+    captura("1-despensa")
     yield "botões da despensa não ficam cortados", not pg.evaluate("""() =>
         [...document.querySelectorAll('button')].filter(b => ['Usei', 'Descartei'].includes(b.innerText.trim())
             || b.innerText.includes('…')).some(b => [b, ...b.querySelectorAll('*')]
             .some(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0))""")
     yield "singular certo em 'vence em 1 dia'", pg.get_by_text("vence em 1 dias").count() == 0
-    yield "o aviso final não entra no último item da lista", pg.locator(
-        "li", has_text="Antes de usar o que está vencendo").count() == 0
+    aba("Receitas")
+    pg.get_by_role("button", name="Sugerir receitas").click()
+    espera(pg)
+    captura("2-receitas")
+    yield "sugestões com fonte", sem_excecao() and pg.locator("a[href*='wikibooks']").count() > 0
+    yield "quem usa o app não vê termos técnicos", not any(
+        t in pg.inner_text("body") for t in ("LLM", "RAG", "zd-", "similaridade", "Roteador"))
 
-    aba("📷 Câmera")
+    aba("Câmera")
     yield "a webcam fica desligada até a pessoa escolher", pg.locator('[data-testid="stCameraInput"]').count() == 0
-    pg.get_by_text("📷 Tirar foto").click()
+    pg.get_by_text("Tirar foto", exact=True).click()
     espera(pg)
     pg.wait_for_function("() => { const v = document.querySelector('video'); return v && v.videoWidth > 0 }",
                          timeout=30_000)
@@ -111,9 +113,9 @@ def passos(pg, telas: Path | None):
     espera(pg)
     pg.get_by_role("button", name="Analisar frescor").click()
     espera(pg)
-    pg.get_by_text("Confiança do classificador").scroll_into_view_if_needed()
-    captura("2-camera-frescor")
-    yield "foto da webcam é analisada", sem_excecao() and pg.get_by_text("Confiança do classificador").count() > 0
+    pg.get_by_text("Certeza da análise").scroll_into_view_if_needed()
+    captura("3-camera")
+    yield "foto da webcam é analisada", sem_excecao() and pg.get_by_text("Certeza da análise").count() > 0
 
     adicionar = pg.get_by_role("button", name="Adicionar à despensa")
     if adicionar.count():  # foto vista como imprópria não tem este botão
@@ -123,23 +125,25 @@ def passos(pg, telas: Path | None):
     espera(pg)
     yield "a correção é registrada", pg.get_by_text("sua resposta foi registrada").count() > 0
 
-    aba("Perguntas")
+    aba("Dúvidas")
     pg.get_by_label("Sua pergunta").fill("como guardar alface para não murchar?")
     pg.get_by_role("button", name="Perguntar").click()
     espera(pg)
-    captura("3-perguntas")
+    captura("4-duvidas")
     yield "pergunta respondida com a página citada", sem_excecao() and pg.get_by_text("p. ").count() > 0
 
-    aba("Monitoramento")
-    pg.evaluate("() => window.scrollTo(0, 0)")
-    captura("4-monitoramento")
-    yield "monitoramento abre", sem_excecao()
-
     pg.set_viewport_size({"width": 390, "height": 844})
-    aba("📷 Câmera")
+    aba("Despensa")
     captura("5-celular")
     yield "em tela de celular não há rolagem lateral", not pg.evaluate(
         "() => document.documentElement.scrollWidth > window.innerWidth + 2")
+
+    pg.set_viewport_size({"width": 1280, "height": 900})
+    pg.goto(f"{URL}/?tecnico=1", wait_until="networkidle", timeout=180_000)
+    espera(pg)
+    aba("Monitoramento")
+    captura("6-modo-tecnico")
+    yield "modo técnico mostra o monitoramento", sem_excecao() and pg.get_by_text("Modelos em produção").count() > 0
 
 
 def main() -> int:

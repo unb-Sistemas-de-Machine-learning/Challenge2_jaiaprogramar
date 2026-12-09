@@ -1,0 +1,36 @@
+# Serviço publicado: o app atrás do Caddy, que obtém o certificado HTTPS sozinho
+# (o navegador só libera a câmera em HTTPS). O MLflow UI não é publicado: não tem senha.
+# Uso na máquina: DOMINIO=... ZD_DIR=... docker compose -f deploy/docker-compose.yml up -d
+name: zerodesperdicio
+
+services:
+  app:
+    build: ..
+    image: zerodesperdicio:latest
+    restart: unless-stopped
+    command: [".venv/bin/streamlit", "run", "app/streamlit_app.py",
+              "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true",
+              "--server.maxUploadSize", "10", "--browser.gatherUsageStats", "false"]
+    volumes:
+      - ../data:/app/data
+      - ../reports:/app/reports
+      - ../models:/app/models
+      # mesmo caminho dentro e fora: o MLflow guarda caminhos absolutos
+      - ${ZD_DIR}/mlruns:${ZD_DIR}/mlruns
+    environment:
+      MLFLOW_TRACKING_URI: sqlite:///${ZD_DIR}/mlruns/mlflow.db
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+
+volumes:
+  caddy_dados:

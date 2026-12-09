@@ -4,5 +4,21 @@ headless = true
 [browser]
 gatherUsageStats = false
 
+[client]
+# sem o menu de desenvolvedor para quem usa o app
+toolbarMode = "minimal"
+
 [theme]
-primaryColor = "#2E6B47"
+base = "light"
+primaryColor = "#2F7D4A"             # verde folha
+backgroundColor = "#FBF8F1"          # creme
+secondaryBackgroundColor = "#EEF2E4" # verde-sálvia claro
+textColor = "#26352B"
+linkColor = "#2F7D4A"
+borderColor = "#D9E0CB"
+greenColor = "#2F7D4A"
+orangeColor = "#B85C14"              # cenoura
+redColor = "#B23A2A"                 # tomate
+baseRadius = "0.75rem"
+buttonRadius = "full"
+paddingTop = "1rem"

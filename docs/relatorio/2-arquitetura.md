@@ -4,7 +4,7 @@
 
 ![Arquitetura](../images/arquitetura-zerodesperdicio.jpeg)
 
-Aplicação Streamlit sobre um orquestrador de agentes. Cada agente registra o que fez num rastro visível na tela.
+Aplicação Streamlit sobre um orquestrador de agentes. Cada agente registra o que fez num rastro visível na tela no modo técnico (`?tecnico=1`); para quem usa o app, a tela mostra só o resultado.
 
 | Agente | Responsabilidade | Decide por |
 |---|---|---|
