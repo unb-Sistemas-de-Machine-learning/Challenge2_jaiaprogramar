@@ -4,6 +4,16 @@ Assistente de IA que ajuda a decidir **o que fazer com os alimentos de casa ante
 
 Challenge 2 · Big Idea "Qualidade de Vida". Visão geral do projeto: [ZeroDesperdicio_visao_geral.pdf](ZeroDesperdicio_visao_geral.pdf).
 
+## Experimente o app
+
+**[zerodesperdicio.chilecentral.cloudapp.azure.com](https://zerodesperdicio.chilecentral.cloudapp.azure.com)**: abra no navegador, sem instalar nada. A tela se adapta ao celular, e o endereço usa HTTPS, que a câmera exige.
+
+- **Despensa compartilhada:** quem abre o link vê e altera a mesma lista. Não coloque dados pessoais.
+- **Para a banca:** acrescente `?tecnico=1` ao endereço para ver o estado dos modelos, o rastro dos agentes e o monitoramento.
+- **Pode estar fora do ar:** a máquina gasta crédito estudantil enquanto está ligada, e a equipe pode desligá-la depois da apresentação. Se o link não abrir, rode o app localmente com o `make app`, na próxima seção.
+
+**Onde está hospedado:** numa máquina virtual do Azure (Azure for Students, região Chile Central, 2 vCPU e 4 GB de memória), em dois containers Docker: o app e um proxy Caddy que emite o certificado HTTPS automaticamente. Os arquivos de publicação estão em [`deploy/`](deploy/README.md) e o script em `scripts/publica_azure.sh`. O `deploy/README.md` explica também como voltar à versão anterior.
+
 > **Estado: MVP de demonstração (v0.1, 11/11/2026).** Cobre o RAG e o sistema multiagentes (semanas 2 e 3 do roadmap). O registro de versões do RAG no MLflow, com portão de promoção e volta atrás, também está pronto (seção MLOps). Visão computacional, DVC no pipeline, CI e retreino ficam para as próximas semanas.
 
 ## Como rodar
